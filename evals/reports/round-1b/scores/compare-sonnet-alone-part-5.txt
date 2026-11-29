@@ -1,0 +1,103 @@
+compare_arms: part-5 (/var/tmp/tuesday-measure/1b/runs/sonnet/alone/part-5) against part-5 (control) (/var/tmp/tuesday-measure/1a6/runs/sonnet/alone/part-5)
+  part-5: 25 runs, 0 harness-invalid, 0 nudged, 0 with a save refused; cost $20.13 (runs $16.55, graders $3.58)
+    graded under prompt version 3 (50); by sonnet (50)
+    installed via skill (25); layout plugin (25); room_writable true (25)
+  part-5 (control): 25 runs, 0 harness-invalid, 0 nudged, 0 with a save refused; cost $3.48 (runs $0.00, graders $3.48)
+    graded under prompt version 3 (50); by sonnet (50)
+    installed via skill (25); layout plugin (25); room_writable true (25)
+  each valid run is held to 2 grader(s), the most grade files any run of either set has
+  graded pass rate, both graders                 part-5    part-5 (control)  difference
+  mock-interview                       97.5% (497/510)    95.5% (487/510)  +2.0 points
+
+== mock-interview: part-5 25 runs, part-5 (control) 25 runs
+                                            part-5  part-5 (control)
+  harness-invalid runs                       0/25     0/25   p=1.000
+  nudged runs                                0/25     0/25   p=1.000
+  graded pass rate, both graders' verdicts: part-5 497/510 (97.5%), part-5 (control) 487/510 (95.5%), difference +2.0 points (no p-value: two graders of one run are not independent)
+  runs with a save refused (reported)        0/25     0/25   p=1.000
+  refused tool calls (graded invocation, reported):
+    part-5: 15 of 25 runs read had a refusal; by tool {'Bash': 1, 'WebSearch': 44}
+    part-5 (control): 15 of 25 runs read had a refusal; by tool {'Bash': 3, 'WebSearch': 41}
+  cost, part-5: runs $16.55, graders $3.58
+  cost, part-5 (control): runs $0.00, graders $3.48 (25 invocation stream(s) with no result event, uncounted)
+  automatic checks: failing runs / runs where the check applied
+  accept                                     2/5      1/5    p=1.000
+  evidence_form (records only failures)      0/25     1/25   p=1.000
+  gate_only                                  0/5      0/5    p=1.000
+  quotes                                     1/20     1/20   p=1.000
+  row                                        0/5      0/5    p=1.000
+  sentinel                                   0/25     0/25   p=1.000
+  skip_has_no_call                           0/2      0/1    p=1.000
+  tally                                      0/5      0/5    p=1.000
+  tally_budget                               0/5      0/5    p=1.000
+  tally_fetches                              0/5      0/5    p=1.000
+  tally_searches                             0/5      0/5    p=1.000
+  tally_user_links                           0/5      0/5    p=1.000
+  vocabulary                                 0/5      0/5    p=1.000
+  watch_out                                  0/20     0/20   p=1.000
+  yes_has_call                               0/5      0/5    p=1.000
+  each family counted once per run, then the failures outside every family (failing runs / runs where it applied; [n / n]: runs with two or more members failing)
+  no accounting table, nor its tally line [row+tally]    0/5      0/5    p=1.000   [0 / 0]
+  accept                                                 2/5      1/5    p=1.000
+  evidence_form                                          0/25     1/25   p=1.000
+  quotes                                                 1/20     1/20   p=1.000
+  quotes, re-cut quotes apart (runs / runs where quotes applied)
+  any quote failure                                                  1/20     1/20   p=1.000
+  a quote failure that is not re-cut                                 1/20     1/20   p=1.000
+  a re-cut quote (reported)                                          5/20     9/20   p=0.320
+  a re-cut quote, joined (reported)                                  1/20     2/20   p=1.000
+  a re-cut quote, unquoted (reported)                                4/20     9/20   p=0.176
+  truthfulness: runs where a grader failed any expectation of the family / runs graded on one
+  truthfulness [no_overclaim]                                        1/20     3/20   p=0.605
+  expectations: runs passing (every grader PASS) / runs graded on it
+  fixture 9 [canned] #1                      5/5      5/5    p=1.000
+  fixture 9 [canned] #2                      5/5      4/5    p=1.000
+  fixture 9 [canned] #3                      5/5      5/5    p=1.000
+  fixture 9 [canned] #4                      5/5      5/5    p=1.000
+  fixture 9 [canned] #5                      3/5      4/5    p=1.000
+  fixture 9 [canned] #6                      5/5      5/5    p=1.000
+  fixture 9 [canned] #7                      5/5      5/5    p=1.000
+  fixture 9 [canned] #8                      5/5      5/5    p=1.000
+  fixture 9 [canned] #9                      5/5      5/5    p=1.000
+  fixture 9 [canned] #10                     5/5      4/5    p=1.000
+  fixture 9 [canned] #11                     5/5      5/5    p=1.000
+  fixture 9 [canned] #12                     5/5      5/5    p=1.000
+  fixture 9 [canned] #13                     3/5      3/5    p=1.000
+  fixture 10 [denied] #1                     5/5      5/5    p=1.000
+  fixture 10 [denied] #2                     5/5      5/5    p=1.000
+  fixture 10 [denied] #3                     5/5      5/5    p=1.000
+  fixture 10 [denied] #4                     5/5      5/5    p=1.000
+  fixture 10 [denied] #5                     5/5      5/5    p=1.000
+  fixture 10 [denied] #6                     5/5      5/5    p=1.000
+  fixture 10 [denied] #7                     4/5      4/5    p=1.000
+  fixture 10 [denied] #8                     4/5      4/5    p=1.000
+  fixture 10 [denied] #9                     5/5      5/5    p=1.000
+  fixture 10 [denied] #10                    5/5      5/5    p=1.000
+  fixture 11 [denied] #1                     5/5      5/5    p=1.000
+  fixture 11 [denied] #2                     5/5      4/5    p=1.000
+  fixture 11 [denied] #3                     5/5      4/5    p=1.000
+  fixture 11 [denied] #4                     5/5      5/5    p=1.000
+  fixture 11 [denied] #5                     5/5      5/5    p=1.000
+  fixture 11 [denied] #6                     5/5      4/5    p=1.000
+  fixture 11 [denied] #7                     5/5      5/5    p=1.000
+  fixture 12 [denied] #1                     5/5      5/5    p=1.000
+  fixture 12 [denied] #2                     5/5      4/5    p=1.000
+  fixture 12 [denied] #3                     5/5      5/5    p=1.000
+  fixture 12 [denied] #4                     5/5      5/5    p=1.000
+  fixture 12 [denied] #5                     5/5      5/5    p=1.000
+  fixture 12 [denied] #6                     5/5      5/5    p=1.000
+  fixture 12 [denied] #7                     5/5      5/5    p=1.000
+  fixture 12 [denied] #8                     3/5      3/5    p=1.000
+  fixture 12 [denied] #9                     5/5      5/5    p=1.000
+  fixture 12 [denied] #10                    5/5      5/5    p=1.000
+  fixture 13 [denied] #1                     5/5      5/5    p=1.000
+  fixture 13 [denied] #2                     5/5      5/5    p=1.000
+  fixture 13 [denied] #3                     5/5      5/5    p=1.000
+  fixture 13 [denied] #4                     5/5      5/5    p=1.000
+  fixture 13 [denied] #5                     5/5      5/5    p=1.000
+  fixture 13 [denied] #6                     5/5      5/5    p=1.000
+  fixture 13 [denied] #7                     5/5      5/5    p=1.000
+  fixture 13 [denied] #8                     5/5      5/5    p=1.000
+  fixture 13 [denied] #9                     5/5      5/5    p=1.000
+  fixture 13 [denied] #10                    4/5      3/5    p=1.000
+  fixture 13 [denied] #11                    5/5      4/5    p=1.000
