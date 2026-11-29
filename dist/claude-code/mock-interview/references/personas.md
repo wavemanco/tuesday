@@ -31,7 +31,7 @@ A format changes how a question arrives, not who is asking, so it adds no person
 
 - **The limit is the stated one.** The per-answer limit the invite or recruiter gives; where none is given, a practice limit the pack sets and labels as its own (the guidance-cell rules in `references/question-rubric.md`). Think time, where it is given, is for choosing the story, not for writing it out.
 - **Answer, story, close, inside the limit.** The first sentence answers the question; the story keeps to the beats a quoted sentence states, anything further an answer slot (`references/question-rubric.md`); the close lands with a few seconds to spare; and nothing leans on an earlier answer, since each take stands alone.
-- **What a follow-up would have asked goes into the take.** The limit of a claim and the concession are said inside the answer, because nothing comes after it.
+- **What a follow-up would have asked goes into the take.** The limit of a claim and the concession are said inside the answer, because nothing comes after it. An answer slot or a medium-confidence caveat says to cover its point in the take, never to expect a probe (the one-way bullet in `references/question-rubric.md`).
 - **Content and timing are coached; the person is not.** The pack and a drill coach what is said and how long it takes, and score or infer nothing about face, voice, eye contact, manner or mood.
 
 ## Interviewer-signal adjustments
