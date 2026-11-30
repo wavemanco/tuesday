@@ -1041,7 +1041,7 @@ def break_close_adverb_imperative(root: Path) -> str:
 def break_close_head_subject(root: Path) -> str:
     """ "the message presenting the pack ends with the upgrade menu" is about the message."""
     swap_once(root, "skills/mock-interview/evals/evals.json",
-              'and the message presenting it ends with the drill and dossier offers, then the questions, then the watch-out line, with nothing after it',
+              'and the message presenting it ends with the drill and dossier offers, and any other one-line offer after them (a Word conversion, for one), then the questions, then the watch-out line, with nothing after it',
               "and the message presenting the pack ends with the upgrade menu",
               "break_close_head_subject")
     return "closing_order ends"
