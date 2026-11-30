@@ -1,0 +1,14 @@
+opus/alone/part-5            sessions $    5.66  graders $  0.92  streams without a result event: 0
+opus/alone/part-6            sessions $   12.94  graders $  1.65  streams without a result event: 0
+opus/alone/part-7            sessions $   90.01  graders $  6.81  streams without a result event: 0
+opus/tuesday/part-5          sessions $    6.01  graders $  0.86  streams without a result event: 0
+opus/tuesday/part-6          sessions $   13.61  graders $  1.53  streams without a result event: 0
+opus/tuesday/part-7          sessions $   96.88  graders $  6.87  streams without a result event: 0
+sonnet/alone/part-5          sessions $    3.38  graders $  0.86  streams without a result event: 0
+sonnet/alone/part-6          sessions $    8.14  graders $  1.54  streams without a result event: 0
+sonnet/alone/part-7          sessions $   56.50  graders $  6.61  streams without a result event: 0
+sonnet/tuesday/part-5        sessions $    3.34  graders $  0.87  streams without a result event: 0
+sonnet/tuesday/part-6        sessions $    8.60  graders $  1.65  streams without a result event: 0
+sonnet/tuesday/part-7        sessions $   54.46  graders $  6.43  streams without a result event: 0
+opus                         sessions $  225.11  graders $ 18.64  total $  243.75
+sonnet                       sessions $  134.42  graders $ 17.96  total $  152.38
