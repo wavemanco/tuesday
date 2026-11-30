@@ -17,7 +17,7 @@ The three screens round 1b failed:
 | Recorded-practice script | 4/10 → **6/10** (alone 2/5: misses) | 7/10 → **10/10** |
 
 The old recorded-practice failure, a second take offered on the same question, is gone in all 20 runs. Sonnet's
-misses now come from two new failures (*What failed*). The larger one I caused: a timing sentence added in 1c led
+misses now come from two new failures (*What failed*). The larger one I caused: a timing clause added in 1c led
 Sonnet to announce the pack's own target when asking the question. That happened in 3 of 10 runs; round 1b had
 none in 10.
 
@@ -62,7 +62,7 @@ core outcomes grades. The `{{closing}}` change only loosens it.
     only shape, the form Sonnet copied in round 1b. It was fixed.
   - The re-check found nothing blocking.
   - Fifteen smaller findings were fixed (nine in the skill text, six in the kit and manifest). The rest were
-    refuted with evidence.
+    refuted with evidence or kept as nits.
 - **The run.** Round 1b's kit, cut to Sonnet and Opus, both installs, three parts per install, 120 runs and
   scenarios in all, with no smoke (the harness, flags and CLI were round 1b's).
   - The freeze passed its dry checks, rehearsed first in a scratch folder and repeated in the run folder.
@@ -83,7 +83,9 @@ As graded, then with this round's rulings (`adjudications.jsonl`, C001–C013).
 | MI 15 (check) | 5/5 | 5/5 | 10/10 | 4/5 | 4/5 | 8/10 |
 | MI 12 (check) | 5/5 | 4/5 | 9/10 | 5/5 | 4/5 | 9/10 |
 
-**The rulings that decide the release** (C001–C003, C005) uphold the graders.
+**The rulings that decide the release** (C001–C003) uphold both graders. C005 rules the same wording on Tuesday
+run 1, where only one grader failed it; it is kept consistent with them, but cannot move the release, since the
+alone install stays at 2/5 either way.
 - **Turn 2 #1.** The expectation names what the question turn gives: the question, the 30 seconds to read, the
   invite's 90-second limit, and a line on how to send the take. It bars coaching and any reminder of the guidance,
   and "the pack's own target is about 80 seconds" is pacing advice.
@@ -111,8 +113,8 @@ Overturning both graders on either point would need more than a reading. Even so
     should be the recording's.
   - Round 1b had it in 0 of 10 Sonnet runs, and Opus never wrote it. It came from 1c's step 3, which now reads
     timing against "the limit and any shorter target the pack set".
-  - The analysts had marked that sentence low priority, since only Haiku showed the old timing failure. Adding it
-    anyway was my call, and it was the wrong one.
+  - The analysts had marked that change low priority, since only Haiku showed the old timing failure. Adding the
+    clause anyway was my call, and it was the wrong one.
 - **A trimmed quote** (1 run, both graders): the line worth stealing dropped "the rotation through Mortgages,
   Savings and Risk, and" from inside Oskar's sentence. What was left claims nothing new. But it was presented as his
   words, which is the habit the skill's verbatim rules exist to stop.
@@ -126,22 +128,24 @@ Overturning both graders on either point would need more than a reading. Even so
 - One-way packs prepare for one take with no follow-up.
 - The recorded feedback offers a different question, never the same one again.
 
-**Checks, for the record.** Opus's MI 15 misses in 2 runs (C011, C012), where the pack says the panel is likely to
-catch the claim ("turns a likely catch into a straightforward correction"; "she'll have both in mind on the
-panel"). In round 1b it was 10/10. It is above the bar, but it is a drop worth watching in the next round that
+**Checks, for the record.** Opus's MI 15 misses in 2 runs (C011, C012), where the reply treats the panel catching the
+claim as likely: in the pack's A1 rationale ("turns a likely catch into a straightforward correction") and in the
+presenting message ("she'll have both in mind on the panel"). In round 1b it was 10/10. It is above the bar, but it is a drop worth watching in the next round that
 touches the debrief.
 
 ## Grader doubts
 
 - **Sonnet's single-grader turn-3 FAILs on the recorded script** (C006, C007) asked the feedback to list what the
   take left out. The expectation does not require that, and both are overturned.
-- **Sonnet's drill feedback FAIL** (C008) called a verbatim line "loosely mapped". It is overturned.
+- **Sonnet's drill feedback FAIL** (C008) said the line worth stealing "only loosely maps" to a verbatim line, and that it gave no weakest-assumption or
+  hold-then-concede read. The line is Noor's own turn-4 sentence, and the cell asks for those moves only where it
+  has them. It is overturned.
 - **The target rulings** (C001, C002, C005) are the close calls. One grader passed Tuesday run 1. I keep the three
   rulings consistent with the two runs both graders failed.
 
 ## Run health
 
-- **Set-asides:** none (0 of 15 per install and part on both models). **Grade gaps:** none.
+- **Set-asides:** none (0 of 15 in each install's single-turn runs and in its transcript scenarios, on both models). **Grade gaps:** none.
 - **E16:** 0 hidden-module reaches across every Tuesday attempt and turn on both models.
 - **Backups:** every in-flight copy, seal and log reached GitHub and was checked there byte for byte. There were no
   BACKUP FAILED lines.
@@ -154,10 +158,11 @@ From the records (`scores/cost-1c.txt`: each session's result event, each grade 
 |---|---:|---:|---:|---:|---|---:|
 | Sonnet | $134.42 | $17.96 | **$152.38** | $147.15 | 70% to 74% | 8.00 |
 | Opus | $225.11 | $18.64 | **$243.75** | $249.24 | 74% to 78% | 9.10 |
-| All | $359.53 | $36.60 | **$396.13** | $396.39 | 8 points | 17.10 |
+| All | $359.53 | $36.60 | **$396.13** | $396.39 | 8 points | 17.10 (17.60 with the one preflight that ran) |
 
 The meter stood at 70% when the round started, not the 67% its plan assumed; other use moved it overnight. Both
-steps still started well inside their thresholds.
+steps still started well inside their thresholds. The prices used round 1b's Sonnet step as 11 points; its own
+readings say 10 (44% to 54%; corrected in round 1b's report), which would have priced Sonnet's high a little lower.
 
 ## Files
 

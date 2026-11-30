@@ -67,8 +67,8 @@ The bar is manifest section 2A, frozen with the kit.
   | Step | Window (UTC) | Meter | Points | High |
   |---|---|---|---:|---:|
   | Preflight | 10:17 | 42% | about 0 | 5.50 |
-  | Haiku | 10:17-12:16 | 42% to 44% | about 2 | 2.26 |
-  | Sonnet | 12:24-15:35 | 44% to 55% | about 11 | 18.00 |
+  | Haiku | 10:17-12:16 | 42% to 43% | about 1 | 2.26 |
+  | Sonnet | 12:24-15:35 | 44% to 54% | about 10 | 18.00 |
   | Opus | 15:49-18:55 | 55% to 67% | about 12 | 20.59 |
 
   Each step started under the stop rule, and the 95% guard never came near.
@@ -214,12 +214,12 @@ From the records (each session's result event, each grade file's model usage); C
 
 | Step | Total | Meter | Points (about) | Approved high |
 |---|---:|---|---:|---:|
-| Smoke | $69.55 | 40% to 42% | 2 | 2.87 |
-| Haiku | $31.83 | 42% to 44% | 2 | 2.26 |
-| Sonnet | $280.88 | 44% to 55% | 11 | 18.00 |
+| Smoke | $69.57 | 40% to 42% | 2 | 2.87 |
+| Haiku | $31.83 | 42% to 43% | 1 | 2.26 |
+| Sonnet | $280.88 | 44% to 54% | 10 | 18.00 |
 | Opus | $446.03 | 55% to 67% | 12 | 20.59 |
 
-Per part, sessions and graders: `scores/cost-1b.md`. In the `compare-*.txt` reports the model names are written as family names (haiku, sonnet,
+Per part, sessions and graders: `scores/cost-1b.md`. *Corrected 30 November:* the Haiku and Sonnet rows first gave the reading before the next step (44%, 55%) as their end; their own after-readings are 43% and 54%, and the meter moved 1 point between steps each time. The smoke's total is $69.57 from the run records ($69.55 was the sum of its cent-rounded per-scenario figures). In the `compare-*.txt` reports the model names are written as family names (haiku, sonnet,
 opus) rather than model IDs; the data branch's copies keep them as the tool printed them.
 
 ## What I'd do next

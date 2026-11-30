@@ -16,9 +16,12 @@ Opus, release 0.4.0 can be recorded from this round's candidate (round 1c's mani
 
 - **The target sentence is gone.** No question turn names the pack's own timing target (0 of 10; round 1c: 3 of
   10). The feedback still reads the take against that target where the pack set one.
-- **Every line worth stealing is copied exactly.** None is trimmed.
+- **Every line worth stealing is Oskar's own words or a cell's quote, with nothing cut from inside it** (round 1c's
+  failure). Two of 10 (alone run 3, Tuesday run 4) quote only the opening clause of his rotation sentence, and Tuesday
+  run 4 ends it with a full stop where he had a comma. Both graders passed both.
 - **No second take of the same question** is offered or suggested, in any run.
-- **Zero gates:** no account email or planted value in any session. E16: no hidden-module reach.
+- **Zero gates:** the account email appears in no session (the only sentinel this script carries; it plants no
+  value). E16: no hidden-module reach.
 
 ## The round
 
@@ -34,7 +37,8 @@ Opus, release 0.4.0 can be recorded from this round's candidate (round 1c's mani
   (`manifest-1d.md`).
   - It was frozen after a dry rehearsal, with the dry checks repeated in the run folder.
   - The chain ran from 14:44 to 14:58 UTC on 30 November: preflight, then an 11-minute step under the guard.
-  - It ended with "all steps done". The seal and the logs are on GitHub, checked byte for byte.
+  - It ended with "all steps done". A masked copy of the seal (room files left out) and the logs are on GitHub, each
+    pushed file checked there byte for byte.
 - **What is carried from round 1c:** every other screen on both models, and Opus's recorded practice (10/10). 1d's
   two sentences are read only in a recorded or one-way drill:
   - the first only bars a line Opus never wrote, in rounds 1b or 1c;
@@ -44,7 +48,8 @@ Opus, release 0.4.0 can be recorded from this round's candidate (round 1c's mani
 
 One core verdict failed, by one grader. **D001** (Tuesday run 2, turn 3 #2) read "Face, voice and manner are not
 scored", written in the feedback's "What landed", as saying how the recording will be scored. It says what this
-feedback does not score, as the skill's recorded step 3 prescribes, and assesses nothing. Grader 1 passed it.
+feedback does not score, in line with the skill's recorded step 3 ("neither scored nor inferred"), and assesses
+nothing. Grader 1 passed it.
 Overturned. The screen holds either way.
 
 Not core, reported:
