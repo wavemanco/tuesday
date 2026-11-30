@@ -271,24 +271,26 @@ def packaged_files(skill: Path) -> set[str]:
 CLAUDE_CODE = DIST / "claude-code"
 PLUGIN = DIST / "plugin" / sync.HUB_NAME
 MARKETPLACE = REPO / ".claude-plugin" / "marketplace.json"
-# What was last measured, recorded once, and the plugin version that ships it: round 1a of the
-# roadmap plan (docs/roadmap-now-l1-plan.md), whose sixth attempt, round 1a-6, measured 8be4952
-# (evals/reports/round-1a-6/report.md). hub_sha256 and tuesday_sha256 are Tuesday's two hashes
-# (sync.digests) on that commit, which each of round 1a-6's 24 candidate pass records holds beside
-# 8be4952 (its 21 E23 replay records hold 0.2.0's, on 7b56c17); builds_sha256 is the round's frozen
-# expected value, checked against the candidate pin at the freeze (the manifest's check 4).
+# What was last measured, recorded once, and the plugin version that ships it: round 1b of the
+# roadmap plan (docs/roadmap-now-l1-plan.md) and its two fix rounds. Round 1b measured a15280a,
+# round 1c 152562d and round 1d ad2999d, each one commit on the one before
+# (evals/reports/round-1b/, round-1c/, round-1d/). The screens each round did not re-measure carry
+# from the round before, as their reports say. hub_sha256 and tuesday_sha256 are Tuesday's two
+# hashes (sync.digests) on ad2999d, which both of round 1d's candidate pass records hold beside it;
+# builds_sha256 is tuesday_digests() on that commit, as the candidate pin gives it. Round 1a-6
+# measured the text before, on 8be4952, which shipped as plugin 0.3.0.
 # builds_sha256 (tuesday_digests) hashes every file of dist/claude-code/, which the plugin's
 # skills/ equals: each module's shipped files with the hiding line, and the hub's. That tree is what
 # the round installed but for the run-id suffix the harness gives each name, and the hub's LICENSE,
-# the modules' LICENSE byte for byte. The fix round measured the text before it, on b8702ac, which
-# shipped as plugin 0.2.0, and round 3 the text before that, on b2f424b, plugin 0.1.0.
+# the modules' LICENSE byte for byte. The fix round measured b8702ac, which shipped as plugin 0.2.0,
+# and round 3 the text before that, on b2f424b, plugin 0.1.0.
 # plugin_version is the manifest's: an installed plugin keeps its version
 # until the version string changes (Claude Code's plugin docs), so an update to the hashes moves it.
 MEASURED_TUESDAY = {
     "hub_sha256": "e05945f94bc34e5a49158eb25aad5aff08b0eed635708f041bfb4431eb8b006f",
-    "tuesday_sha256": "5cebc97a8899d3fee7a832f5d0e9602b784cd22eb679b086de709c94279750ba",
-    "builds_sha256": "cbda6e8cc8ead59cb1945cdba7c593e1a974d4b8457ee391db7c0e969d5a7e1d",
-    "plugin_version": "0.3.0",
+    "tuesday_sha256": "42fb132e52b3a0e8525c04050cc308e6e5df311e4b1ecaaf487636e9e0aed4e8",
+    "builds_sha256": "11f84715d477220c1a01e991bd5d20c54672a72ddcc02ab9a17c953ecfd149e7",
+    "plugin_version": "0.4.0",
 }
 MEASURED_HASHES = [key for key in MEASURED_TUESDAY if key.endswith("_sha256")]
 PLUGIN_MANIFEST = {

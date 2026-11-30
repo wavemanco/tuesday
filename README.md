@@ -9,7 +9,7 @@ Tuesday is one Claude skill, `tuesday`: a set of instructions Claude loads for t
 | You ask | It runs | You get |
 |---|---|---|
 | Should I apply for this role? (with the posting and your CV) | [`job-underwriter`](skills/job-underwriter/) | Each requirement checked against your experience; things you have done but left off your CV; which gaps are real, not just missing from your CV; risks in the role itself; and a decision: go, conditional go, hold or no-go |
-| Help me prepare for my interview at this company | [`mock-interview`](skills/mock-interview/) | The questions each kind of interviewer is likely to ask, what a strong answer would draw on from your own background, questions for you to ask them, and, if you want, a live drill with Claude as the interviewer (not yet tested) |
+| Help me prepare for my interview at this company | [`mock-interview`](skills/mock-interview/) | The questions each kind of interviewer is likely to ask, what a strong answer would draw on from your own background, questions for you to ask them, and, if you want, a practice run with Claude as the interviewer, live or as a one-take recording, and a debrief after a real round |
 | Tailor my resume to this job | [`resume-tailor`](skills/resume-tailor/) | Proposed edits, each tied to something you wrote; what the posting asks for that your resume cannot back up; and a check that screening software can read the file. Nothing changes until you approve it, and it never adds hidden text for automated screeners |
 
 ## How it works
@@ -107,7 +107,7 @@ Each skill ends its output with one sentence telling you what to double-check. W
 
 Changes to these skills are tested on Haiku, Sonnet and Opus against a pass mark set before the run, and [`docs/tracked-work.md`](docs/tracked-work.md) records every result: what was tested, what held, what missed, what was done about it and what was decided. It is long and detailed on purpose and not needed to use Tuesday, but it holds the evidence behind each watch-out and Install note, and shows how far to trust a number here. [`evals/spend.md`](evals/spend.md) records how much of the maintainer's weekly Claude subscription usage the testing used.
 
-Not yet tested: Tuesday on claude.ai, and the plugin there; the marketplace install from GitHub; the permission prompt in a normal session, since every test ran unattended; answer quality through a personal install; cloud sessions with synced copies of the skills; live interview drills; replies after a conversation's first response; and live web search (tests used saved pages or none).
+Not yet tested: Tuesday on claude.ai, and the plugin there; the marketplace install from GitHub; the permission prompt in a normal session, since every test ran unattended; answer quality through a personal install; cloud sessions with synced copies of the skills; a drill or debrief with a real person typing, since the measured ones run from fixed scripts; replies after a conversation's first response outside those scripts; and live web search (tests used saved pages or none).
 
 ## For contributors
 

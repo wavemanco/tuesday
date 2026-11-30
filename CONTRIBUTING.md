@@ -602,7 +602,7 @@ there; Tuesday links no file that is not there, and the guidance group, which
 reads it like every skill, holds the other direction. The modules Tuesday
 routes to, read from its slash-command list and its routing table, are
 `skills/` without it, and its description names each one. `MEASURED_TUESDAY`
-records what was last measured (round 1a, on 8be4952) as three hashes: Tuesday's SKILL.md, Tuesday with
+records what was last measured (round 1b and its fix rounds 1c and 1d, on ad2999d) as three hashes: Tuesday's SKILL.md, Tuesday with
 its references, and every file the Claude Code builds ship, Tuesday's and each
 module's, frontmatter, README and LICENSE included. So a change to any shipped
 file of Tuesday or a module, or to a convention a module mirrors, fails until it
