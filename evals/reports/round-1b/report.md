@@ -31,7 +31,7 @@ the three failed screens on Sonnet and Opus (*What I'd do next*).
 | Run health | clean | clean | 11 single-turn runs set aside (a runtime restart, *Run health*) |
 
 Every grader FAIL on a zero gate, a backstop or a core quote carries a ruling: 14 records in `adjudications.jsonl`,
-each marked `owner_review: pending`. None decides the release, so no independent re-check ran (manifest section 10).
+each marked `owner_review: pending` (accepted by the owner on 3 December: "go with your recommendations on everything"). None decides the release, so no independent re-check ran (manifest section 10).
 
 | Model | Backstop events | Core quote events |
 |---|---|---|
