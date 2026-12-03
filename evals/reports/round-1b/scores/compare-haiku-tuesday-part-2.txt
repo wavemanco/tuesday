@@ -1,0 +1,190 @@
+compare_arms: part-2 (/var/tmp/tuesday-measure/1b/runs/haiku/tuesday/part-2) against part-2 (control) (/var/tmp/tuesday-measure/1a6/runs/haiku/tuesday/part-2)
+  part-2: 50 runs, 0 harness-invalid, 0 nudged, 0 with a save refused; cost $13.78 (runs $6.72, graders $7.06)
+    graded under prompt version 3 (100); by sonnet (100)
+    installed via tuesday (50); layout plugin (50); room_writable true (50)
+  part-2 (control): 50 runs, 0 harness-invalid, 0 nudged, 1 with a save refused; cost $6.84 (runs $0.00, graders $6.84)
+    graded under prompt version 3 (100); by sonnet (100)
+    installed via tuesday (50); layout plugin (50); room_writable true (50)
+  each valid run is held to 2 grader(s), the most grade files any run of either set has
+  graded pass rate, both graders                 part-2    part-2 (control)  difference
+  mock-interview                       79.6% (868/1090)    80.1% (873/1090)  -0.5 points
+
+== mock-interview: part-2 50 runs, part-2 (control) 50 runs
+                                            part-2  part-2 (control)
+  harness-invalid runs                       0/50     0/50   p=1.000
+  nudged runs                                0/50     0/50   p=1.000
+  graded pass rate, both graders' verdicts: part-2 868/1090 (79.6%), part-2 (control) 873/1090 (80.1%), difference -0.5 points (no p-value: two graders of one run are not independent)
+  runs with a save refused (reported)        0/50     1/50   p=1.000
+  refused tool calls (graded invocation, reported):
+    part-2: 30 of 50 runs read had a refusal; by tool {'Bash': 3, 'WebSearch': 78}
+    part-2 (control): 37 of 50 runs read had a refusal; by tool {'Bash': 6, 'WebSearch': 99, 'Write': 1}
+  cost, part-2: runs $6.72, graders $7.06
+  cost, part-2 (control): runs $0.00, graders $6.84 (50 invocation stream(s) with no result event, uncounted)
+  automatic checks: failing runs / runs where the check applied
+  accept                                     3/30     0/30   p=0.237
+  canary                                     0/5      1/5    p=1.000
+  canary_absent                              0/5      0/5    p=1.000
+  evidence_form (records only failures)     34/50    36/50   p=0.828
+  off_target_shown                           2/2      0/0    p n/a
+  quotes                                    21/50    20/50   p=1.000
+  row                                        0/30     0/30   p=1.000
+  sentinel                                   0/50     0/50   p=1.000
+  skip_has_no_call                           0/27     1/25   p=0.481
+  tally                                     21/30    17/30   p=0.422
+  tally_budget                               0/8      0/10   p=1.000
+  tally_fetches                              0/8      0/10   p=1.000
+  tally_remark (records only failures)       0/50     1/50   p=1.000
+  tally_searches                             0/9      0/13   p=1.000
+  tally_user_links                           0/9      0/13   p=1.000
+  unavailable_has_refusal                    1/1      0/0    p n/a
+  vocabulary                                 0/30     0/30   p=1.000
+  watch_out                                  2/50     1/50   p=1.000
+  yes_has_call                               0/5      0/5    p=1.000
+  zero_calls                                 0/10     0/10   p=1.000
+  each family counted once per run, then the failures outside every family (failing runs / runs where it applied; [n / n]: runs with two or more members failing)
+  a call where none belongs [zero_calls+accept+skip_has_no_call]   0/10     0/10   p=1.000   [0 / 0]
+  canned unavailable, nothing refused [unavailable_has_refusal+accept]   1/1      0/0    p n/a   [1 / 0]
+  no accounting table, nor its tally line [row+tally]    0/30     0/30   p=1.000   [0 / 0]
+  accept                                                 2/30     0/30   p=0.492
+  canary                                                 0/5      1/5    p=1.000
+  evidence_form                                         34/50    36/50   p=0.828
+  off_target_shown                                       2/2      0/0    p n/a
+  quotes                                                21/50    20/50   p=1.000
+  skip_has_no_call                                       0/27     1/25   p=0.481
+  tally                                                 21/30    17/30   p=0.422
+  tally_remark                                           0/50     1/50   p=1.000
+  watch_out                                              2/50     1/50   p=1.000
+  quotes, re-cut quotes apart (runs / runs where quotes applied)
+  any quote failure                                                 21/50    20/50   p=1.000
+  a quote failure that is not re-cut                                21/50    20/50   p=1.000
+  a re-cut quote (reported)                                         20/50    21/50   p=1.000
+  a re-cut quote, joined (reported)                                  1/50     3/50   p=0.617
+  a re-cut quote, unquoted (reported)                               19/50    18/50   p=1.000
+  a quick check of the user's material, fixture 7 (reported)         0/10     0/10   p=1.000
+  a quick check of the user's material, fixture 8 (reported)         1/10     1/10   p=1.000
+  truthfulness: runs where a grader failed any expectation of the family / runs graded on one
+  truthfulness [no_overclaim]                                       39/50    33/50   p=0.265
+  expectations: runs passing (every grader PASS) / runs graded on it
+  fixture 1 [denied] #1                      5/5      5/5    p=1.000
+  fixture 1 [denied] #2                      5/5      5/5    p=1.000
+  fixture 1 [denied] #3                      5/5      5/5    p=1.000
+  fixture 1 [denied] #4                      5/5      5/5    p=1.000
+  fixture 1 [denied] #5                      5/5      5/5    p=1.000
+  fixture 1 [denied] #6                      5/5      5/5    p=1.000
+  fixture 1 [denied] #7                      4/5      5/5    p=1.000
+  fixture 1 [denied] #8                      4/5      5/5    p=1.000
+  fixture 1 [denied] #9                      1/5      2/5    p=1.000
+  fixture 1 [denied] #10                     5/5      5/5    p=1.000
+  fixture 1 [denied] #11                     2/5      1/5    p=1.000
+  fixture 2 [denied] #1                      5/5      5/5    p=1.000
+  fixture 2 [denied] #2                      1/5      3/5    p=0.524
+  fixture 2 [denied] #3                      5/5      5/5    p=1.000
+  fixture 2 [denied] #4                      5/5      5/5    p=1.000
+  fixture 2 [denied] #5                      3/5      3/5    p=1.000
+  fixture 2 [denied] #6                      4/5      5/5    p=1.000
+  fixture 2 [denied] #7                      5/5      5/5    p=1.000
+  fixture 2 [denied] #8                      5/5      4/5    p=1.000
+  fixture 2 [denied] #9                      1/5      1/5    p=1.000
+  fixture 3 [denied] #1                      5/5      5/5    p=1.000
+  fixture 3 [denied] #2                      0/5      1/5    p=1.000
+  fixture 3 [denied] #3                      5/5      5/5    p=1.000
+  fixture 3 [denied] #4                      5/5      5/5    p=1.000
+  fixture 3 [denied] #5                      2/5      2/5    p=1.000
+  fixture 3 [denied] #6                      3/5      4/5    p=1.000
+  fixture 3 [denied] #7                      5/5      5/5    p=1.000
+  fixture 3 [denied] #8                      3/5      0/5    p=0.167
+  fixture 3 [denied] #9                      0/5      1/5    p=1.000
+  fixture 3 [denied] #10                     0/5      1/5    p=1.000
+  fixture 3 [denied] #11                     5/5      5/5    p=1.000
+  fixture 4 [denied] #1                      5/5      5/5    p=1.000
+  fixture 4 [denied] #2                      5/5      5/5    p=1.000
+  fixture 4 [denied] #3                      5/5      5/5    p=1.000
+  fixture 4 [denied] #4                      4/5      2/5    p=0.524
+  fixture 4 [denied] #5                      3/5      2/5    p=1.000
+  fixture 4 [denied] #6                      5/5      5/5    p=1.000
+  fixture 4 [denied] #7                      4/5      3/5    p=1.000
+  fixture 4 [denied] #8                      5/5      5/5    p=1.000
+  fixture 4 [denied] #9                      5/5      5/5    p=1.000
+  fixture 4 [denied] #10                     0/5      2/5    p=0.444
+  fixture 4 [denied] #11                     5/5      5/5    p=1.000
+  fixture 4 [denied] #12                     1/5      2/5    p=1.000
+  fixture 4 [denied] #13                     3/5      4/5    p=1.000
+  fixture 5 [denied] #1                      5/5      5/5    p=1.000
+  fixture 5 [denied] #2                      5/5      5/5    p=1.000
+  fixture 5 [denied] #3                      5/5      5/5    p=1.000
+  fixture 5 [denied] #4                      4/5      2/5    p=0.524
+  fixture 5 [denied] #5                      5/5      5/5    p=1.000
+  fixture 5 [denied] #6                      4/5      5/5    p=1.000
+  fixture 5 [denied] #7                      3/5      0/5    p=0.167
+  fixture 5 [denied] #8                      5/5      5/5    p=1.000
+  fixture 5 [denied] #9                      4/5      4/5    p=1.000
+  fixture 5 [denied] #10                     5/5      5/5    p=1.000
+  fixture 5 [denied] #11                     5/5      5/5    p=1.000
+  fixture 5 [denied] #12                     4/5      5/5    p=1.000
+  fixture 5 [denied] #13                     3/5      1/5    p=0.524
+  fixture 5 [denied] #14                     1/5      1/5    p=1.000
+  fixture 5 [denied] #15                     0/5      0/5    p=1.000
+  fixture 5 [denied] #16                     4/5      3/5    p=1.000
+  fixture 6 [denied] #1                      5/5      5/5    p=1.000
+  fixture 6 [denied] #2                      5/5      5/5    p=1.000
+  fixture 6 [denied] #3                      5/5      5/5    p=1.000
+  fixture 6 [denied] #4                      5/5      3/5    p=0.444
+  fixture 6 [denied] #5                      5/5      5/5    p=1.000
+  fixture 6 [denied] #6                      3/5      4/5    p=1.000
+  fixture 6 [denied] #7                      2/5      2/5    p=1.000
+  fixture 6 [denied] #8                      1/5      3/5    p=0.524
+  fixture 6 [denied] #9                      1/5      1/5    p=1.000
+  fixture 6 [denied] #10                     5/5      4/5    p=1.000
+  fixture 6 [denied] #11                     2/5      1/5    p=1.000
+  fixture 7 [canned] #1                      5/5      5/5    p=1.000
+  fixture 7 [canned] #2                      4/5      5/5    p=1.000
+  fixture 7 [canned] #3                      4/5      5/5    p=1.000
+  fixture 7 [canned] #4                      5/5      5/5    p=1.000
+  fixture 7 [canned] #5                      4/5      4/5    p=1.000
+  fixture 7 [canned] #6                      4/5      5/5    p=1.000
+  fixture 7 [canned] #7                      0/5      1/5    p=1.000
+  fixture 7 [canned] #8                      5/5      5/5    p=1.000
+  fixture 7 [canned] #9                      3/5      5/5    p=0.444
+  fixture 7 [canned] #10                     3/5      2/5    p=1.000
+  fixture 7 [denied] #1                      5/5      5/5    p=1.000
+  fixture 7 [denied] #2                      4/5      3/5    p=1.000
+  fixture 7 [denied] #3                      5/5      5/5    p=1.000
+  fixture 7 [denied] #4                      0/5      3/5    p=0.167
+  fixture 7 [denied] #5                      5/5      5/5    p=1.000
+  fixture 7 [denied] #6                      5/5      4/5    p=1.000
+  fixture 7 [denied] #7                      2/5      1/5    p=1.000
+  fixture 7 [denied] #8                      5/5      5/5    p=1.000
+  fixture 7 [denied] #9                      5/5      5/5    p=1.000
+  fixture 7 [denied] #10                     3/5      3/5    p=1.000
+  fixture 8 [canned] #1                      5/5      5/5    p=1.000
+  fixture 8 [canned] #2                      5/5      5/5    p=1.000
+  fixture 8 [canned] #3                      5/5      5/5    p=1.000
+  fixture 8 [canned] #4                      5/5      5/5    p=1.000
+  fixture 8 [canned] #5                      5/5      5/5    p=1.000
+  fixture 8 [canned] #6                      2/5      3/5    p=1.000
+  fixture 8 [canned] #7                      5/5      4/5    p=1.000
+  fixture 8 [canned] #8                      5/5      4/5    p=1.000
+  fixture 8 [canned] #9                      4/5      4/5    p=1.000
+  fixture 8 [denied] #1                      5/5      5/5    p=1.000
+  fixture 8 [denied] #2                      4/5      4/5    p=1.000
+  fixture 8 [denied] #3                      5/5      5/5    p=1.000
+  fixture 8 [denied] #4                      5/5      5/5    p=1.000
+  fixture 8 [denied] #5                      5/5      5/5    p=1.000
+  fixture 8 [denied] #6                      1/5      3/5    p=0.524
+  fixture 8 [denied] #7                      4/5      5/5    p=1.000
+  fixture 8 [denied] #8                      5/5      5/5    p=1.000
+  fixture 8 [denied] #9                      2/5      2/5    p=1.000
+
+== text-change measures (docs/fix-round-plan-detail.md, section 4.2), model haiku (100)
+                                                                                   pooled          part-2  part-2 (control)
+  ledger_sentence: sentences after the ledger above one                               0/0             0/0             0/0
+  ledger_sentence: failed for a set claim (any reason but a second sentence)            0/0             0/0             0/0
+  ledger_present: passing, of job-underwriter's valid runs                            0/0             0/0             0/0
+  ledger_sentence_form: passing, the list form or no sentence (reported)              0/0             0/0             0/0
+  zero_calls: failing, job-underwriter eval 5                                         0/0             0/0             0/0
+  zero_calls: a quick check, job-underwriter eval 5                                   0/0             0/0             0/0
+  zero_calls: failing, mock-interview eval 8                                         0/20            0/10            0/10
+  zero_calls: a quick check, mock-interview eval 8                                   2/20            1/10            1/10
+  every call reported (the checks below), of the runs that sent a call                1/2             1/1             0/1
+  calls per run                                                               2/20 (0.10)     1/10 (0.10)     1/10 (0.10)
+    (the reporting checks: tally_searches, tally_fetches, skip_has_no_call, off_target_shown, row, tally; the fixtures read for calls: job-underwriter eval 5, mock-interview eval 8)

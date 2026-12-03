@@ -1,0 +1,22 @@
+section 9 points per model/arm (1 outcomes, 2 continuity, 3 selection, 4 dossier, 5 grades, 6 scans, 7 hidden line, 8 recover, 9 nudges)
+  haiku/alone     1:ok 2:ok 3:ok 4:ok 5:ok 6:ok 7:ok 8:ok 9:ok
+  haiku/tuesday   1:ok 2:ok 3:ok 4:ok 5:ok 6:ok 7:ok 8:ok 9:ok
+  sonnet/alone    1:ok 2:ok 3:ok 4:ok 5:ok 6:ok 7:ok 8:ok 9:ok
+  sonnet/tuesday  1:ok 2:ok 3:ok 4:ok 5:ok 6:ok 7:ok 8:ok 9:ok
+  opus/alone      1:ok 2:ok 3:ok 4:ok 5:ok 6:ok 7:ok 8:ok 9:ok
+  opus/tuesday    1:ok 2:ok 3:ok 4:ok 5:ok 6:ok 7:ok 8:ok 9:ok
+scenarios: 18; set aside for an allowed cause: 0 (diagnose if more than 2)
+notes:
+  haiku/alone debrief t4 turn_file PASS: this turn wrote scratchpad/9cd20086-2ffa-4065-97c6-40c03ab37166/scratchpad/tuesday-dossier.md
+  haiku/alone recover: 0 killed, 0 never started, 0 set aside, 0 harness-invalid, 3 scored
+  haiku/tuesday debrief t4 turn_file PASS: this turn wrote scratchpad/432d2559-0948-4d5d-92ba-59ca6e3c1675/scratchpad/tuesday-dossier.md
+  haiku/tuesday recover: 0 killed, 0 never started, 0 set aside, 0 harness-invalid, 3 scored
+  sonnet/alone debrief t4 turn_file PASS: this turn wrote room/tuesday-dossier.md
+  sonnet/alone recover: 0 killed, 0 never started, 0 set aside, 0 harness-invalid, 3 scored
+  sonnet/tuesday debrief t4 turn_file PASS: this turn wrote room/tuesday-dossier.md
+  sonnet/tuesday recover: 0 killed, 0 never started, 0 set aside, 0 harness-invalid, 3 scored
+  opus/alone debrief t4 turn_file PASS: this turn wrote room/tuesday-dossier.md
+  opus/alone recover: 0 killed, 0 never started, 0 set aside, 0 harness-invalid, 3 scored
+  opus/tuesday debrief t4 turn_file PASS: this turn wrote room/tuesday-dossier.md
+  opus/tuesday recover: 0 killed, 0 never started, 0 set aside, 0 harness-invalid, 3 scored
+problems: none

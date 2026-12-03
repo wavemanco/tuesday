@@ -9,7 +9,7 @@ Tuesday is one Claude skill, `tuesday`: a set of instructions Claude loads for t
 | You ask | It runs | You get |
 |---|---|---|
 | Should I apply for this role? (with the posting and your CV) | [`job-underwriter`](skills/job-underwriter/) | Each requirement checked against your experience; things you have done but left off your CV; which gaps are real, not just missing from your CV; risks in the role itself; and a decision: go, conditional go, hold or no-go |
-| Help me prepare for my interview at this company | [`mock-interview`](skills/mock-interview/) | The questions each kind of interviewer is likely to ask, what a strong answer would draw on from your own background, questions for you to ask them, and, if you want, a live drill with Claude as the interviewer (not yet tested) |
+| Help me prepare for my interview at this company | [`mock-interview`](skills/mock-interview/) | The questions each kind of interviewer is likely to ask, what a strong answer would draw on from your own background, questions for you to ask them, and, if you want, a practice run with Claude as the interviewer, live or as a one-take recording, and a debrief after a real round |
 | Tailor my resume to this job | [`resume-tailor`](skills/resume-tailor/) | Proposed edits, each tied to something you wrote; what the posting asks for that your resume cannot back up; and a check that screening software can read the file. Nothing changes until you approve it, and it never adds hidden text for automated screeners |
 
 ## How it works
@@ -17,6 +17,7 @@ Tuesday is one Claude skill, `tuesday`: a set of instructions Claude loads for t
 - **It works from your evidence.** Every strength it names, answer it suggests and resume line it proposes traces back to something you told it or wrote. When something is missing, it asks; if you would rather not answer, it still finishes and says what it assumed.
 - **Each module stands alone, and they share what they learn.** Each gives a complete, useful result from just a posting, a CV or a question. job-underwriter offers to save the evidence you confirmed in a file, `tuesday-dossier.md`, and mock-interview offers to add its notes. Keep the file (on claude.ai, download it), attach it to a later conversation, and whichever module runs starts from what is already there. Use one module or all three, in any order.
 - **It tells you what to double-check.** Every result ends with one line naming what to check before you rely on it (*Watch-outs*, below).
+- **The decision is yours.** It's an AI assistant and can make mistakes. It points out warning signs in what you share, but it can't confirm who an employer, recruiter or sender really is. Please check before you act; the decision is always yours.
 
 ## Install
 
@@ -84,7 +85,11 @@ A skill uploaded to claude.ai also reaches Claude Code: a terminal session signe
 
 ### Which model
 
-In Claude Code, where it was tested, Tuesday works best on Sonnet and Opus. On Haiku, start your message with the module's command: in testing, a command kept every model on the named module, while Haiku picked the right module on its own less often (*Tuesday, round 3* in [Tracked work](docs/tracked-work.md)).
+In Claude Code, where it was tested, Tuesday works best on Sonnet and Opus. On Haiku:
+
+- **Install the Tuesday plugin rather than a module on its own, and ask in your own words.** In round 1a's last test, Haiku's answers to requests Tuesday routed met their case's main requirements in at least 3 of 5 runs on 6 of 7 cases, against 2 of 7 with a module on its own (*Round 1a* in [Tracked work](docs/tracked-work.md)). That was measured through the plugin only.
+- **A module's command** (`/tuesday:job-underwriter` and the others) runs that module directly, as on its own. It kept every model on the named module, while Haiku picked the right module on its own less often (*Tuesday, round 3*), but answers started that way were not graded.
+- **In a project install or cloud sessions**, where Tuesday does not ship, Haiku runs a module on its own, so Sonnet or Opus is the safer choice there.
 
 ## Watch-outs: what to double-check
 
@@ -102,7 +107,7 @@ Each skill ends its output with one sentence telling you what to double-check. W
 
 Changes to these skills are tested on Haiku, Sonnet and Opus against a pass mark set before the run, and [`docs/tracked-work.md`](docs/tracked-work.md) records every result: what was tested, what held, what missed, what was done about it and what was decided. It is long and detailed on purpose and not needed to use Tuesday, but it holds the evidence behind each watch-out and Install note, and shows how far to trust a number here. [`evals/spend.md`](evals/spend.md) records how much of the maintainer's weekly Claude subscription usage the testing used.
 
-Not yet tested: Tuesday on claude.ai, and the plugin there; the marketplace install from GitHub; the permission prompt in a normal session, since every test ran unattended; answer quality through a personal install; cloud sessions with synced copies of the skills; live interview drills; replies after a conversation's first response; and live web search (tests used saved pages or none).
+Not yet tested: Tuesday on claude.ai, and the plugin there; the marketplace install from GitHub; the permission prompt in a normal session, since every test ran unattended; answer quality through a personal install; cloud sessions with synced copies of the skills; a drill or debrief with a real person typing, since the measured ones run from fixed scripts; replies after a conversation's first response outside those scripts; and live web search (tests used saved pages or none).
 
 ## For contributors
 

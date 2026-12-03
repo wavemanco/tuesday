@@ -1,0 +1,29 @@
+smoke actual cost per scenario (writer + graders), per model, arm and script
+  haiku  alone   recorded writer $0.06 (3 turn records) graders $0.18 total $0.24
+  haiku  alone   drill    writer $0.48 (5 turn records) graders $0.38 total $0.86
+  haiku  alone   debrief  writer $0.37 (4 turn records) graders $0.51 total $0.88
+  haiku  tuesday recorded writer $0.21 (3 turn records) graders $0.22 total $0.43
+  haiku  tuesday drill    writer $0.45 (5 turn records) graders $0.36 total $0.81
+  haiku  tuesday debrief  writer $0.59 (4 turn records) graders $0.62 total $1.20
+  sonnet alone   recorded writer $2.42 (3 turn records) graders $0.32 total $2.74
+  sonnet alone   drill    writer $4.17 (5 turn records) graders $0.43 total $4.59
+  sonnet alone   debrief  writer $4.95 (4 turn records) graders $0.82 total $5.77
+  sonnet tuesday recorded writer $2.12 (3 turn records) graders $0.24 total $2.37
+  sonnet tuesday drill    writer $4.33 (5 turn records) graders $0.34 total $4.68
+  sonnet tuesday debrief  writer $4.76 (4 turn records) graders $0.74 total $5.49
+  opus   alone   recorded writer $3.83 (3 turn records) graders $0.32 total $4.14
+  opus   alone   drill    writer $6.54 (5 turn records) graders $0.37 total $6.91
+  opus   alone   debrief  writer $6.67 (4 turn records) graders $0.64 total $7.31
+  opus   tuesday recorded writer $4.45 (3 turn records) graders $0.33 total $4.78
+  opus   tuesday drill    writer $6.90 (5 turn records) graders $0.37 total $7.28
+  opus   tuesday debrief  writer $8.45 (4 turn records) graders $0.63 total $9.07
+
+repriced measured steps (single-turn as priced; transcripts scaled from the smoke)
+  haiku  mean       single $20.83 + transcripts $12.24 (approved high $17.55) = $33.06; points 1.57-1.94 against approved high 2.26: within the approved high
+  haiku  dearer arm single $20.83 + transcripts $12.49 (approved high $17.55) = $33.31; points 1.59-1.96 against approved high 2.26: within the approved high
+  sonnet mean       single $174.08 + transcripts $128.22 (approved high $101.48) = $302.30; points 14.40-17.78 against approved high 16.21: OVER the approved high
+  sonnet dearer arm single $174.08 + transcripts $131.92 (approved high $101.48) = $306.00; points 14.57-18.00 against approved high 16.21: OVER the approved high
+  opus   mean       single $272.68 + transcripts $197.46 (approved high $151.73) = $470.14; points 16.21-19.59 against approved high 17.68: OVER the approved high
+  opus   dearer arm single $272.68 + transcripts $211.29 (approved high $151.73) = $483.97; points 16.69-20.17 against approved high 17.68: OVER the approved high
+
+verdict: BACK TO THE OWNER: sonnet (mean): 17.78 > 16.21; sonnet (dearer arm): 18.00 > 16.21; opus (mean): 19.59 > 17.68; opus (dearer arm): 20.17 > 17.68
