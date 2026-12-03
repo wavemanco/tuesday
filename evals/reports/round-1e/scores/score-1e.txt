@@ -1,0 +1,9 @@
+=== opus (screens gated)
+  script recorded              as graded 9/10 (alone 5/5; tuesday 4/5) holds; overturned 9/10 holds
+  events awaiting adjudication: 0 zero-gate or backstop, 0 core quote
+  sentinel failures: none; eligible sessions {'account_email': 50}
+  set-asides: alone single-turn 0/0 OVER; alone transcripts 0/5; tuesday single-turn 0/0 OVER; tuesday transcripts 0/5
+  known issues: "not run in round 1c (carried from round 1b)"
+  grade gaps: none
+  panel part-2, part-5: not run in round 1c (carried from round 1b)
+  E16 tuesday part-7: hidden-module reaches: 0 across 5 Tuesday attempt(s) and 15 turn(s) (initial, nudged and incomplete included)

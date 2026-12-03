@@ -27,7 +27,8 @@ Opus, release 0.4.0 can be recorded from this round's candidate (round 1c's mani
 
 - **The owner's choice** (30 November, after round 1c): "Fix round 1d (Recommended)". The fix was two sentences in
   the recorded drill steps, then the recorded script re-measured on Sonnet, both installs, for about $30 and 1.5
-  points. Opus can be re-checked after the 3 December reset; that check does not gate the release.
+  points. Opus can be re-checked after the 3 December reset; that check does not gate the release. (It ran on 3 December
+  as round 1e and held: `../round-1e/`.)
 - **The candidate**, `ad2999d`, is one commit on round 1c's `152562d`. It changes two sentences of
   `output-template.md`'s recorded or one-way drill:
   - step 1: name no other timing with the question; a target the pack set is read in the feedback, never

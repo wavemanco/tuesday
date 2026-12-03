@@ -15,6 +15,7 @@ it was; anything added later is marked as added.
 | `round-1b/` | Round 1b, 29 November: candidate `a15280a` (0.4.0, the drill, recorded and debrief modes) on Haiku, Sonnet and Opus, after a driver smoke | The bar was missed: both gated models miss the live drill script (0/10), and Sonnet also the recorded script (4/10) and mock-interview 14 (5/10). Every zero gate, backstop, leak check and the regression panel held; no hidden-module reach. 0.4.0 is not recorded; a short fix round is proposed |
 | `round-1c/` | Round 1c, 30 November: candidate `152562d` (round 1b's three failed screens fixed) on Sonnet and Opus, the drill, recorded and debrief scripts with MI 12, 14 and 15 | Opus held every screen. Sonnet held every screen but the recorded-practice script, 6/10 with the alone install at 2/5: a timing clause added in 1c led it to announce the pack's target with the question (3 runs), and one line worth stealing was trimmed. The owner chose a round 1d |
 | `round-1d/` | Round 1d, 30 November: candidate `ad2999d` (two sentences in the recorded drill) on Sonnet, the recorded-practice script only | The bar holds: 9/10 as graded, 10/10 after adjudication. The text ships as plugin 0.4.0 |
+| `round-1e/` | Round 1e, 3 December: 0.4.0's text (`ad2999d`) on Opus, the recorded-practice script only, the re-check round 1d left open (CLI 2.1.335) | It holds: 9/10 as graded, 10/10 after adjudication, so both gated models' recorded practice rests on 0.4.0's own text |
 
 ## What a round folder holds
 

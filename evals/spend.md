@@ -35,13 +35,14 @@ The names are those of the README's Tracked work entries.
 | Round 1c, Sonnet | Sonnet 5.5, graders Sonnet | 30 runs and 30 scenarios, 300 grades | $152.38 | 4 points (70% to 74%) | $38.1 |
 | Round 1c, Opus | Opus 5.5, graders Sonnet | 30 runs and 30 scenarios, 300 grades | $243.75 | 4 points (74% to 78%) | $60.9 |
 | Round 1d, Sonnet | Sonnet 5.5, graders Sonnet | 10 scenarios, 60 grades | $29.08 | 1 point (78% to 79%) | $29.1 |
+| Round 1e, Opus | Opus 5.5, graders Sonnet | 10 scenarios, 60 grades | $45.67 | 1 point (80% to 81%) | $45.7 |
 
 - **Re-runs.** When a run does not start its module, the harness runs it again with the module named. Both sessions are counted in the cost; only the final one is graded, twice, as every run is.
 - **Opus costs more per point** at the fix round's own planning rates, which convert the API-price equivalent to weekly usage at $17 to $21 a point for Sonnet and Haiku and $24 to $29 for Opus (`docs/fix-round-plan-detail.md`). Its stop rule uses those rates.
 - **The fix round's Haiku and Opus steps shared the account with other use**, including other projects running at the same time. At the planning rates, Haiku's runs account for about 4 of its 10 points, and Opus's for about 16 to 19 of its 40.
 - **The Sonnet quality step's** meter window also holds a two-run check worth $0.76, which its row leaves out.
 - **Round 1a's rows are its last attempt, round 1a-6** (26 November). The five attempts before it are reported, with their meter readings, in `evals/reports/round-1a/` to `round-1a-5/`. Round 1a-6's Sonnet step ran across the weekly reset at 06:00 UTC, so its points are the two windows added together. Its scoring, the independent re-check and the Claude Code session that ran and wrote up the round are on the meter too. Every round 1a-6 step ran on CLI 2.1.332.
-- **Rounds 1b to 1d** (29 and 30 November) ran on CLI 2.1.332. A scenario is one multi-turn transcript, graded turn by turn. The meter reads in whole percent, so a step of a few points has a wide $-per-point figure: round 1c's 4 points each could be 3 to 5. The meter moved 1 point between round 1b's Haiku and Sonnet steps and 1 between its Sonnet and Opus steps, and from 67% to 70% between rounds 1b and 1c, with no measured step running: the reviews of 1c's text and other use of the account.
+- **Rounds 1b to 1d** (29 and 30 November) ran on CLI 2.1.332, and **round 1e** (3 December) on 2.1.335. A scenario is one multi-turn transcript, graded turn by turn. The meter reads in whole percent, so a step of a few points has a wide $-per-point figure: round 1c's 4 points each could be 3 to 5. The meter moved 1 point between round 1b's Haiku and Sonnet steps and 1 between its Sonnet and Opus steps, and from 67% to 70% between rounds 1b and 1c, with no measured step running: the reviews of 1c's text and other use of the account.
 
 The dollar figures in both plan documents, such as "about $1,070 of runs", are API-price equivalents in the same sense.
 
