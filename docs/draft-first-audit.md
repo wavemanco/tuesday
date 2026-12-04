@@ -64,8 +64,9 @@ in the same candidate.
 a named company or a role gets a message that asks for it and delivers nothing.
 - Change: draft from what exists. With no posting, draft for the named role from a representative posting labelled
   `[inferred]`, or from typical asks labelled `[generic]`. With no CV, draft the analysis and a letter or plan whose
-  every claim about the candidate is a slot in words. Only a request that names no role at all, or an attachment that
-  did not arrive, is a turn that asks and delivers nothing.
+  every claim about the candidate is a slot in words. Only a request with nothing to draft toward (no role, posting,
+  employer or invite named), or an attachment that did not arrive, is a turn that asks and delivers nothing; an invite
+  naming neither company nor role still gets a starter pack.
 - Where: the writing mode's E19 and the spec's two input gates; resume-tailor's posting and CV gates; job-underwriter's
   posting gate and the spec's opening questions; mock-interview's company-and-role gate; the convention's example of a
   turn that delivers nothing.

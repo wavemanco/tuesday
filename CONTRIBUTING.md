@@ -57,8 +57,10 @@ draft. Design every change to these five points:
    posting, the CV, the conversation, published company material and, where the
    host keeps one, its memory of the candidate. A missing input changes what the
    draft rests on and how it is marked; it does not stop the draft. Only a
-   request that names no role at all, or an attachment that did not arrive, is a
-   turn that asks and delivers nothing.
+   request with nothing to draft toward (no role, posting, employer or invite
+   named) or an attachment that did not arrive is a turn that asks and delivers
+   nothing. An invite that names neither company nor role is something to draft
+   toward: it gets a starter pack.
 2. **What only the candidate can settle is proposed, and marked**: a motive, a
    reason for this employer, an emphasis, a framing, a story to lead with, a lead
    from the conversation or memory. Each is drafted from what is in hand, with
