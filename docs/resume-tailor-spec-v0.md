@@ -25,8 +25,8 @@ the old behaviour changed in the same candidate; none of those changes has
 shipped. The same direction revises E19 for CV work and the CV approval and
 rejection rules of 2026-11-14 (`roadmap-now-l1-plan.md`), as
 `draft-first-audit.md` states. That revision takes effect when the draft-first
-changes to shipped text land, and which round they land in is the owner's
-decision, still pending. Until then the shipped CV gates and rules stand, and
+changes to shipped text land, in the draft-first round the owner placed before
+Round 2 on 4 December. Until then the shipped CV gates and rules stand, and
 Round 2's resumed CV control reads the first finalized CV, requiring any draft
 resume on turn 1 to be labelled a draft with every pending row tagged by its ID.
 

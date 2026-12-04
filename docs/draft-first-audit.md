@@ -135,7 +135,8 @@ unverified claim reaches a draft, and the upgrade menu's "unlocks" wording.
   the roadmap's rows. `CONTRIBUTING.md` states the rule.
 - **In a measured round:** the shipped text (`skills/`, `conventions/`) and the grading in theme H. The conventions are
   mirrored into every module, so the change reaches all three modules and Tuesday, and each is re-measured before it
-  ships. Where that round sits, folded into round 2 or run before it, is the owner's decision.
+  ships. The owner's decision of 4 December: "Own round first (Recommended)", a draft-first round of its own, run before
+  round 2, which then builds the writing mode on the new rules. Its price goes to the owner for approval before it runs.
 
 ## Appendix: every finding
 
