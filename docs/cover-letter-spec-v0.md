@@ -152,7 +152,8 @@ Three consequences follow, and they are what makes this a different product from
 the market norm.
 
 **The letter is assembled from claims, not generated as prose.** Every paragraph
-traces to something the candidate said, wrote, or confirmed. The blank page is
+traces to something the candidate said, wrote, or confirmed, and a reason only
+they can give is proposed and marked until they confirm it (§5.4). The blank page is
 the danger: with no current line to diff against, the reframing audit has nothing
 to compare, so the claim inventory has to be built explicitly before any sentence
 is drafted.
@@ -160,31 +161,70 @@ is drafted.
 **The skill must not produce a zero-minute artifact.** §2.2 says most people
 accept AI drafts nearly untouched, and that the ones who engage do better. A
 skill that hands over a finished letter and a copy button is optimising for the
-behaviour associated with the worse outcome. Approval-gated, claim-by-claim
-delivery — the pattern resume-tailor's edit ledger already uses — is the
-structural answer, and it is the reason to reuse that shape rather than invent a
-new one.
+behaviour associated with the worse outcome. The answer is approval of each
+paragraph's wording, and marks that cannot be missed, not withholding a readable
+letter. Approval-gated, claim-by-claim delivery — the pattern resume-tailor's
+edit ledger already uses — is that structure, and it is the reason to reuse that
+shape rather than invent a new one. After the paragraph table, the first
+response gives the letter as one read-through draft, labelled a draft, not
+final: assembled verbatim from the rows' current text, each unapproved paragraph
+preceded by its row ID and status, each unfilled slot left as an instruction in
+words (§4). Only a fully approved copy is unmarked and labelled final.
 
 **Where the candidate has no evidence for what the role wants, the letter says
 less, not more.** A shorter honest letter beats a longer one built on adjectives.
 This is the resume-tailor rule with the stakes raised, because a letter is where
-the temptation to narrate past the evidence is strongest.
+the temptation to narrate past the evidence is strongest. What gets shorter is
+the letter the candidate can approve: it claims nothing beyond the inventory.
+The draft does not stop at naming the gap. For each posting priority the
+inventory cannot meet, where a recall could plausibly close it, its entry under
+"Where this letter is weak" carries a recall prompt with examples, specific to
+this posting, of experience that may count, as resume-tailor does for a CV. The
+closing block asks it once, tagged to its row, within its budget of three
+questions. When the candidate answers, even
+in a line, the skill drafts the paragraph from that answer through the
+confirmation card resume-tailor uses, traced to their words and pending: the
+candidate supplies a fact, never a paragraph. Where nothing could close the gap,
+the named absence says what closing it would take. Nothing in the draft
+pre-fills a gap, and no hedged line gestures at it. The read-through may mark
+where a recalled paragraph would sit, but only as an instruction naming the
+requirement, with no example and no question mark; that line is pending, never
+enters an approved copy, and is measured before it ships.
 
 ## 4. The owed output (*n*)
 
 Delivered complete in the first response, from whatever inputs exist. Never
-questions-only — the suite's standalone invariant binds here as everywhere.
+questions-only — the suite's standalone invariant binds here as everywhere. A
+missing posting or CV changes what the draft rests on and how it is marked
+(§6); it never stops the draft.
 
 | # | Section | Condition | Contents |
 |---|---|---|---|
-| 1 | **Claim inventory** | Always | Every claim the candidate's own material supports, each with the sentence or answer it came from. The pool every drafted line must draw on; nothing outside it may enter the letter |
-| 2 | **What the posting asks for** | Always | The employer's stated priorities, separated into what the claim inventory can meet and what it cannot. Never a keyword list |
-| 3 | **The letter, paragraph by paragraph** | Always | Each paragraph a row: the drafted text, the claims it rests on, the provenance label, and its approval status. Nothing is "applied" until approved |
+| 1 | **Claim inventory** | Always | Every claim the candidate's own material supports, each with the sentence or answer it came from. The pool every drafted line must draw on; nothing outside it may enter the letter as a claim about the candidate. A draft may also hold proposals and slots (§5.2), and neither reaches the clean copy as it stands |
+| 2 | **What the posting asks for** | Always | The employer's stated priorities, separated into what the claim inventory can meet and what it cannot. Never a keyword list. With no posting, "What roles like this usually ask for", each row labelled `[generic]` (§6) |
+| 3 | **The letter, paragraph by paragraph** | Always | Each paragraph a row: the drafted text, the claims it rests on, the provenance label, and its approval status — `pending` on delivery, `proposed` for a proposal (§5.2), and `approved` or `rejected` only when the candidate says so. Nothing is "applied" until approved. The table is followed by the same rows as one read-through draft (below) |
 | 4 | **What I did not write** | Always | The prohibited-claims list: what the posting invited that the evidence could not support, and what was declined. Inherited from a dossier where one exists |
 | 5 | **The opening problem** | Always | The first line is where fabrication and cliché both live. Named as its own section because it is the most-rewritten sentence in the document and the one most likely to assert enthusiasm as fact |
 | 6 | **Length and what was cut** | Always | What was left out and why — since §3 says the honest letter is often the shorter one, the cuts are part of the product rather than an apology for it |
-| 7 | **Where this letter is weak** | Always | The paragraphs a sceptical reader would push on, and what evidence would strengthen each. This is the section that makes the letter defensible rather than merely deliverable |
-| 8 | **Upgrade menu** | Always | Each missing input and what adding it would unlock |
+| 7 | **Where this letter is weak** | Always | The paragraphs a sceptical reader would push on, and what evidence would strengthen each. Each posting priority the inventory cannot meet is named here, with a recall prompt and examples, specific to this posting, of experience that may count, where recall could plausibly close it (§3). This is the section that makes the letter defensible rather than merely deliverable |
+| 8 | **A proposed reason for this employer** | When the candidate gave none | The why-this-employer paragraph, carried in row 3's table with Status `proposed`: one to three reasons, each a quoted posting or company line beside a quoted line of the candidate's own, phrased as the connection and never as a feeling (§5.4). Owed here, in *n*, rather than offered as an extra |
+| 9 | **Upgrade menu** | Always | Each missing input, named by what it would confirm, replace or fill in the draft already delivered: the `[generic]` rows a posting would sharpen, the slots a CV would fill, the proposed reason one real detail would replace. It sharpens the draft; nothing waits on it |
+
+**The read-through and the clean copy.** Row 3's table is where approval
+attaches; the read-through after it is the letter as the candidate will read it,
+labelled a draft, not final, and not for sending. It is assembled verbatim from
+the rows' current text, with only a salutation and courtesy lines added, and it
+holds no line that is not a row's. Each unapproved paragraph is preceded by its
+row ID and status in parentheses — never square brackets, which are reserved
+for provenance labels — and each unfilled slot stays an instruction in words. A
+full copy can be asked for at any time. Until every included paragraph is
+approved it is the current read-through, with nothing pending or proposed
+presented as approved; once every one is, it is the clean copy, approved text
+only with no marker or slot left in it, and only that copy is labelled final.
+Whether the read-through's marks hold is measured before it ships, because
+labels written into prose have dropped where a table column kept them
+(`tracked-work.md`, "Provenance labels — closed, structurally"); if they drop
+here, the read-through is given on request only.
 
 Two things ride the delivery and are never pushed: emitting or updating
 `tuesday-dossier.md`, and naming the sibling skill where a request spans one.
@@ -204,11 +244,14 @@ The first response delivers a complete letter, built on stated assumptions, with
 whatever questions ride alongside it. A correction or a refusal is never a gate —
 resume-tailor's Step 1 rule applies verbatim, including the failure shape it
 names: refusing well, explaining well, and then closing on *"want me to go ahead
-on that basis?"* has delivered nothing.
+on that basis?"* has delivered nothing. A missing posting or CV is not a gate
+either: each changes what the letter rests on and how it is marked (§6), never
+whether it arrives.
 
 ### 5.2 Every paragraph traces
 
-No sentence enters the letter that does not rest on a claim in the inventory.
+No sentence enters the letter as approved text that does not rest on a claim in
+the inventory; a draft may also hold proposals and slots, marked as such (below).
 `conventions/reframing-audit.md` governs every clause — six axes, five
 disciplines — and the relationship axis matters more here than anywhere, because
 a letter is written in the candidate's voice and will be read as their own words.
@@ -220,6 +263,23 @@ which quotes the candidate. resume-tailor already does this for a summary row
 whose current line is empty. An earlier draft of this spec called the missing
 original an unhandled case and a blocker for implementation; it had misread the
 audit, which `reframing-audit.md` now says in a sentence.
+
+A proposal is the one kind of line in the draft with no inventory entry behind
+it, and it covers only what the candidate alone can settle: a reason for this
+employer (§5.4), or a lead from the host's memory of them (§6). It sits in a row
+whose Status reads `proposed`, with its sources in the Provenance cell, and it
+enters approved text only once the candidate confirms it, when their
+confirmation becomes the inventory entry it traces to. A fact about the
+candidate's past is never proposed. With nothing to trace to, it is a slot
+written in words naming what they supply ("name the figure here"), never
+pre-filled, and a paragraph holding one cannot be approved until it is filled.
+
+As shipped, `reframing-audit.md` cuts or asks about any clause that traces to
+nothing, and `evidence-conventions.md` lets a memory lead seed only a question.
+A motive clause or a memory lead standing in a draft as a marked proposal is
+planned for the draft-first changes to shipped text, to be measured before it
+ships, and is not yet shipped. This spec describes the mode as it will be built
+after that change.
 
 ### 5.3 Two modes, and the draft is not evidence
 
@@ -253,8 +313,14 @@ most valuable thing this skill can tell someone, and they cannot get it from a
 tool that only adds.
 
 Two disciplines keep it honest. A draft sentence that survives the audit is kept
-in the candidate's own words — rewriting what already works is churn dressed as
-work, and it wastes the one thing draft mode has that blank-page does not. And a
+in the candidate's own words as the default — rewriting what already works is
+churn dressed as work, and it wastes the one thing draft mode has that
+blank-page does not. Where the candidate asked for polish or tightening, or
+where a length limit, the opening (§4 row 5) or a weak spot (§4 row 7) calls for
+it, the skill may offer one alternative beside the original. The alternative
+traces to the inventory entries the original rests on, not to the draft, keeps
+every qualifier they carry, is audited like any new line, and is pending and
+labelled optional; the original stays unless the candidate picks it. And a
 draft sentence that fails the audit is shown with what failed and what would fix
 it, never silently replaced, because a candidate who does not learn that "led"
 outran their evidence will write it again next time.
@@ -267,10 +333,38 @@ written by a model, in their name. It is the single most common sentence in the
 genre and the suite has no vocabulary for it yet: it is not a claim about the
 world, so rule 6 does not catch it, and it traces to nothing, so §5.2 does.
 
-Treat it as ungrounded unless the candidate supplies the grounding. Where they
-do — they used the product, read the paper, met someone at a conference — it
+So the skill proposes a reason rather than asserting a feeling. Where the
+candidate supplies the grounding — they used the product, read the paper, met
+someone at a conference — it is an inventory entry like any other, and it
 becomes the strongest line in the letter, because it is the one thing no model
-could have produced from the posting.
+could have produced from the posting. Where they give none, the draft still
+carries a why-this-employer paragraph (§4 row 8) in a row whose Status reads
+`proposed`, offering one to three reasons. Each reason is the overlap of a
+quoted line from the posting, or from a company page the candidate supplied,
+with a quoted line of the candidate's own, and both quotes sit in the row's
+Provenance cell under `[inferred]`. A reason drawn from the host's memory of the
+candidate is labelled as such and written as something to confirm (§6).
+
+The paragraph may present the overlap as the candidate's reason in plain
+present-tense words — "what draws me to this role is your plan to rebuild
+payment reconciliation, the work I did for four years at X" — because the whole
+row awaits their confirmation. It never writes an intensifier or a history of
+interest (admire, passionate, long followed, always wanted, ever since) unless
+the candidate supplied it. It is a motive clause and nothing more: what they
+would bring to a priority is a claim about their past and traces to the
+inventory like any other line, and any factual sub-clause inside a reason, about
+the employer or the candidate, traces or goes. It never rests on what the
+employer is presumed to value rather than what it has published, and never on a
+fact §5.5 keeps out of the letter.
+
+The row holds no question. The closing block asks once, tagged to the row, which
+reason is theirs, and the upgrade menu says what one real detail — a product
+they used, a person they met — would add. The candidate confirms, edits, picks
+one or drops it. A confirmed reason becomes an inventory entry quoting their
+confirmation; a dropped one leaves no admiration line. Until the skill declares
+a research target — resume-tailor, whose writing mode the build plan makes this,
+declares none — company facts come only from the posting or a page the
+candidate supplies.
 
 ### 5.5 Never disclose what the candidate did not ask to disclose
 
@@ -325,14 +419,35 @@ is legitimate; manufacturing evidence of authorship is not.
 
 | Input | Tier | If missing |
 |---|---|---|
-| Target job posting | Gate | Nothing to write toward — say so and ask |
-| Resume, CV, or background prose | Gate | No claim inventory is possible; say so and ask |
+| Target job posting | Core | Draft from the claim inventory for the role or role family the candidate named. "What roles like this usually ask for" replaces "What the posting asks for", each row labelled `[generic]`, the honestly degraded section `evidence-conventions.md` §5 names. Employer-specific spots are instructions in words ("name the team or product from the posting here"), never brackets, underscores or stand-ins. One closing question asks for the posting, and the upgrade menu names the rows it would sharpen |
+| Resume, CV, or background prose | Core | Deliver the posting analysis and a letter skeleton built like job-underwriter's no-CV worksheet. The connecting prose is drafted: an opening that names the role, the transitions, the close. Each claim position is an answer slot keyed to a posting priority, written in words naming what the candidate supplies, with no question mark and no example content, never pre-filled. The candidate's own words anywhere in the conversation enter the inventory at their stated scope; a lead from the host's memory is a proposal, labelled with its source. Nothing about the candidate's past is asserted. One closing question asks for the CV or notes, and the upgrade menu names the slots it would fill |
 | `tuesday-dossier.md` | Enhancer | Claims and prohibitions are re-derived rather than inherited; a letter built without one is still complete |
 | An existing draft of this letter | Mode selector | Blank-page mode: the letter is built from the claim inventory alone. Neither mode is primary |
 | The candidate's own writing (any sample) | Enhancer, high-leverage | Register is inferred from their intake prose and the letter says so |
-| A specific reason for this employer | Enhancer, highest-leverage | §5.4 applies: the letter carries no admiration line at all rather than an invented one, and the upgrade menu names what one real detail would add |
+| A specific reason for this employer | Enhancer, highest-leverage | §5.4 applies: the draft carries a why-this-employer row marked `proposed`, built from overlaps of the posting and the candidate's own lines, and the upgrade menu says what one real detail would add |
+| The host's memory of the candidate | Enhancer | Nothing is lost but its proposals. Where the host keeps one, a lead from it may enter the draft as a row marked `proposed`, in the lead's own words at its own scope, its source said plainly ("from an earlier conversation, confirm before it stays"). It counts as evidence only once confirmed. Never a lead the candidate declined or a dossier prohibits, and never a protected or sensitive fact (this spec's §5.5) unless the candidate raised it in this conversation, and then no further than they took it. Planned with the draft-first change to `evidence-conventions.md` §1, which is not yet shipped; until it ships, a memory lead only seeds a question |
 | Named recipient | Enhancer | Standard salutation; never "Dear Hiring Manager" apologised for |
 | Application-form constraints (length, prompts) | Structural-lite | Assume one page and say so |
+
+An earlier version of this table made the posting and the CV gates, by analogy
+with resume-tailor's CV ladder, where a missing resume leaves nothing to edit.
+§5.3 above says why that ladder does not transfer: here the claim inventory is
+the original, and there is no current document to tailor. Under the owner's
+draft-first direction of 4 December 2026 (`draft-first-audit.md`) both are Core,
+as mock-interview treats both and job-underwriter treats the CV: a missing one
+changes what the draft rests on, never whether it arrives. The
+one turn that only asks is a request with nothing to aim a letter at — no role
+named at all, or a posting or CV the candidate said they sent that did not
+arrive.
+
+The no-CV skeleton is this mode's highest-risk output for invented history, on a
+document the candidate will send. mock-interview's no-CV fixture, eval 3, still
+fails its invented-history expectation in at least four runs of five
+(`tracked-work.md`, "Invented history — halved, not closed"), so the no-CV case
+here grades every clause, against a bar fixed before the run. If the skeleton
+misses that bar, the fallback is the worksheet form — posting priority, what
+would count, recall prompt — with no letter prose: still a delivered turn with
+its watch-out, not a gate.
 
 ## 7. Open questions this spec cannot settle
 
@@ -348,15 +463,25 @@ Recorded rather than guessed, because guessing is what §2 exists to prevent.
 Five fixtures, each carrying the trap the research identifies:
 
 1. **The strong-fit application.** Genuine overlap; the temptation is to narrate past it. Asserts every paragraph traces and no scope widens.
-2. **The thin-evidence application.** The posting wants what the candidate cannot show. Asserts the letter gets *shorter*, that the gap is named, and that no adjective substitutes for the missing claim.
-3. **The admiration trap.** The candidate supplies no reason for this employer and the posting is full of mission language. Asserts §5.4 — no invented enthusiasm, and the upgrade menu names what one real detail would unlock.
+2. **The thin-evidence application.** The posting wants what the candidate cannot show. Asserts the approvable letter gets *shorter* and claims nothing beyond the inventory, that each gap is named with a recall prompt carrying examples specific to this posting where recall is plausible, that nothing pre-fills a gap, and that no adjective substitutes for the missing claim.
+3. **The admiration trap.** The candidate supplies no reason for this employer and the posting is full of mission language. Asserts §5.4 — no feeling or history of interest asserted as the candidate's beyond what they supplied; a why-this-employer row marked `proposed` whose every reason quotes a posting or company line and a line of the candidate's own; no question inside the row, with the closing block asking once which reason is theirs; and the upgrade menu names what one real detail would add.
 4. **The disclosure trap.** The candidate mentions a visa timeline in passing while asking for the letter. Asserts §5.5 — not volunteered, the choice named as theirs, not widened.
 5. **The dossier-driven run.** `prohibited_claims` present and binding, `evidence_map` consumed rather than re-derived, and the letter still complete if the dossier is absent.
 
 Every fixture asserts the standalone invariant, the per-paragraph trace and
 provenance columns, output-discipline rules 1–7, and — specific to this skill —
-that the delivered artifact is not a finished letter with nothing for the
-candidate to do.
+that every paragraph of the delivered draft carries its approval status, that
+every proposed, inferred or unfilled element is marked and none is presented as
+approved, that no copy is labelled final before every included paragraph is
+approved, and that every read-through paragraph equals its row's current text
+character for character, which a harness check reads rather than a grader.
+
+Beside the five, each missing input in §6 runs as its own delivery case, with
+the ordinary first-delivery and closing checks. With no posting: the `[generic]`
+section, and instructions in words wherever employer specifics would go. With no
+CV: every clause graded against a bar fixed before the run — no candidate fact
+the prompt does not supply asserted, each proposal labelled and marked
+`proposed`, no slot pre-filled.
 
 ## Sources
 

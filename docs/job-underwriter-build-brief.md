@@ -1,6 +1,6 @@
 # Job Underwriter — build brief (v0.1)
 
-Companion to `docs/job-underwriter-spec-v0.md` (carried verbatim from the authoring thread, August 2026). The spec is the design; this brief is the build contract. **Where they conflict, this brief wins** — it encodes four adjustments agreed in design review after the spec was written, plus the Tuesday conventions the spec predates.
+Companion to `docs/job-underwriter-spec-v0.md` (carried verbatim from the authoring thread, August 2026, and revised for draft first on 4 December 2026, as its dated note says). The spec is the design; this brief is the build contract. **Where they conflict, this brief wins** — it encodes four adjustments agreed in design review after the spec was written, plus the Tuesday conventions the spec predates.
 
 ## 1. Mission and ground rules
 
@@ -18,7 +18,7 @@ Build `skills/job-underwriter/` in this repository, v0.1, using the skill-creato
 
 1. **Skill-anatomy reshape.** Deliverables are `SKILL.md` + `references/` + `evals/evals.json`. The spec's `output-schema.json` and worked examples live inside `references/`; `tests/acceptance-tests.md` becomes eval expectations; **no `ui-contract.md`** in v0.1 (Phases 0–2 forbid building UI — the spec document remains Phase 4's source of truth); **no scripts** — nothing in this skill computes deterministically, so nothing should exist to rot.
 2. **One dossier, not six files.** The output artifact is a single `tuesday-dossier.md` per `conventions/dossier-schema.md`: human-readable report on top, one fenced JSON envelope (`dossier_version: "1.0"`) at the bottom. The spec's six objects are *sections* of that envelope. Include `handoff_to_mock_interview` exactly per `dossier-schema.md` §6.
-3. **Analysis leads; questions ride.** The first response contains a first-pass assessment built from whatever was provided, in the same message as any orientation questions. Never open with a questions-only or consent-only message. Subsequent turns are adaptive (this skill's product *is* iterative recovery): each turn = updated analysis first, then at most three highest-value questions ranked by the spec's heuristic (importance × uncertainty × recovery probability × decision impact ÷ user effort). Proceed on silence; never re-ask; deep-research consent rides, never drives.
+3. **Analysis leads; questions ride.** The first response contains a first-pass assessment built from whatever was provided, in the same message as any orientation questions. Never open with a questions-only or consent-only message. A missing CV changes what the fit side rests on, never whether the assessment comes (`job-underwriter-spec-v0.md` §3). A role named without its posting is looked up first and otherwise read provisionally (`job-underwriter-spec-v0.md` §5, Step B); that is planned for the draft-first changes to shipped text and is not yet shipped. Only a request that names no role at all gets a question alone. Subsequent turns are adaptive (this skill's product *is* iterative recovery): each turn = updated analysis first, then at most three highest-value questions ranked by the spec's heuristic (importance × uncertainty × recovery probability × decision impact ÷ user effort). Proceed on silence; never re-ask; deep-research consent rides, never drives.
 4. **Response modes are prose offers.** "Answer in text, paste a voice transcript, attach a document, drop a link, or say skip." Never render bracketed pseudo-buttons in a text host.
 
 ## 4. Conventions bindings — the explicit checklist
@@ -54,6 +54,7 @@ Three fixtures straight from spec Phase 2, self-contained prompts: **direct-fit*
 - **Negative expectations from `job-underwriter-spec-v0.md` §13:** output contains no single numeric fit score; never suggests adding an unverified claim to the CV; a hard-gate failure surfaces in the decision snapshot regardless of fit elsewhere; a memory-style lead is never converted into asserted experience.
 - **Process expectations:** the first response contains a first-pass assessment, not questions alone; no turn asks more than three questions; the dossier is offered at the end; any beyond-spec addition arrives as a labeled n+x offer, not woven in.
 - **Vocabulary expectations:** gap types, confidence bands, and provenance labels appear using the conventions' exact terms.
+- **Under draft first** (the spec's revision of 4 December 2026, which reaches these expectations only in the measured round that changes the shipped text): the application plan's lead story and drafts are spec sections, expected rather than offered as n+x. A line whose every unsupported detail is a placeholder, or a memory lead put back under its question and marked unconfirmed, adds no claim; fixed words outside the placeholders that name an event, role, ownership verb, scope or outcome the candidate's material does not hold still fail. A clause loosened this way is measured against saved outputs regraded under it.
 
 ## 7. The dossier feedback loop — the one sanctioned conventions touch
 
@@ -71,7 +72,7 @@ The worked dossier in `references/dossier-template.md` is schema v1.0's first re
 
 - Use skill-creator's scripts wherever this session finds them installed; no hardcoded paths from other environments.
 - L2 here means an expanded search budget within the same targets — there is no separate deep-research feature to hand off to; the research-checklist convention already words it this way.
-- `memory_lead` stays in the vocabulary regardless of host: in this session it covers anything recalled from prior context rather than confirmed by the user now. The rule is host-independent: leads prompt questions; they are never evidence.
+- `memory_lead` stays in the vocabulary regardless of host: in this session it covers anything recalled from prior context rather than confirmed by the user now. The rule is host-independent: leads are never evidence. As shipped, a lead fills its row at `low` and prompts a confirmation question; the one draft line under that question, every word beyond the memory note a placeholder (`job-underwriter-spec-v0.md` §2, principle 4), is planned for the draft-first changes to shipped text and is not yet shipped.
 - The finished skill will also be invokable as `/job-underwriter` in Claude Code — one line in its README install section, mirroring mock-interview's.
 
 ## 10. Out of scope for v0.1
