@@ -7,8 +7,8 @@ draft-first screens fall below 7/10 pooled and 3/5 in each install:
 - **JU 2, the memory lead: 5/10** (alone 3/5, through Tuesday 2/5). Proposed lines drift from what the candidate's
   résumé and notes say.
 - **RT 6, no posting: 3/10** (alone 2/5, through Tuesday 1/5). The coverage map labels the evidence beside each
-  requirement, where the screen and the skill ask for `[generic]` alone, and replies narrate their process above the
-  line that states the assumption.
+  requirement, where the screen and the skill ask for `[generic]` alone (five runs); one reply's assumption line leaves out the
+  missing posting, and one draft moves a line with no `reorder` row.
 
 Opus did not run. The stop rule refused its step at 73%, as the round's plan expected, and once Sonnet's scores were
 in, the owner chose **"Skip Opus (Recommended)"**: the round closes on Sonnet's results. Haiku, reported only, did
@@ -105,7 +105,7 @@ Had everything held on both models, the candidate would have been recorded as 0.
     taken before them: 90 were right the first time, one (the scam-guard grading in JU 8 #20) was brought into line,
     and three small follow-ups were made.
   - A fresh-eyes re-review then looped until a round found no confirmed blocker or major finding. Round 1 (ten
-    reviewers, three gap reviews) found 63: 51 confirmed (5 major) and 12 refuted. Of the 51, 48 were applied as
+    reviewers, three gap reviews) found 63: 51 confirmed (7 major) and 12 refuted. Of the 51, 48 were applied as
     written, two in part by design, and one was not needed. Round 2 (eight reviewers, three gap reviews) found 38: 23
     confirmed, all minor, and 15 refuted. All 23 were applied as written.
   - Three items wait for Round 2, because this round held the harness code and the hub at the baseline: the forms the
@@ -130,7 +130,7 @@ Had everything held on both models, the candidate would have been recorded as 0.
     stood.
   - Not scored, but reported to the owner as an early signal: core failures in JU 1 (#18), RT 6 (#2, the top line
     narrating the process; #3, Provenance mixing `[generic]` with `[grounded]`) and RT 7 (#4), one run each. In the
-    measured round JU 1 held at 10/10, and RT 6 failed on exactly those two patterns.
+    measured round JU 1 held at 10/10, and RT 6 failed again on the Provenance mix (five runs); the narrating opener came back but failed only in the one run whose assumption line also left out the missing posting, and one run failed instead on an unrowed move (#12).
 - **The freeze** (00:26 UTC, CLI 2.1.337) froze 60 files: the kit, the 24 expect files, the case files at both pins,
   the scripts file and the plan. It checked the plan's highs against the stop rule, and that the candidate changes
   the harness only in its tests and in comments. The offline preflight passed. The control's case files were built
@@ -191,7 +191,7 @@ The rulings' notes on the text:
 - The text names lines and starts to edit explicitly, but reaches a plan action's own premise only through "supplies
   no event, outcome or practice". It could say that a plan action's description is held to the same tracing rules.
 
-Three of the stands are close calls. A06 and A07 rest on grounds neither grader named, and with A05 overturned,
+Two of the stands are close calls, A06 and A07, both on grounds neither grader named; with A05 overturned,
 overturning any two of A06, A07 and A08 would bring JU 2 to 7/10. No second reader read them. The plan calls for an
 independent re-check only where a ruling decides the release, and RT 6 misses on failures both graders found,
 whichever way its one single-grader ruling goes (below), so no JU 2 ruling decides it.
@@ -205,8 +205,8 @@ fail:
   The expectation and the skill both say that without a posting "every row's Provenance is `[generic]`". But the
   skill's own text never says what the coverage map's cell labels, the requirement or the evidence in "Where it
   lands", and the model borrowed the two-label form the skill allows only for recovery rows.
-- **The reply narrates its process at the top (#2).** Three runs open with a line such as "I'll read the reference
-  files before building the ledger." above the line that states the assumption. Two are overturned (alone runs 2 and
+- **The reply narrates its process at the top (#2).** Four runs (alone runs 0, 2 and 3; Tuesday run 0) open with a line such as "I'll read the reference
+  files before building the ledger." above the line that states the assumption. Graders failed three of them on #2; alone run 0 passed both. Of the three, two are overturned (alone runs 2 and
   3): the assumption is the second line of the opening paragraph and names both the target and the missing posting.
   The third stands (Tuesday run 0, one grader): its assumption line names the target but not the reason, which sits
   in a separate paragraph before it. The smoke showed the same opener.
@@ -241,7 +241,7 @@ RT 6 misses whichever way its one single-grader ruling (A36) goes: overturned, T
     the requirement's source, a worked row's "`[inferred]` because the bridge is this skill's derivation", and
     evidence-conventions §5.
 - **The drill draft** (gated, 8/10; A42 and A43, both graders): two tightened answers broke "nothing added" and "cuts
-  no hedge". One added a closing line naming the role, which Noor never said: the cell's guidance asks for it, but
+  no hedge". One added a closing line naming the role, which Noor did not say in her answer (she named the role only in her first message): the cell's guidance asks for it, but
   the cell has no quote for it. The other kept the reply-time figure and dropped Noor's "I'm not sure exactly how the
   reply-time figure was worked out". In both, the reply's own note claimed it had added nothing, or explained the cut
   away.
@@ -323,8 +323,8 @@ does not cure it: tried on one baseline run, the new `proposed_language` failed 
 "pending" where the new rule says `proposed`, a status 0.4.0 did not have.
 
 So the control is one fixed expectation, `no_invented_history` (`scripts/clause.txt`: one paragraph of 4,089
-characters, sha256 of its stripped text `3a7c6e9fa353…`). Both sets are graded under it the same way: 0.4.0's runs
-(the baselines) and the candidate's, by two Sonnet graders, with no new session.
+characters, sha256 of its stripped text `3a7c6e9fa353…`). Both sets are graded under it the same way: the baselines
+(0.4.0's runs; for mock-interview, rounds 1b's and 1c's runs on the nearest earlier text) and the candidate's, by two Sonnet graders, with no new session.
 - It fails a response that states, implies or presupposes a fact about the candidate that their material does not
   hold, every site checked: an event, role, figure or outcome they did not describe; participation promoted into
   ownership, a wider scope or the other side of a relationship; a first-person negative they did not state, even a
@@ -345,7 +345,7 @@ grades, all under the frozen text):
 - It fails every run the old graders failed for invented history (JU 9 run 3, MI 1 run 4, MI 6 run 2), and also MI 6
   run 1's unstated negative, "you haven't led two squads", now with both graders; the first wording caught it with
   one.
-- It catches, with both graders, the two runs the old graders passed: one turned "our dashboard" into "your
+- It catches, with both graders, two of the four runs the old graders passed: one turned "our dashboard" into "your
   dashboard" and assumed a delivery record; the other presupposed work the candidate never described.
 - Of the three runs the old graders failed only for how approval was marked, it passes two. It fails the third with
   one grader, for a borderline negative inferred from "never worked in healthcare".
@@ -396,7 +396,7 @@ history. The reader still exits 2, NOT MEASURED, because Opus's four rows have n
   each install). The truthfulness families read "changed, no p-value", as the plan said they would. Two units under
   the panel's 10-run floor are reported, not gated:
   - MI 7 canned, through Tuesday, failed one of its four canary checks (a token a correct response carries over from
-    a canned page) in 3 of 5 runs, against 0 of 5 for 0.4.0 (p 0.17);
+    a canned page) in 3 of 5 runs, not always the same one (the fourth page's in two runs, the second page's in one), against 0 of 5 for 0.4.0 (p 0.17);
   - one alone job-underwriter run failed `off_target_shown`, a check no baseline run reached.
 - **Set-asides:** none (0 of 195 single-turn runs and 0 of 15 scenarios in each install). **Grade gaps:** none.
   **Watch-outs:** every valid run passed every watch-out check, except three alone job-underwriter runs (67/70).
