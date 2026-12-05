@@ -36,6 +36,11 @@ The names are those of the README's Tracked work entries.
 | Round 1c, Opus | Opus 5.5, graders Sonnet | 30 runs and 30 scenarios, 300 grades | $243.75 | 4 points (74% to 78%) | $60.9 |
 | Round 1d, Sonnet | Sonnet 5.5, graders Sonnet | 10 scenarios, 60 grades | $29.08 | 1 point (78% to 79%) | $29.1 |
 | Round 1e, Opus | Opus 5.5, graders Sonnet | 10 scenarios, 60 grades | $45.67 | 1 point (80% to 81%) | $45.7 |
+| Draft-first round, hand smoke | Sonnet 5.5, graders Sonnet | 5 runs, 10 grades and 6 control grades | $3.56 | not read | – |
+| Draft-first round, truthfulness control on 0.4.0's Sonnet runs | graders Sonnet, no new session | 300 runs graded again, 600 grades | $28.19 | 1 point (51% to 52%) | $28.2 |
+| Draft-first round, truthfulness control on 0.4.0's Opus runs | graders Sonnet, no new session | 289 runs graded again, 578 grades | $26.31 | 1 point (52% to 53%) | $26.3 |
+| Draft-first round, Sonnet | Sonnet 5.5, graders Sonnet | 390 runs and 30 scenarios, 1,020 grades | $455.84 | 20 points (53% to 73%, the preflight included) | $22.8 |
+| Draft-first round, truthfulness control on Sonnet's runs | graders Sonnet, no new session | 300 runs graded again, 600 grades | $28.55 | 2 points (73% to 75%) | $14.3 |
 
 - **Re-runs.** When a run does not start its module, the harness runs it again with the module named. Both sessions are counted in the cost; only the final one is graded, twice, as every run is.
 - **Opus costs more per point** at the fix round's own planning rates, which convert the API-price equivalent to weekly usage at $17 to $21 a point for Sonnet and Haiku and $24 to $29 for Opus (`docs/fix-round-plan-detail.md`). Its stop rule uses those rates.
@@ -43,6 +48,7 @@ The names are those of the README's Tracked work entries.
 - **The Sonnet quality step's** meter window also holds a two-run check worth $0.76, which its row leaves out.
 - **Round 1a's rows are its last attempt, round 1a-6** (26 November). The five attempts before it are reported, with their meter readings, in `evals/reports/round-1a/` to `round-1a-5/`. Round 1a-6's Sonnet step ran across the weekly reset at 06:00 UTC, so its points are the two windows added together. Its scoring, the independent re-check and the Claude Code session that ran and wrote up the round are on the meter too. Every round 1a-6 step ran on CLI 2.1.332.
 - **Rounds 1b to 1d** (29 and 30 November) ran on CLI 2.1.332, and **round 1e** (3 December) on 2.1.335. A scenario is one multi-turn transcript, graded turn by turn. The meter reads in whole percent, so a step of a few points has a wide $-per-point figure: round 1c's 4 points each could be 3 to 5. The meter moved 1 point between round 1b's Haiku and Sonnet steps and 1 between its Sonnet and Opus steps, and from 67% to 70% between rounds 1b and 1c, with no measured step running: the reviews of 1c's text and other use of the account.
+- **The draft-first round** (5 December) ran on CLI 2.1.337, on Sonnet only. The stop rule refused Opus's step at 73%, and the owner then chose to close the round on Sonnet's results, so Opus and Haiku did not run. Sonnet's 20 points include the preflight's 1 (53% to 54%); the step itself read 54% to 73%. The truthfulness control's rows are grading only: two Sonnet graders on runs already made, under one fixed clause, with no new session. The hand smoke took no meter reading; the meter read 50% when the round was priced (22:11 UTC on 4 December) and 51% before the control, with the smoke and other use between. Sonnet's step's 510 session streams, and the hand smoke's 5, also report `apiKeySource: none`. Report: `evals/reports/round-df/`.
 
 The dollar figures in both plan documents, such as "about $1,070 of runs", are API-price equivalents in the same sense.
 

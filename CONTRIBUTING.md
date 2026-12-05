@@ -44,6 +44,43 @@ to agent/ will require a contributor license agreement assigning or broadly
 licensing the contribution to the maintainer. This clause exists from day one
 so it never has to be retrofitted across a contributor history.
 
+## Draft first
+
+The owner's rule of 4 December 2026: candidates need a draft, not a blank page, so
+the agent works first and the candidate modifies and enriches it by their own
+choices. A rule that makes the candidate write something before the agent
+produces anything defeats the point of the suite. `docs/draft-first-audit.md`
+is the audit behind this section, with every place the design withheld a
+draft. Design every change to these five points:
+
+1. **The first response delivers a whole draft** from whatever exists: the
+   posting, the CV, the conversation, published company material and, where the
+   host keeps one, its memory of the candidate. A missing input changes what the
+   draft rests on and how it is marked; it does not stop the draft. Only a
+   request with nothing to draft toward (no role, posting, employer or invite
+   named) or an attachment that did not arrive is a turn that asks and delivers
+   nothing. An invite that names neither company nor role is something to draft
+   toward: it gets a starter pack.
+2. **What only the candidate can settle is proposed, and marked**: a motive, a
+   reason for this employer, an emphasis, a framing, a story to lead with, a lead
+   from the conversation or memory. Each is drafted from what is in hand, with
+   its sources named and its status `proposed`, for the candidate to confirm,
+   rewrite or drop.
+3. **A fact about the candidate's past that nothing supports is never asserted.**
+   In the draft it is a slot written in words naming what they supply, so the
+   draft is complete in shape and honest in content.
+4. **Only the final version waits for approval.** The draft is visible and usable
+   at once; the clean copy meant for an employer holds only what the candidate
+   approved, with no marker or slot left in it.
+5. **The upgrade menu sharpens; it does not unlock.** Each missing input is named
+   by what it would confirm, replace or fill in the draft already delivered.
+
+What stays strict is listed in the audit: attestations and declarations, an
+employer's ban on AI drafting, protected and sensitive facts, employer facts
+research cannot establish, gate questions, consents that start something, one
+module per turn, and the question budget. A change that relaxes one of those
+goes to the owner.
+
 ## Fixing what the evals find
 
 A clean-room failure can be fixed by rewording the rule or by changing the shape

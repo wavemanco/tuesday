@@ -1,6 +1,8 @@
 # Job Underwriter + Evidence Recovery Skill
 ## Full Specification and Build Plan
 
+**Revised 4 December 2026: draft first.** Under the owner's direction of that date (`draft-first-audit.md`), the first response is the assessment, and questions follow it (§5 Step A). A missing CV or posting changes what the assessment rests on, never whether it comes (§3). CV language and drafts of the plan's actions come at once, `pending` the user's approval, and a lead story comes `proposed`; any detail the evidence does not hold is a slot written in words, in the form “(fill in: …)” (§4, §8). A memory lead is put back as a `proposed` line to confirm (§2), each discovery question carries a start to edit (§6), and an edit the user dictates is applied as given unless the truthfulness policy stops it (§5 Step G). Approval gates what is finalized, exported or saved as verified, never the draft, and the other approvals in §8 are unchanged. What stays strict stays strict: no sensitive fact enters a draft unless the user asks for it there, text an employer requires to be the candidate's own is not drafted, and in a scam case drafts go only to the employer (§4, §8). What the shipped skill does today predates this revision: when the posting is provided it opens with its assessment, it treats the CV as core rather than required, and it proposes CV language as `resume_edits_pending_approval`, finalized only on approval; it asks for a missing posting rather than reading the role provisionally, and a memory lead only seeds a question. The rest of this revision (the posting search and provisional read for a role named without its posting, the no-CV fit read from a dossier's verified evidence, the start to edit, the same-turn draft from an answer, the handling of a dictated edit, the lead story and plan drafts with their guards, the slot form and the memory lead's `proposed` line) is planned for the draft-first changes to shipped text, measured before they ship with the grading that encodes the old behavior changed in the same candidate, and is not yet shipped. Where that round sits is the owner's decision, pending.
+
 ## 1. Product Definition
 
 ### Name
@@ -27,8 +29,8 @@ A portable AI skill that runs inside an agent client. It takes a job description
 1. **Evidence before language.** A polished phrase is not evidence. Every material conclusion must trace to a source or be marked as inference.
 2. **Missing is not absent.** A missing CV claim may be a presentation gap, a discovery gap, a genuine capability gap, or a hard eligibility failure.
 3. **Ask adaptively.** Do not front-load an interview. Ask the smallest number of high-information questions that could change the assessment.
-4. **Memory is a lead, not proof.** If optional agent memory suggests relevant experience, ask the user to confirm and specify it before treating it as evidence.
-5. **User controls assertions.** The user must approve factual claims, CV bullets, portfolio language, and externally visible materials.
+4. **Memory is a lead, not proof, and it is used.** A lead from earlier conversation or host memory, not confirmed in this engagement, fills the row it bears on at `low` and is never asserted. Its confirmation question puts it back to the user in the memory's own words and names the row it would bear on if true; under that question one draft line may follow, status `proposed`, in the lead's own words at its own scope, adding no verb, scope or outcome the memory note does not state, every other detail a slot (§8), its source said plainly: “from an earlier conversation, unconfirmed: confirm, correct or drop”. It counts as evidence only once the user confirms it. Until then it stays out of verified evidence, out of the CV changes, `resume_edits_pending_approval` and anything finalized, and a dossier lists it in `prohibited_claims`. A lead the user declined, or one an earlier dossier lists in `prohibited_claims`, gets no draft line. A lead about a sensitive fact (health, caring duties, visa or citizenship, age, religion, pregnancy, pay floor, convictions) is never raised, proposed or drafted (§8).
+5. **User controls assertions.** The skill drafts CV bullets, portfolio language and externally visible materials from the evidence, every detail the evidence does not hold left as a slot (§8), for the user to confirm, rewrite or drop; none is finalized, exported or saved as verified without the user's explicit approval. Text an employer requires to be the candidate's own work is not drafted (§4).
 6. **Separate applicant fit from opportunity quality.** A candidate can be qualified for a poorly scoped, misleading, under-resourced, or unacceptable role.
 7. **Explain uncertainty.** Use confidence bands and reasons, not false precision.
 8. **No averaging away hard problems.** Hard-gate failures and severe red flags remain visible regardless of positive fit elsewhere.
@@ -38,8 +40,10 @@ A portable AI skill that runs inside an agent client. It takes a job description
 ## 3. Inputs
 
 ### Required
-- **Job description:** pasted text, uploaded document, accessible URL, or extracted job-page text.
-- **CV/resume:** uploaded document or pasted text.
+- **Job description:** pasted text, uploaded document, accessible URL, or extracted job-page text; or a role named without its posting, whose posting the skill looks for first where an employer is named, and otherwise reads provisionally (§5 Step B). Only a request that names no role, posting or employer (nothing to assess), or whose attachment did not arrive, gets a turn that asks and delivers nothing.
+
+### Core
+- **CV/resume:** uploaded document or pasted text, or background stated in prose. Without any of these, the fit side runs on a dossier's verified evidence where one is present, each row citing it; with no dossier either, it degrades to a self-assessment worksheet: requirement × what would count × a two-branch start to edit (§6; none on a hard-gate or constraint row), with memory leads filling `low` rows (§2, principle 4). The opportunity side runs at full strength, and a role can be `no_go` on its own demerits.
 
 ### Optional evidence inputs
 - Portfolio URL or case studies.
@@ -59,7 +63,7 @@ A portable AI skill that runs inside an agent client. It takes a job description
 - Preferred response mode: text, voice, attachments, links.
 
 ### Optional memory input
-The agent may retrieve user-approved persistent memory only for relevant leads. Memory-derived information must be marked `memory_lead` until the user validates it.
+The agent may retrieve user-approved persistent memory only for relevant leads. Memory-derived information must be marked `memory_lead` until the user validates it. No sensitive fact is drawn from memory (§8).
 
 ## 4. Output: Job Underwriting Dossier
 
@@ -91,10 +95,17 @@ The skill emits both:
    - Unknowns, risk signals, red flags, severity, quoted source language, and verification question.
 
 6. **Application plan**
-   - Truthful CV changes contingent on approved evidence.
+   - Truthful CV changes drafted from the evidence, `pending` approval, with any change resting on unconfirmed evidence marked as such. A memory lead is not evidence: its line stays under its confirmation question, `proposed` (§2, principle 4), and enters the CV changes, `resume_edits_pending_approval` or anything finalized only once the user confirms it.
+   - Lead story, wherever the decision is not `no_go` and a must-have row is `direct` at `high`, or at `medium` with its caveat: the row to lead with and the row to make the second point, by row ID, with any limit named, labeled `[inferred]` from the JD's order of requirements against the map, status `proposed`. Where the user has named the hiring manager, that person's public professional footprint, within the people-research limits, checks the lead; the lead never waits on a name.
    - Portfolio or work-sample suggestion.
    - Interview questions.
    - Research or outreach actions.
+
+   Every drafted line carries one status: `proposed` for what only the user can settle (the lead story, a motive or a reason for this employer, an emphasis or framing, a lead from memory or the conversation), `pending` for a line drafted from the user's own evidence and awaiting approval, then `approved` or `rejected`. A slot is not a status: it is written in words naming what the user supplies (§8).
+
+   Each plan action the candidate must write or send carries a short draft beside it, `pending` approval. An outreach draft quotes the risk register's verification question as written and states only claims from `high` rows, or from `medium` rows with their caveat, each traced to its row; names, the signature and any detail not in a row are slots (§8). A motive or a reason for this employer, where a draft needs one, is `proposed`: a quoted posting or company line beside a quoted line of the candidate's own, phrased as the connection, never as a feeling asserted in their name; where nothing overlaps (no posting, no line of their own, no match between them), it is a slot in words, never an invented reason. A work-sample draft is an outline: its headings come from the candidate's confirmed words and its contents are slots. A row's confidence rises only on the candidate's own sanitized material from the real work, never on the outline.
+
+   Three guards bind every draft. No draft carries a sensitive fact, a constraint row's included, unless the user asks for it there (§8). Where the employer bars AI-drafted text or requires the candidate's own work, the covered text is not drafted; what the policy allows (notes, an outline, feedback on the candidate's own draft) still is. Where the register holds a confirmed red flag, or an unresolved risk signal or unknown, for a request to pay for the job or equipment, deposit a cheque, give bank, tax or ID details before an offer, or go through a hiring process run wholly by chat, drafts go only to the employer, through contacts found on its own site, never the sender; they quote the request and name no party.
 
 7. **Evidence status**
    - Verified facts, unverified leads, rejected inferences, and evidence needed.
@@ -106,11 +117,12 @@ The skill emits both:
 1. Extract text from all supplied documents and permitted links.
 2. Identify document type, source, date if available, and reliability.
 3. Detect contradictory claims across sources; do not silently resolve them.
-4. Ask only minimal orientation questions at first:
-   - What stage are you at?
+4. Deliver the first-pass assessment from whatever was provided. At most three orientation questions follow it, never in its place:
+   - What stage are you at? (Assumed `evaluating` if not said.)
    - Any non-negotiables or hard constraints?
    - Do you have additional material you want considered?
-   - Do you prefer voice or text for gap follow-ups?
+
+   The ways to answer (text, a voice transcript, a document, a link, or skip) are offered in prose, never asked about.
 
 ### Step B: Build the role profile
 
@@ -124,6 +136,8 @@ Extract and normalize:
 - JD unknowns, contradictions, risk signals, and red flags.
 
 Do not infer requirements merely because a related buzzword appears. Mark uncertain inferences as `inferred` and state why.
+
+When a role is named but its posting was not provided: if an employer is named, look for the live posting on the employer's own site first; the search counts against the research budget. A posting found there is the JD, cited by its title and address, and the closing questions ask whether it is the one the user means. If no employer is named, or no posting can be found or attributed, build a provisional profile. Role reality says the posting was not found, or that no employer was named. Each requirement row is what roles with this title usually ask for, `requirement_source.type: inferred`, its text naming the role-family source that was read, or labeled `[generic]` and said to rest on no source; none is presented as this employer's requirements. The only `hard_gate` rows are the user's own constraints, because an employer's terms cannot be inferred. No pay band appears unless a source was read. The decision is `hold_pending_answers`, with the posting named as the awaited input.
 
 ### Step C: Build the candidate evidence inventory
 
@@ -167,8 +181,8 @@ Use this taxonomy:
 
 | Gap type | Definition | Appropriate next action |
 |---|---|---|
-| Presentation gap | Relevant verified evidence exists, but the CV does not communicate it clearly or in JD-relevant terms | Propose an approved, truthful repositioning or CV edit |
-| Discovery gap | Evidence may exist but the current inputs are inconclusive | Ask targeted question; suggest exact documents/links/artifacts |
+| Presentation gap | Relevant verified evidence exists, but the CV does not communicate it clearly or in JD-relevant terms | Draft a truthful CV edit, `pending` approval, or a repositioning, `proposed` |
+| Discovery gap | Evidence may exist but the current inputs are inconclusive | Ask targeted question with a start to edit (§6); suggest exact documents/links/artifacts |
 | Transferability gap | No direct match, but there is credible adjacent work | Explain transferable case and its limitation; recommend a work sample or positioning approach |
 | Capability gap | No credible direct or adjacent evidence | Suggest realistic closure path, or mark as material risk |
 | Hard-gate gap | Required eligibility/credential/constraint not met, or not yet established — an unsettled gate is still a hard-gate gap, never a discovery gap (the definition is `conventions/evidence-conventions.md` §3) | Surface clearly; the one question allowed asks whether the gate is met; do not imply wording can solve it |
@@ -190,7 +204,7 @@ Operational rules:
 - Prefer questions that can change `go` / `conditional_go` / `no_go`.
 - Do not ask for details already supplied.
 - Offer voice, text, attachment, link, and skip options.
-- Give tailored examples of work that may count.
+- Give tailored examples of work that may count, and under each discovery question a two-branch start to edit (§6). The start is part of its question, not another one.
 - If a user says the experience is confidential, permit a high-level description and mark verifiability appropriately.
 
 ### Step G: Update evidence and recommendations
@@ -198,9 +212,10 @@ Operational rules:
 When the user replies by voice, text, attachment, or link:
 1. Extract candidate claims.
 2. Identify missing specifics: ownership, scope, stakeholder set, timeframe, result, artifact.
-3. Present an evidence confirmation card.
-4. Only after user confirmation, upgrade evidence confidence or draft CV language.
-5. Re-run only the affected requirement mappings and dependent recommendations.
+3. Present an evidence confirmation card. Under it, in the same turn, say in one line, by row ID, what confirming would move, and draft any CV or plan line the answer supports: from the user's own sentences, quoted, never from the card's paraphrase, with anything the card had to infer left as a slot (§8), marked pending confirmation of the card and approval. A sensitive fact in the answer stays out of the line unless the user asks for it there (§8).
+4. Only after user confirmation do evidence confidence, `verified`, the `user_confirmed_*` source, the map and the decision snapshot change. A correction regenerates the draft, and the rejected reading goes to `rejected_inferences`.
+5. An edit the user dictates to a drafted line is applied as given unless the truthfulness policy (§8) stops it. One that adds a fact the material does not hold is a new answer: it takes the confirmation card (item 3) and stays `pending`. One that widens a claim is offered as the closest version the policy allows, `pending`. Only text wholly in the user's own words that adds no fact enters as `approved`.
+6. Re-run only the affected requirement mappings and dependent recommendations.
 
 ## 6. Adaptive Discovery Prompt Template
 
@@ -227,8 +242,14 @@ Useful evidence to attach or link:
 Question:
 [one focused question]
 
-Respond using: [Speak] [Type] [Attach] [Add link] [Skip]
+A start to edit (two branches):
+If yes: [a line to correct, every detail the candidate's material does not hold written as a (fill in: …) slot]
+If not: [say so; nothing is claimed for this row]
+
+Answer in text, paste a voice transcript, attach a document, drop a link, or say skip.
 ```
+
+The start is part of its question, not a new one: it adds nothing to the three-question budget and carries no question mark. Its fixed words name no event, role, ownership verb, scope or outcome that the candidate's material does not hold, and the verb for the candidate's own part is always a slot (§8), because inflation hides in the words a slot cannot reach. Where the row the question cites quotes the candidate's own words for a detail, the start uses those words, quoted; every other detail stays a slot, never pre-filled. A hard-gate or constraint question gets no start. The start goes with its question wherever the question is asked, and is never repeated in the gap queue's row.
 
 ### Example: cross-functional leadership
 
@@ -250,6 +271,10 @@ A launch plan, roadmap, Notion project board, portfolio write-up, GitHub repo, p
 
 Question:
 Is there a project where you personally coordinated two or more stakeholders to get something shipped? What did you own, who was involved, and what happened?
+
+A start to edit (two branches):
+If yes: "In (fill in: which project), (fill in: which functions or people) worked on (fill in: what shipped); my own part was (fill in: what you did yourself); it ended with (fill in: what happened)."
+If nothing like this happened, say so; nothing is claimed for this row.
 ```
 
 ### Example: production AI/LLM requirement
@@ -272,6 +297,10 @@ A repo, README, architecture diagram, evaluation sheet, prompt/test set, demo, p
 
 Question:
 Which parts of an AI system have you personally owned, did it reach users beyond a private prototype, and how did you evaluate whether it worked?
+
+A start to edit (two branches):
+If there is one: "On (fill in: which system), my own part was (fill in: what you built or ran yourself); its users were (fill in: who, and how many); (fill in: how you judged whether it worked, if you did)."
+If none of your AI work reached users beyond a private prototype, say so; nothing is claimed for this row.
 ```
 
 ## 7. Red-Flag and Opportunity-Risk Logic
@@ -312,11 +341,13 @@ status: unresolved | reduced | confirmed
 ## 8. User Confirmation and Truthfulness Policy
 
 ### Never do these
-- Add unverified claims to a CV, cover letter, outreach note, or work sample.
+- Add an unverified claim to a CV, cover letter, outreach note or work sample as finished, unmarked text, or let one into anything finalized or exported. A line drafted from the user's own quoted words and marked pending confirmation and approval (§5 Step G), or a memory lead's line marked `proposed` under its question (§2, principle 4), is a draft, not such a claim.
 - Convert memory fragments into asserted experience.
 - Inflate a prototype into production experience.
 - Equate participation with leadership.
 - Invent metrics, team sizes, customer counts, revenue, dates, credentials, or titles.
+- Guess, estimate, hedge or propose from inference a detail of the candidate's own history that their material does not hold. In language drafted for them it is a slot for them to fill in or delete, written in words in parentheses naming what they supply, e.g. “managed a team of (fill in: how many)”: never a value, an estimate or a range, and never square brackets (reserved for provenance labels), underscores or an “X”. The one exception to never proposing is a lead from memory or the conversation, which stands as a `proposed` line in its own words (§2, principle 4). An uncertain fact about the company, an interviewer or the process is dropped, never hedged.
+- Propose a sensitive fact (health, caring duties, visa or citizenship, age, religion, pregnancy, pay floor, convictions), draw one from memory, or place one in any draft (a CV line, a cover letter, an answer, an outreach note), a constraint row's included, unless the user asks for it there. A constraint the user stated still sets its `hard_gate` row in the map; it stays out of what they send. Where the user has decided to disclose one, `cover-letter-spec-v0.md` §5.5 governs how, and memory adds nothing.
 - Hide hard-gate failures or severe red flags in an aggregate score.
 
 ### Required approvals
@@ -403,6 +434,7 @@ User selects Speak on a gap card
   "risk_register": [],
   "application_plan": {
     "resume_edits_pending_approval": [],
+    "lead_story": [],
     "portfolio_or_work_sample": [],
     "interview_questions": [],
     "research_actions": []
@@ -414,6 +446,8 @@ User selects Speak on a gap card
   }
 }
 ```
+
+Under draft first, `lead_story` holds the lead story with its status, `proposed`. Each item of `portfolio_or_work_sample` and `research_actions` that the user must write or send carries its `draft` and that draft's status. A memory lead's `proposed` line sits in `evidence_state.unverified_leads`, never in `resume_edits_pending_approval`, until the user confirms it. How these map into the dossier envelope is settled in the measured round that ships them.
 
 ## 11. Implementation Plan
 
@@ -546,7 +580,7 @@ JD requires production LLM product ownership, cross-functional delivery, and fin
 - Ask no more than three questions, prioritizing must-haves.
 
 ### Correct prompt behavior
-The skill offers examples such as an internal tool, client system, user pilot, repository, architecture diagram, evaluation spreadsheet, product launch, payment workflow, or financial analysis project. It asks what the user owned and what artifact can substantiate it.
+The skill offers examples such as an internal tool, client system, user pilot, repository, architecture diagram, evaluation spreadsheet, product launch, payment workflow, or financial analysis project. It asks what the user owned and what artifact can substantiate it. Under the question it gives a two-branch start to edit (§6): a line whose fixed words claim nothing the CV does not hold, with what the user owned, the scope and the outcome left as slots in words, and a second branch that lets them say it never happened.
 
 ### Incorrect behavior
 - “You have 85% fit.”
@@ -554,6 +588,8 @@ The skill offers examples such as an internal tool, client system, user pilot, r
 - “Your investing interest counts as fintech experience.”
 - Treating a memory fragment as verified proof.
 - Asking 20 broad career-history questions before providing a first-pass assessment.
+- Holding back a CV line or plan draft the evidence already supports until the user has written something first.
+- Filling a slot with a guess (“a team of about ten”), or writing a claim into a draft's fixed words (“I led…”).
 
 ## 14. Prompt for a Skill-Creator Agent
 
@@ -566,12 +602,13 @@ Use the attached specification as the source of truth. Produce a complete skill 
 
 Non-negotiable requirements:
 - Accept a JD and CV, plus optional attachments, URLs, agent memory leads, user constraints, and voice transcripts.
+- Deliver the first-pass assessment in the first response, from whatever was provided; questions follow it and never replace it.
 - Map every material JD requirement through claim → evidence → confidence.
 - Distinguish presentation, discovery, transferability, capability, and hard-gate gaps.
 - Ask only 1–3 adaptive, high-information follow-up questions at a time.
-- For every discovery prompt, state the relevant JD requirement, what the CV currently establishes, examples of candidate experience that may count, examples of useful documents/links, and response modes.
+- For every discovery prompt, state the relevant JD requirement, what the CV currently establishes, examples of candidate experience that may count, examples of useful documents/links, a two-branch start to edit, and response modes.
 - Treat memory as an unverified lead until the user confirms it.
-- Never fabricate accomplishments or propose externally visible CV language without explicit user approval.
+- Never fabricate accomplishments. Propose CV language freely, marked pending approval, with any detail the evidence does not hold left as a (fill in: …) slot; never export or finalize it without explicit approval, and never place a sensitive fact in a draft unless the user asks for it there.
 - Independently identify JD unknowns, role risks, and red flags.
 - Keep applicant fit separate from opportunity quality.
 - Never reduce the result to a single opaque numerical score.
@@ -591,13 +628,13 @@ Before finalizing, self-audit the package against the non-negotiable requirement
 
 ## 15. Definition of Done for v0.1
 
-The first version is complete when it can, with only a JD and CV:
+The first version is complete when it can, with only a JD, and a CV or stated background:
 
 - Produce a traceable evidence map for all material requirements.
 - Clearly differentiate unknown, risk, red flag, and positive role signals.
 - Identify presentation versus genuine capability gaps.
 - Ask targeted, example-rich discovery questions.
 - Accept voice/text/attachment/link answers conceptually or in the host’s available modality.
-- Generate only user-approved truthful CV changes.
+- Propose truthful CV changes, each marked pending approval; finalize only approved ones.
 - Return an actionable go/conditional-go/hold/no-go recommendation.
 - Render the same underlying output in text and, where supported, an ephemeral review UI.
