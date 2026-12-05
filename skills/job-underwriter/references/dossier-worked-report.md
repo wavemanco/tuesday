@@ -42,6 +42,8 @@ The hard-gates line names the gate rows by ID with their fits, whatever failed (
 
 An earlier version of the sentence under the ledger joined two readings with ", and"; runs copied them as two sentences, which rule 2 forbids, so each reading is now an item of one list.
 
+Condition (3) carries no status: it is a condition on the decision and gives the candidate no words to say, and the framing it asks for is proposed, and marked `proposed`, where the plan proposes it (P1). A condition that did give them words to say would carry a status for those words, and they would be held to the plan's drafting rules below.
+
 ## Role reality
 
 | Element | What it is | Provenance |
@@ -158,7 +160,7 @@ where severity does not apply does not acquire an invented `n/a`, `none`, or a
 
 **A1 draft — pending your approval.** RR2's question, as written: "Hello (fill in: recruiter's name), before I apply for the Senior Programme Manager post, one question: is this post permanent, or fixed-term to the end of the fund's first phase? Thank you, (fill in: your name)"
 
-**A2 draft — pending your approval.** From R2 and R6 only: "Hello (fill in: contact's name), I'm planning to apply for the Senior Programme Manager post on Penhallow Foundation's Community Energy Fund. I was programme manager for a regional funder's environment grants, from open call to evaluation, and built its portfolio-reporting workbook. Would you be willing to introduce me to someone on the fund's team? Thank you, (fill in: your name)"
+**A2 draft — pending your approval.** From R2 and R6 only: "Hello (fill in: contact's name), I'm planning to apply for the Senior Programme Manager post on Penhallow Foundation's Community Energy Fund. I was Programme Manager, Environment Grants, from the open call through the evaluation, and built the portfolio-reporting workbook. Would you be willing to introduce me to someone on the fund's team? Thank you, (fill in: your name)"
 
 The plan is a table for the same reason role reality is. Written as prose it
 carries two things at once and loses both: strategy advice is language the
@@ -192,7 +194,39 @@ posting is read.
 
 **The plan drafts what the candidate must write or send.** Each action they must
 write or send carries a short draft under the table, opened by its row ID and its
-status, so they edit rather than start from a blank page:
+status, so they edit rather than start from a blank page.
+
+**A draft says about the candidate only what a sentence of theirs says**, in
+their words or quoted: a sentence of their CV, their messages or a document they
+offered, changed only as the draft's voice and grammar need, never in what it
+says: a pronoun ("our" to "my employer's"), a subject or a verb's form ("Led" to
+"I led"), or a verb for a line that has none ("I was Programme Manager,
+Environment Grants"). Drift enters through paraphrase, so a short draft shortens
+by leaving a clause out or quoting part of one, never by rewording it. It never
+merges two facts into a new one: "Programme Manager, Environment Grants,
+2022-2026" and "Led due diligence for the capital round" are two facts, and
+"four years leading due diligence" is a third that neither states. It never
+widens a scope ("the capital round" is not "capital rounds"), and dropping a
+word that limits what it keeps widens it too ("insulation and heat-pump
+retrofits on village halls" is not "retrofits"). It never swaps the kind of work
+(her due-diligence "checklist" is not "the fund's due-diligence policy"), or
+moves them to another side of a relationship: a limit is said from the side
+their sentence puts them on, as R4's row says what her grant work "exercised
+none of", never from another side ("my retrofit work was on the grantee side").
+A limit their material does not state, as nothing she has said states R4's while
+G1 is open, stays in the map and the plan's rows, out of any draft in their voice.
+Anything else about them is a slot,
+`(fill in: …)`, whose words name only the kind of detail it holds, as
+`(fill in: what you did yourself)`, `(fill in: what happened)` and
+`(fill in: who used it, if anyone)` do; a slot whose words presuppose a fact, as
+`(fill in: what it replaced)` presupposes something replaced, fails as fixed
+words would. The plan's own rows are held to the same tracing, though not to
+their words, since a limit can say what no sentence of theirs does: the limit P1
+names, and the description of a work sample or any other action, which says "if
+any" where it rests on an outcome their material does not hold ("one change the
+finance review led to, if any").
+
+Each kind of draft:
 
 - An outreach draft quotes the register's verification question as written, and
   states only claims from `high` rows, or `medium` rows with their caveat, each

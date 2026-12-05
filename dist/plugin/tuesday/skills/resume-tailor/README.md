@@ -2,30 +2,15 @@
 
 A Claude skill that tailors an existing resume to a specific job under one constraint that changes the product: **it cannot add a claim.** It reorganizes, re-emphasizes, retitles, compresses, cuts, and reframes within what your own words support — and where the posting wants something your evidence does not hold, it says so and offers to go looking, rather than writing around the gap. Every proposed change arrives as a row in an edit ledger showing the current line, the proposed line, what operation was performed, and the sentence of yours it traces to. The first response also gives a draft resume assembled only from your own lines and the ledger's proposed lines, each changed line tagged with its row. Nothing is approved on your behalf: the final copy comes only from the rows you approve.
 
-Part of [Tuesday](../../README.md), an applicant-side evidence system for job seekers. Fully standalone — Tuesday's shared artifacts (like the dossier) enhance this skill; they never gate it.
+Part of [Tuesday](../../README.md), an applicant-side evidence system for job seekers: Tuesday runs this module when a request needs it. It needs nothing else to give a complete result — Tuesday's shared artifacts (like the dossier) enhance it; they never gate it.
 
 ## Install
 
-Skills require code execution to be enabled. Steps below are current as of mid-2026; if a menu has moved, see https://support.claude.com (search "skills").
-
-**Web — claude.ai**
-1. Free/Pro/Max: Settings → Capabilities → enable "Code execution and file creation". Team/Enterprise: an owner enables Code execution and Skills under Organization settings → Skills.
-2. Customize → Skills → upload the zip (the zip root must be the `resume-tailor/` folder itself, not loose files), then toggle it on.
-3. Uploaded skills are private to your account unless an org owner provisions them organization-wide.
-
-**Desktop app**
-Skills are account-level — anything enabled on claude.ai is already available; manage from Customize in the sidebar. Shortcut: if someone shares the packaged `.skill` file in a chat, the file card shows a "Save skill" button.
-
-**Claude Code (CLI)**
-Filesystem only — copy the `resume-tailor/` folder to:
-- `~/.claude/skills/resume-tailor/` — personal, available in every project, or
-- `.claude/skills/resume-tailor/` — project-scoped, committed to the repo so teammates get it on clone.
-
-New sessions pick it up automatically; it is also invokable directly as `/resume-tailor`.
+This module is part of Tuesday and installs with it: follow Tuesday's [Install section](../../README.md#install) for where you use Claude. Tuesday runs this module when a request needs it. In Claude Code, `/tuesday:resume-tailor` (the plugin) or `/resume-tailor` (a personal or project install) runs it directly; on claude.ai, Tuesday chooses the module for you. There is no separate install of this module.
 
 ## First prompt
 
-You don't need to name the skill — "rework my resume for this posting" with a JD and a resume matches its description and auto-triggers.
+You don't need to name the module — "rework my resume for this posting" with a JD and a resume is enough: Tuesday picks the request up and runs this module.
 
 ```
 Tailor my resume for this role. [JD pasted or attached]
@@ -76,4 +61,4 @@ resume-tailor/
     └── evals.json                      # seven fixtures with verifiable expectations
 ```
 
-The files marked as mirrors above are verbatim copies of the suite's canonical files, carried so the skill installs standalone. Canonical wins on conflict; a mirror that drifts is a defect and CI fails the build on it.
+The files marked as mirrors above are verbatim copies of the suite's canonical files, carried so the module needs no other folder to run. Canonical wins on conflict; a mirror that drifts is a defect and CI fails the build on it.

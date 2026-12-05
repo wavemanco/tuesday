@@ -29,6 +29,14 @@ Boilerplate ("self-starter", "fast-paced environment") is not material.
 
 `status` is one of exactly three values, one token per cell — no parenthetical, no slash, no qualifying clause. `surfaced_by_edit (partial — see G2)` and `not_evidenced (adjacent work exists)` are not statuses; they are a status plus the nuance that belongs in the *Where it lands* column, where it can be read without breaking anything that parses the status.
 
+`Provenance` labels the requirement, and only the requirement: one label for
+where that requirement came from. The evidence in *Where it lands* takes no
+label here; its provenance stays in the Provenance cell of the ledger row or
+recall prompt it names, and a line the resume already holds, or a named
+absence, takes no label in this table either. A label for each of two claims
+in one cell is the recovery row's form (Recovery per gap) and never this table's: "`[generic]` requirement;
+`[grounded]` your sentence" is not a coverage-map cell.
+
 The three values:
 
 - **`already_evidenced`** — the current resume supports it as written. No row needed; say so.
@@ -45,19 +53,35 @@ Two disciplines:
 - **Never mark a requirement `surfaced_by_edit` on the strength of a plan to write the row.** The row exists first; the map points at it. A `proposed` row does not move a status: until the candidate confirms its lead, the requirement keeps the status it had, and *Where it lands* names the row as an unconfirmed lead.
 
 **Without a posting**, the requirements are what postings for roles of the named
-kind usually ask: every row's Provenance is `[generic]`, and each is stated as
-what roles of this kind ask, never as a named employer's requirement. **Without
-a resume or background** there is no map, because the resume is unseen rather
-than found wanting: give the requirements, ranked, each with the kind of line
-that would meet it (said as what the line must show, or drafted as a frame whose
-fixed words state nothing about the candidate, every fact about them, the verb
-for their own part included, a `(fill in: …)` slot, never a value, an estimate
-or a range and never the posting's own words or figures as theirs), and draft
-rows only from what the candidate has said about their own work, or from a lead
-as a `proposed` row (SKILL.md Step 0). There is no gap handling either, and the
-prohibited-claims list names no requirement of the posting, since nothing of
-theirs has been seen to fall short of it: it holds only what this skill would
-not write from what they said.
+kind usually ask: every row's Provenance cell is the one label `[generic]`, with
+no second label and no word about the evidence, even where *Where it lands*
+names a `[grounded]` ledger row, and each requirement is stated as what roles of
+this kind ask, never as a named employer's requirement. Two rows of such a map,
+for Halima (`edit-ledger.md`, A worked ledger) aiming at programme-manager roles
+at larger funders before she has a posting:
+
+| # | Requirement | Priority | Status | Where it lands | Provenance |
+|---|---|---|---|---|---|
+| R1 | Running a funding round end to end, as these roles usually ask | must-have | `surfaced_by_edit` | E1, which restores the round's stages and its three years | `[generic]` |
+| R2 | Programme management experience, as these roles usually ask | must-have | `not_evidenced` | Recall prompt C1 | `[generic]` |
+
+E1's evidence is `[grounded]`, and E1's own Provenance cell says so; R1's cell
+labels only what such roles ask.
+
+**Without a resume or background** there is no map, because the resume is unseen
+rather than found wanting: give the requirements, ranked, each with the kind of
+line that would meet it (said as what the line must show, or drafted as a frame
+whose fixed words, outside its slots, are only prepositions, the conjunction
+"and", and punctuation, so they state nothing about the candidate: every
+verb, a generic one like "used" included, and every fact about them is a
+`(fill in: …)` slot, never a value, an estimate or a range and never the posting's own words or figures as theirs;
+"(fill in: which tool) used for (fill in: what)" leaves a verb outside its
+slots, and "(fill in: the tool you used, if any, and what you used it for)" does not),
+and draft rows only from what the candidate has said about their own work, or
+from a lead as a `proposed` row (SKILL.md Step 0). There is no gap handling
+either, and the prohibited-claims list names no requirement of the posting,
+since nothing of theirs has been seen to fall short of it: it holds only what
+this skill would not write from what they said.
 
 ## Recovery per gap
 

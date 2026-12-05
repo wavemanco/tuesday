@@ -2,27 +2,15 @@
 
 A Claude skill that underwrites a specific job opportunity: it evaluates the role against your real evidence, recovers overlooked-but-truthful experience your CV omits, classifies each gap (a presentation problem, a discovery problem, transferable-adjacent work, a genuine capability gap, or a failed hard gate), independently assesses the opportunity itself for risks and red flags, and delivers a go / conditional-go / hold / no-go decision with an evidence-backed application plan. Never a single fit score, never an invented claim — every conclusion traces to a source or is labeled as inference.
 
-Part of [Tuesday](../../README.md), an applicant-side evidence system for job seekers. Fully standalone — Tuesday's shared artifacts (like the dossier) enhance this skill; they never gate it.
+Part of [Tuesday](../../README.md), an applicant-side evidence system for job seekers: Tuesday runs this module when a request needs it. It needs nothing else to give a complete result — Tuesday's shared artifacts (like the dossier) enhance it; they never gate it.
 
 ## Install
 
-This module also comes inside Tuesday, which runs it when a request needs it. Install one or the other, not both: a module Claude can choose competes with Tuesday for every request. Tuesday's [Install section](../../README.md#install) covers every surface; to install this module on its own:
-
-**claude.ai, on the web or in the desktop app**
-1. Turn on code execution: Settings → Capabilities → *Code execution and file creation*. On a Team or Enterprise plan, an owner turns on code execution and skills under Organization settings.
-2. Download [`job-underwriter.skill`](../../dist/job-underwriter.skill), upload it under Customize → Skills and switch it on. The desktop app uses the skills on your claude.ai account, so one upload covers both.
-
-**Claude Code, in one project or in cloud sessions**
-Unzip `dist/job-underwriter.skill` into the project's `.claude/skills/`. It runs as `/job-underwriter`, and Claude also picks it when a request matches its description.
-
-**Claude Code, for yourself across your projects**
-Install Tuesday's plugin or its personal install instead: both carry this module, hidden so it does not compete, and `/tuesday:job-underwriter` (the plugin) or `/job-underwriter` (the personal install) runs it directly.
-
-Every test ran in Claude Code; this module on claude.ai is untested. A skill uploaded to claude.ai also reaches Claude Code, so keep one copy: where you use the plugin or a personal install, do not upload this module to claude.ai as well. If a menu has moved, see https://support.claude.com (search "skills").
+This module is part of Tuesday and installs with it: follow Tuesday's [Install section](../../README.md#install) for where you use Claude. Tuesday runs this module when a request needs it. In Claude Code, `/tuesday:job-underwriter` (the plugin) or `/job-underwriter` (a personal or project install) runs it directly; on claude.ai, Tuesday chooses the module for you. There is no separate install of this module.
 
 ## First prompt
 
-You don't need to name the skill — "is this one worth applying for?" with a JD matches its description and auto-triggers. The ideal first prompt front-loads what the skill would otherwise ask:
+You don't need to name the module — "is this one worth applying for?" with a JD is enough: Tuesday picks the request up and runs this module. The ideal first prompt front-loads what the skill would otherwise ask:
 
 ```
 Should I apply to this? [JD pasted or attached]
@@ -76,4 +64,4 @@ job-underwriter/
     └── evals.json                      # 11 test fixtures with verifiable expectations
 ```
 
-`evals/` holds development fixtures and is excluded from the installable `.skill` package. `README.md` rides along inside the package but is inert at runtime — Claude only loads files that `SKILL.md` points to.
+`evals/` holds development fixtures and is left out of every build. `README.md` rides along in the Claude Code builds but is inert at runtime — Claude only loads files that `SKILL.md` points to.
