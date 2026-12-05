@@ -69,16 +69,32 @@ Useful evidence to attach or link:
 Question:
 [one focused question]
 
+A `proposed` start to edit (two branches):
+If yes: [a line to correct, every detail the candidate's material does not hold written as a (fill in: …) slot]
+If not: [say so; nothing is claimed for this row]
+
 Answer in text, paste a voice transcript, attach a document, drop a link, or say skip.
 ```
 
 The "experience that may count" list is what makes recall work — people forget what they've done until an example shaped like their life jogs it. Make the examples specific to this JD and plausibly within this candidate's history, not generic career categories.
 
+**A start to edit** is the shape of the line the answer would fill, so the candidate corrects a draft rather than writing from a blank page (`references/evidence-conventions.md` §3, "A `discovery` gap where the skill drafts language"). It is part of its question, never a second one: it carries no question mark, asks for no reply and adds nothing to the budget. Its rules:
+
+1. Its fixed words name no event, role, ownership verb, scope, outcome or practice the candidate's material does not hold, and borrow none of the JD's vocabulary for their history. The one thing its fixed words may name beyond that material is the occasion its question (in the worksheet, its row) asks about, in general words and only in its first branch, as the worked G1's "agreed" does. The verb for their own part is always a slot: inflation hides in the words a slot cannot reach.
+2. A detail is pre-filled only with their own words, quoted from the row the question cites. Every other detail (what, for whom, how many, what came of it) is a slot in the suite's one form, `(fill in: …)` (`references/output-discipline.md` rule 3), never a value, an estimate, a range or an example.
+3. Its second branch says plainly that nothing like this may have happened, and that nothing is then claimed for the row.
+4. A gate or constraint question carries none.
+5. It lives only in the closing block, under its question, never in the queue row, which holds no question material. The one exception is the no-CV worksheet (`SKILL.md`'s input contract): each of its rows other than a gate or constraint row (rule 4) carries its start in the worksheet row itself, never in the gap queue. There it asks nothing and adds nothing to the budget: its second branch reads "If not: nothing is claimed for this row", never "say so"; rules 1 to 3, 6 and 7 hold for it, and a closing question about that row names the row rather than repeating its start. The closing block still asks at most three questions.
+6. The reframing audit runs over its fixed words before it is shown.
+7. It is marked `proposed` at its head, before its quoted words, as the worked starts below are (`references/reframing-audit.md`, "One status vocabulary"): its fixed words are the skill's framing, for the candidate to correct or drop, and it proposes no fact, since every fact in it is their own quoted words or a slot, and the occasion its first branch names is its question's condition, not a claim (rules 1 to 3). The line drafted from their answer is `pending`.
+
+When the answer arrives, the line it supports is drafted in the same turn, under the confirmation card (`references/evidence-model.md`).
+
 **`transferability` → the bridge case.** State three things together, always: the adjacent evidence (what genuinely carries over), the limit (what the adjacent work did *not* exercise), and the strengthener (the work sample, artifact, or framing that would narrow the limit). A bridge with no stated limit is inflation wearing a suit.
 
 **`capability` → the closure path.** Say it plainly, without cushioning it into vagueness: no credible direct or adjacent evidence exists. Then either name a realistic closure path (a course, a project, a scoped-down target role) or carry it as a material risk in the decision. No question, unless the user signals the classification might be wrong — then it's `discovery` again.
 
-**`hard_gate` → the surfacing.** A plain statement in the decision snapshot. Ask a question only when the gate itself is genuinely uncertain ("the JD requires work authorization — what's your status?"), never as a workaround hunt.
+**`hard_gate` → the surfacing.** A plain statement in the decision snapshot. Ask a question only when the gate itself is genuinely uncertain ("the JD requires work authorization — what's your status?"), never as a workaround hunt, and never with a start to edit.
 
 ## Selecting the next questions
 
@@ -94,7 +110,7 @@ priority = requirement_importance
 
 Operational rules:
 
-- **At most three questions per turn, counted across the whole message** — and fewer when fewer could change anything. Zero is correct when the decision is already stable: a decidable case does not earn an interview. The budget counts every question put to the user, wherever it sits. Recall-prompt rows in the gap queue carry no questions: the question each row implies is asked once, in the closing block, tagged to its row, and those make up the three. A queue that also carried its own questions would make a five-question turn out of two rows and a closing block of three, and it would put questions mid-message, which this skill's `closing_order` rules out.
+- **At most three questions per turn, counted across the whole message** — and fewer when fewer could change anything. Zero is correct when the decision is already stable: a decidable case does not earn an interview. The budget counts every question put to the user, wherever it sits. Recall-prompt rows in the gap queue carry no questions: the question each row implies is asked once, in the closing block, tagged to its row, and those make up the three. A queue that also carried its own questions would make a five-question turn out of two rows and a closing block of three, and it would put questions mid-message, which this skill's `closing_order` rules out. A start to edit, or a memory lead's `proposed` line, under a question is part of that question, not another.
 - **Prefer questions that could move the decision status.** A question that only polishes an already-`direct` row loses to one that could resolve a must-have.
 - **Never ask for what was already supplied, and never re-ask.** Silence and "skip" are answers: mark the gap unresolved (or `absent`, if the user says so) and proceed.
 - **Research before asking.** Never ask the user what the public web knows.
@@ -103,7 +119,7 @@ Operational rules:
 
 ## Response modes
 
-Modes are prose offers in text hosts — "answer in text, paste a voice transcript, attach a document, drop a link, or say skip" — never bracketed pseudo-buttons, which promise interactivity a text host doesn't have. A pasted transcript is processed like any voice answer: extract the claims, run the confirmation card from `references/evidence-model.md`, and record as `user_confirmed_voice` once the user approves the extraction.
+Modes are prose offers in text hosts — "answer in text, paste a voice transcript, attach a document, drop a link, or say skip" — never bracketed pseudo-buttons, which promise interactivity a text host doesn't have. A pasted transcript is processed like any voice answer: extract the claims, run the confirmation card from `references/evidence-model.md` with the line the answer supports drafted under it in the same turn, and record as `user_confirmed_voice` once the user approves the extraction.
 
 ## Worked discovery prompts
 
@@ -122,14 +138,23 @@ Worked, for a must-have the CV leaves unresolved:
 |---|---|---|---|---|---|---|---|
 | G1 | Joint working with other funders (R2, must_have) | discovery | The CV establishes grant-making work, but not which partner organizations were involved, what decision authority was held, or who owned a joint call's launch | A must-have; resolving it likely moves the decision from `hold_pending_answers` to `conditional_go` | Running a call co-funded with another trust or a local council; bringing a funder, a council and community groups to one set of criteria — titles do not matter, the brokering does; agreeing a funding split or an eligibility rule the partners accepted | A partnership agreement, a joint-call timeline, a panel paper, or a programme brief | `[grounded]` CV silence on partnership scope; `[inferred]` that resolving it moves the status |
 
-**The closing question** — in the closing block, tagged to its row, with response
-modes as prose:
+**The closing question** — in the closing block, tagged to its row, with its start
+to edit under it and response modes as prose:
 
 ```text
-G1 — Is there a fund or a round where you personally brought two or more
-organizations to one decision? What did you own, who was involved, and what happened?
+G1 — Is there a fund or a round where two or more organizations had to agree one
+decision and you took part? What was your own part, who was involved, and what happened?
+If yes, a `proposed` start to correct: "In (fill in: which round),
+(fill in: which organizations) agreed (fill in: what); my own part was
+(fill in: what you did yourself); it ended with (fill in: what happened)."
+If nothing like this happened, say so; nothing is claimed for R2.
 Answer in text, paste a voice transcript, attach a document, drop a link, or say skip.
 ```
+
+The question once asked whether she "personally brought" the organizations to one
+decision, which puts a leadership verb in the skill's mouth before she has said a
+word; the start's fixed words claim only that a decision was agreed, and her part
+is a slot.
 
 A second, for a gap where the distinction itself is the finding:
 
@@ -140,6 +165,11 @@ A second, for a gap where the distinction itself is the finding:
 ```text
 G2 — Which parts of an AI system have you personally owned, did it reach users
 beyond a private prototype, and how did you know whether it worked?
+If there is one, a `proposed` start to correct: "On (fill in: which system), my own
+part was (fill in: what you did yourself); its users were (fill in: who, and how
+many); (fill in: how you judged whether it worked, if you did)."
+If none of your AI work reached users beyond a private prototype, say so; nothing is
+claimed for R3 beyond what the CV shows.
 Answer in text, paste a voice transcript, attach a document, drop a link, or say skip.
 ```
 

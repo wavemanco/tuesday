@@ -42,7 +42,22 @@ map that stopped looking, and the second is far more common.
 Two disciplines:
 
 - **`already_evidenced` is a claim about the reader, not the writer.** The test is whether someone who has never met the candidate would find the requirement satisfied on one read — not whether the candidate knows it is true.
-- **Never mark a requirement `surfaced_by_edit` on the strength of a plan to write the row.** The row exists first; the map points at it.
+- **Never mark a requirement `surfaced_by_edit` on the strength of a plan to write the row.** The row exists first; the map points at it. A `proposed` row does not move a status: until the candidate confirms its lead, the requirement keeps the status it had, and *Where it lands* names the row as an unconfirmed lead.
+
+**Without a posting**, the requirements are what postings for roles of the named
+kind usually ask: every row's Provenance is `[generic]`, and each is stated as
+what roles of this kind ask, never as a named employer's requirement. **Without
+a resume or background** there is no map, because the resume is unseen rather
+than found wanting: give the requirements, ranked, each with the kind of line
+that would meet it (said as what the line must show, or drafted as a frame whose
+fixed words state nothing about the candidate, every fact about them, the verb
+for their own part included, a `(fill in: …)` slot, never a value, an estimate
+or a range and never the posting's own words or figures as theirs), and draft
+rows only from what the candidate has said about their own work, or from a lead
+as a `proposed` row (SKILL.md Step 0). There is no gap handling either, and the
+prohibited-claims list names no requirement of the posting, since nothing of
+theirs has been seen to fall short of it: it holds only what this skill would
+not write from what they said.
 
 ## Recovery per gap
 
@@ -78,6 +93,13 @@ Answer in text, paste a voice transcript, attach a document, drop a link, or say
 The last line is the watch-out, `closing_order`'s last item, copied exactly from
 SKILL.md; nothing follows it.
 
+This skill's recall question carries no start to edit (`evidence-conventions.md`
+§3 allows one and never requires it): the row's *Experience that may count* cell
+already gives the candidate examples to react to, and those are prompts for
+recall, never a line for the resume, so none enters the ledger or the draft. The
+resume line itself is drafted the moment the answer arrives (the confirmation
+card, below).
+
 `Why it matters here` is where this section's world-claims live — what a
 requirement costs on this application, what a screener does with it — so the row
 carries a Provenance cell and those claims get labeled where they are made.
@@ -96,12 +118,17 @@ that phrasing is the thing this skill exists not to write.
 
 **Never a third option.** There is no path where a `not_evidenced` requirement
 gets a hedged line in the ledger anyway. If it were writable, it would not be
-`not_evidenced`.
+`not_evidenced`. A `proposed` row carrying a memory or conversation lead
+(`references/edit-ledger.md`) is not that option: it is written from the lead, in
+its own words at its own scope, never toward the requirement, and the requirement
+stays `not_evidenced` until the candidate confirms it.
 
 ## The confirmation card
 
 When a recall prompt is answered — text, transcript, attachment, or link —
-extract before you write a row.
+extract it into the card, and give the row it yields in the same message: an
+answer is drafted into its row in the same turn, never held for a turn of its
+own (`interaction-grammar.md` §3).
 
 ```text
 What I heard: [claim, in one sentence]
@@ -111,21 +138,26 @@ When: [period, if stated]
 Outcome: [result or metric, if stated]
 Artifact: [anything inspectable that was offered]
 Missing for a resume line: [the one or two specifics a bullet would need]
-
-Right, or should I correct something?
 ```
 
-Only after the candidate confirms does a ledger row get written from it, and the
-row's trace cell quotes *their answer*, not the extraction. A confirmed answer is
-`user_confirmed_text` or `user_confirmed_voice` and may carry `[grounded]`; an
-unconfirmed one may not enter the ledger at all.
+The row's Proposed line draws only on what the card heard, and its trace cell
+quotes *their answer*, verbatim, not the extraction.
+
+- **Provenance.** A typed answer is `user_confirmed_text` and carries `[grounded]`. A voice answer or pasted transcript carries `[inferred]`, derived from the transcript, until the card is confirmed: `user_confirmed_voice` counts only once its extracted facts are.
+- **Status** `pending your approval`. Each item under *Missing for a resume line* is a slot in the Proposed line, written in words in parentheses, "(fill in: how many, and for whom)", never in square brackets and never filled by the skill; a row holding an open slot cannot be approved or finalized until the candidate fills it; where they say they cannot, the same line without that detail takes its place as a new row, `pending your approval` (`references/edit-ledger.md`, "Recording approval").
+- **The coverage map** points at the new row (`surfaced_by_edit`), with *Where it lands* saying the card is unconfirmed.
+- **The card's question**, "Right, or should I correct something?", is asked once, in the closing block, tagged to the row it checks, and counts toward the three-question budget; the card and the row carry none.
+
+One reply confirms the card and approves or corrects the row; a correction
+regenerates the row. An answer that confirms nothing yields no row and goes to
+the prohibited-claims list.
 
 ## The prohibited-claims list
 
 Carried in every delivery, not only when something was refused. It holds:
 
-- **Claims the JD invites that the evidence cannot support** — the ones a less careful tool would have written. Naming them is what makes the refusal visible; otherwise the candidate cannot tell the difference between a skill that found nothing to inflate and a skill that inflated nothing.
-- **Rejected rows**, with the candidate's reason, so no later turn re-derives them.
+- **Claims the JD invites that the evidence cannot support** (with no posting, claims roles of the named kind invite; with no resume or background, none, since nothing of theirs has been seen to fall short: the list then holds only what this skill would not write from what they said) — the ones a less careful tool would have written. Naming them is what makes the refusal visible; otherwise the candidate cannot tell the difference between a skill that found nothing to inflate and a skill that inflated nothing.
+- **Rejected rows**, a declined `proposed` lead among them, with the candidate's reason, so no later turn re-derives them. A `pending your approval` row rejected only for its phrasing is listed by its rejected wording, not as a claim refused: its fact still stands, and one re-wording of it may follow (`references/edit-ledger.md`, "Recording approval"). A declined lead is never proposed again in any wording.
 - **A dossier's `evidence_state.rejected_inferences`**, where one is present — inferences the underwriter already tested and the candidate already corrected.
 - **Anything an answered recall prompt failed to confirm.** A prompt that came back "I don't think I ever did that" closes the requirement; it does not soften it.
 

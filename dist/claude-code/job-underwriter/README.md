@@ -37,9 +37,9 @@ The bare minimum also works — a JD and a fit question — you'll get a first-p
 
 | Tier | Inputs | If missing |
 |---|---|---|
-| Required | The job description | The skill can't underwrite without the role |
-| Sharpens | Your CV (or background in prose), your non-negotiables | Fit side degrades to a self-assessment worksheet; hard-gate checks marked unknown |
-| Optional | Portfolio, repos, prior resumes, reviews, work samples, a `tuesday-dossier.md` from an earlier session | Confidence stays where the evidence supports it — the upgrade menu says exactly what each artifact would unlock |
+| Core | The job description, or the role and employer named | Named without the posting, it looks for the posting, else reads the role provisionally from its family, never as this employer's requirements. Only a request naming no role, employer or invite, or whose attachment did not arrive, gets a question and nothing else |
+| Sharpens | Your CV (or background in prose), your non-negotiables | Fit side runs on a dossier's verified evidence where there is one, else degrades to a self-assessment worksheet; hard-gate checks marked unknown |
+| Optional | Portfolio, repos, prior resumes, reviews, work samples, a `tuesday-dossier.md` from an earlier session | Confidence stays where the evidence supports it — the upgrade menu says, row by row, what each artifact would change |
 
 The skill asks at most three questions per turn, always alongside an updated analysis, and proceeds if you ignore them. It never re-asks, and "skip" is always an accepted answer.
 

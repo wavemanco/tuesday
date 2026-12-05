@@ -10,7 +10,7 @@ Tuesday is one Claude skill, `tuesday`: a set of instructions Claude loads for t
 |---|---|---|
 | Should I apply for this role? (with the posting and your CV) | [`job-underwriter`](skills/job-underwriter/) | Each requirement checked against your experience; things you have done but left off your CV; which gaps are real, not just missing from your CV; risks in the role itself; and a decision: go, conditional go, hold or no-go |
 | Help me prepare for my interview at this company | [`mock-interview`](skills/mock-interview/) | The questions each kind of interviewer is likely to ask, what a strong answer would draw on from your own background, questions for you to ask them, and, if you want, a practice run with Claude as the interviewer, live or as a one-take recording, and a debrief after a real round |
-| Tailor my resume to this job | [`resume-tailor`](skills/resume-tailor/) | Proposed edits, each tied to something you wrote; what the posting asks for that your resume cannot back up; and a check that screening software can read the file. Nothing changes until you approve it, and it never adds hidden text for automated screeners |
+| Tailor my resume to this job | [`resume-tailor`](skills/resume-tailor/) | Proposed edits, each tied to something you wrote; what the posting asks for that your resume cannot back up; and a check that screening software can read the file. A draft resume marks every changed line, and the final copy holds only the edits you approve. Neither ever carries hidden text for automated screeners |
 
 ## How it works
 

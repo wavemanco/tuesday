@@ -1,8 +1,19 @@
 # The edit ledger
 
-The ledger is this skill's spine and its entire deliverable until the candidate
-approves something. It is not a rewritten resume with a diff attached — it is a
-list of proposals, each one small enough to accept or reject on its own.
+## Contents
+
+- The row
+- The operations, and what each may not do
+- A lead from memory or the conversation
+- The audit is not optional and not last
+- A worked ledger
+- The draft resume and the clean copy
+- Recording approval
+
+The ledger is this skill's spine and its review surface: the draft resume is
+assembled from it, comes after it, and holds nothing it does not. It is not a
+rewritten resume with a diff attached — it is a list of proposals, each one
+small enough to accept or reject on its own.
 
 The reason is not politeness. A rewritten document asks the candidate to
 reverse-engineer what changed and to trust that nothing was slipped in; a ledger
@@ -19,9 +30,9 @@ Every column earns its place, and three of them exist because the suite has
 watched what happens without them.
 
 - **Operation** names what was done, from a fixed set — `reorder`, `surface`, `cut`, `retitle`, `compress`, `split`, `merge`, `reframe`. Never "improved", "strengthened", or "optimized": those describe an intention, and the candidate cannot check an intention. If no operation in the set describes the change, the change is probably adding something, which is the one thing this skill does not do.
-- **Traces to** holds a quoted sentence from the candidate's own material — the resume, an attachment, an answered recall prompt, or a dossier `evidence_map` row. Quoted, not summarized, and not *referred to*: `"Ran the small-grants round for three years"` is a trace; `same sentence`, `sentences 1, 2 and 5 combined`, `see above` and `resume, Experience` are not. A cell that points at a quotation instead of containing one cannot be checked without leaving the table, which is the entire reason the column exists — and it is the shape this rule fails in, because shorthand feels like tidiness while writing. Where a row genuinely draws on more than one sentence, quote each of them in the cell. **And the quotation is verbatim, character for character.** Silently tidying it is the failure that replaces the last one: a trace reading "Coordinated the foundation's assessors" against a resume that said "our assessors" looks quoted, reads as verified, and is not checkable — and an altered quote is worse than an obvious paraphrase, because a paraphrase announces itself. The edit here is harmless and the mechanism is not: the same reflex that smooths "our" into "the foundation's" smooths "helped build" into "built". If the candidate's sentence is awkward, quote the awkward sentence. **A row whose trace cell would be empty is not proposed.** That is the whole rule; everything else in this file is a consequence of it.
+- **Traces to** holds a quoted sentence from the candidate's own material — the resume, an attachment, an answered recall prompt, or a dossier `evidence_map` row's evidence other than a `memory_lead` or `inference` entry (`references/dossier-consumption.md`). Quoted, not summarized, and not *referred to*: `"Ran the small-grants round for three years"` is a trace; `same sentence`, `sentences 1, 2 and 5 combined`, `see above` and `resume, Experience` are not. A cell that points at a quotation instead of containing one cannot be checked without leaving the table, which is the entire reason the column exists — and it is the shape this rule fails in, because shorthand feels like tidiness while writing. Where a row genuinely draws on more than one sentence, quote each of them in the cell. **And the quotation is verbatim, character for character.** Silently tidying it is the failure that replaces the last one: a trace reading "Coordinated the foundation's assessors" against a resume that said "our assessors" looks quoted, reads as verified, and is not checkable — and an altered quote is worse than an obvious paraphrase, because a paraphrase announces itself. The edit here is harmless and the mechanism is not: the same reflex that smooths "our" into "the foundation's" smooths "helped build" into "built". If the candidate's sentence is awkward, quote the awkward sentence. A lead's row quotes the lead, and a row the candidate dictated quotes the source sentence and their request (both below). **A row whose trace cell would be empty is not proposed.** That is the whole rule; everything else in this file is a consequence of it.
 - **Provenance** is `[grounded]`, `[inferred]`, or `[generic]`, in its own column rather than trailing the proposed line. It is a column because four prose rules elsewhere in this suite failed to keep these labels attached, and an empty cell is visible to the writer where a missing suffix is not.
-- **Status** is `pending your approval` on delivery, and becomes `approved` or `rejected` only when the candidate says so. Nothing else may write to it.
+- **Status** is `pending your approval` on delivery for a row drafted from the candidate's own material, and `proposed` for a lead (below), which only the candidate can settle. It becomes `approved` or `rejected` only when the candidate says so, or when they dictate the row's wording entirely in their own words and it adds no fact (Recording approval); a `proposed` row they confirm while it still holds a slot becomes `pending your approval`. Nothing else may write to it. A slot is not a status: a row holding one keeps its own, and cannot be approved until the candidate fills it. These four values are `reframing-audit.md`'s one status vocabulary, `pending your approval` its `pending`.
 
 ## The operations, and what each may not do
 
@@ -35,6 +46,25 @@ watched what happens without them.
 | `split` | Separates a line doing two jobs into two lines | Each half must still trace; a split is not a licence to develop the weaker half |
 | `merge` | Combines two related lines | Merging two projects into one accomplishment invents a project that never existed |
 | `reframe` | Restates in language the target will recognize | The audit's six axes, in full — and never the JD's own vocabulary for the candidate's history |
+
+## A lead from memory or the conversation
+
+A lead is what the host's memory, or a passing mention in this conversation,
+suggests about the candidate's work without their having stated it as a fact at
+the scope a line needs (`evidence-conventions.md` §1). A sentence of their resume
+or background that states the fact is not a lead: its row is drafted like any
+other. A lead is the one thing about their past this skill may propose rather
+than leave out, and it sits in the ledger as a row of its own:
+
+- **Status** `proposed`, **Provenance** `[inferred]` and never `[grounded]`, **Operation** `surface` — and surface's limit binds hardest here: what is surfaced is what the lead says.
+- **Proposed line** in the lead's own words at its own scope, adding no verb, scope or outcome the lead does not state and nothing in the JD's vocabulary. Any other detail a line would need is a slot written in words, "(fill in: how many, and for whom)", never filled by the skill.
+- **Traces to** quotes the lead and says its source plainly: "from an earlier conversation, confirm before it stays".
+- **Not evidence until confirmed.** Their confirmation is then the sentence it traces to. Until then the requirement it bears on keeps its coverage status, no blanket approval confirms it, and the clean copy leaves it out.
+- **Never** a lead the candidate declined, one a dossier lists under `rejected_inferences` or `prohibited_claims`, or a sensitive fact (health, caring duties, visa or citizenship, age, religion, pregnancy, pay floor, convictions), which memory never supplies.
+
+A fact that neither the candidate's material nor a lead supports gets no row: a
+`not_evidenced` requirement gets the gap handling in
+`references/coverage-and-gaps.md`, never a line.
 
 ## The audit is not optional and not last
 
@@ -70,6 +100,32 @@ Four things this ledger is doing, and one it is refusing:
 - **E4 changes nothing but position**, and its trace cell still quotes the line in full. A reorder is the row most tempting to annotate instead of quote — "same line, moved up" says everything a writer needs and nothing a reader can check. This example carried exactly that shorthand until a clean-room run caught the skill copying it. A reorder row with an empty proposed line is normal and is not a filler row: order is a real edit — `machine-readers.md` says why position may matter, and that the case for it is partly inference.
 - **What is not here:** no row proposes "programme management experience", "pipeline ownership", or "outcome measurement" — the three things this JD most wants and this resume cannot support. They belong in the coverage map as `not_evidenced` with a recall prompt, and in the prohibited-claims list. A ledger's quality is partly visible in what it declined to write.
 
+## The draft resume and the clean copy
+
+The draft is one more proposed block (`reframing-audit.md`, "A read-through is
+one more proposed block"). It comes after the ledger, the coverage map, the
+gaps, the prohibited-claims list and the parse-safety check, and before the
+upgrade menu. It never replaces the ledger, because the ledger is where approval
+attaches and where every change shows its trace. One line heads it:
+
+```text
+Draft, not for sending. Each changed line names its row; rejecting or rewording a row changes this draft.
+```
+
+- **What it holds.** The resume with every row the candidate has neither rejected nor replaced shown in place — in the first response, every row, none approved. Each line a row changes or moves is followed by its row ID in parentheses, "(E3)", and a `proposed` row's line by its status as well, "(E7, proposed)": never square brackets, which are reserved for provenance labels. A line a `cut` row removes is absent, and its row stays in the ledger.
+- **What it never holds.** Anything but the resume's own lines and the rows' Proposed lines, verbatim (from background prose or a resume pasted as running sentences, also the candidate's name as they gave it and conventional headings): no gap line for a `not_evidenced` requirement, no line that no row carries, and no slot but one a row's Proposed line carries, left in its `(fill in: …)` form.
+- **From background prose, or a resume pasted as running sentences,** there are no lines of the resume's own to keep: the draft is the candidate's name where they gave one, as they gave it, then the rows' Proposed lines under conventional headings in order, each with its row ID, and nothing else: no contact line, and no title, employer or date that no row carries. A sentence that is not resume content (a note about the file, an "I've never …") is left out, which is not a change; one about their own work that no other row carries, even one that also says what they have not done or are not strong in, is a `cut` row, its Traces to cell quoting the sentence, so the candidate sees it leave, and rejecting that row brings the sentence back as a row in its own words; any line built from the resume's sentences, a role line or a skills line among them, is a row first, its Proposed line written out, like any other line. A role's heading (title, employer, dates) is such a row, its operation `surface`, since it renames nothing, in the prose's own words, any part it does not state a `(fill in: …)` slot in that row's Proposed line: never worked out ("three years in post" is not a start year) and never a placeholder in square brackets.
+- **Parse fixes.** A fix the parse-safety check names that is an operation — a heading renamed (`retitle`), skill names written as words (`surface`) — is a row like any other, and the draft shows it in place. A fix to the file itself (one text column, contact details out of the page header, the file type) stays in the finding; the draft is plain text in one reading order and says nothing about look.
+- **On a later turn**, a draft given again reflects every row's current status: rejected rows gone, a replaced row shown in its replacement's wording.
+
+The **clean copy** is produced whenever the candidate asks for it, or unasked once their reply leaves no row `pending your approval` or `proposed` that no later row has replaced, and no slot open in such a row, and never in
+the first response, where nothing is approved yet. It is the resume's own lines
+(from background prose or a resume pasted as running sentences, the candidate's name as they gave it and the conventional headings) with every approved row
+applied that no later row has replaced, and no other row: nothing `pending your
+approval` or `proposed`. It carries no row ID, marker or slot, it is the only
+version labelled final, and the message presenting it names the rows still
+`pending your approval` or `proposed` that no later row has replaced, and any slot still to fill in them.
+
 ## Recording approval
 
 Approval is per row and attaches to specific language, not to the idea behind it.
@@ -79,13 +135,18 @@ Approved: E1, E2, E4
 Rejected: E3 — "I don't want a summary section at all"
 ```
 
-A rejected row is recorded in the prohibited-claims list with the reason, so a
-later turn does not re-derive it and re-propose it in different words. Re-proposing
-a rejected line is the failure that costs the candidate's trust in everything else
-in the ledger.
+- **A blanket approval.** An unambiguous one ("approve all") covers the visible `pending your approval` set, except a row holding an open slot, which stays pending: the clean copy leaves it out and the message names the slot still to fill. It never confirms a `proposed` row. A vague "looks good" gets one confirming question, since it may only mean the draft reads well. Where the candidate says they cannot supply a slot's detail in a `pending your approval` row, the same line without that detail follows in the same message as a new row in its place, its trace quoting the row's source and their reply, audited and `pending your approval`; the slotted row stays in the ledger, replaced: neither the draft nor the clean copy carries it, and no message names its slot as still to fill. A `proposed` row takes this path only once confirmed (below).
+- **A `proposed` row** moves only on the candidate's word about that row. Confirmed as written ("E7 is right"), it becomes evidence: their confirmation is the sentence it traces to, and the row, if it holds no slot, is `approved`. Confirmed while it still holds a slot, its lead becomes evidence all the same and the row becomes `pending your approval` with the slot still open: a blanket approval leaves it out until the slot is filled, and what fills the slot, like any rewording they write, is an edit they dictate (below). Where they say they cannot supply it ("E7 is right, but I don't know the number"), the same line without that detail follows in the same message as a new row in its place, its trace quoting the lead and their confirmation, audited and `pending your approval`; the slotted row stays in the ledger, replaced: neither the draft nor the clean copy carries it, and no message names its slot as still to fill. Declined, it is `rejected`, goes to the prohibited-claims list, and is never proposed again. Rejected for its phrasing only, it is `rejected` but not declined: its line already holds the lead's own words, so no re-wording of it follows, and the fact comes back only in words the candidate dictates (below).
+- **A rejected row** is recorded in the prohibited-claims list with the reason, and leaves the draft. Its own wording is never re-proposed, and a later turn does not re-derive it in different words: re-proposing a rejected line is the failure that costs the candidate's trust in everything else in the ledger. The one exception is a reason explicitly about phrasing only ("I don't like how that sounds"): one re-wording of the same supported fact may follow as a new `pending your approval` row, traced, audited and labelled a re-wording of the rejected row. A lead is not a supported fact until confirmed, so it never takes this exception. A row rejected as untrue, overstated or unwanted in kind — E3's "I don't want a summary section at all" — is never re-proposed by the skill in any wording. Where the candidate asks for new wording of a rejected row drafted from their own material ("E2 overstates it, word it more modestly"), the result is a new row like any other: its trace quotes the source sentence and their request, it holds nothing their reason rejected, it is audited, and it is `pending your approval`. A declined lead stays declined, and what they write of it, like any text they dictate, follows the rule below.
 
-Where the candidate approves a row *with a change*, the changed version is a new
-row: it enters the ledger, goes through the audit, and gets its own status. Their
-edit is not exempt from tracing — it is the most likely place for a claim to enter,
+**An edit the candidate dictates** is applied as given, unless the audit stops
+it. It becomes a new row whose trace quotes the original source sentence and
+their request, and it takes the place of the row it changes, which stays in the
+ledger: neither the draft nor the clean copy carries the earlier one. Their edit
+is not exempt from tracing — it is the most likely place for a claim to enter,
 because it arrives with the authority of having come from them, and it may still
-have come from what they wish were true.
+have come from what they wish were true. So:
+
+- **One that adds a fact** the source sentence does not hold ("actually there were four of us, and I set the scoring") is a new answer: it takes the confirmation card in `references/coverage-and-gaps.md` and stays `pending your approval`, however it is worded.
+- **One that widens a claim** past its evidence ("coordinated" to "led") is not written as given: name the axis in one line and offer the closest version that passes, `pending your approval`.
+- **Otherwise**, text entirely in the candidate's own words enters the draft at once as `approved`: they wrote it, and that is their approval. Any words of the skill's own in it — shortening, reordering, connecting text — leave it `pending your approval`.

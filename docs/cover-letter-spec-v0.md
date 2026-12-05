@@ -210,7 +210,7 @@ drafting stops only the text it covers (§5.6).
 |---|---|---|---|
 | 1 | **Claim inventory** | Always | Every claim the candidate's own material supports, each with the sentence or answer it came from. The pool every drafted line must draw on; nothing outside it may enter the letter as a claim about the candidate. A draft may also hold proposals and slots (§5.2), and neither reaches the clean copy as it stands |
 | 2 | **What the posting asks for** | Always | The employer's stated priorities, separated into what the claim inventory can meet and what it cannot. Never a keyword list. With no posting, "What roles like this usually ask for", each row labelled `[generic]` (§6) |
-| 3 | **The letter, paragraph by paragraph** | Always (with no CV, the §6 skeleton; if it misses its bar, the worksheet in its place) | Each paragraph a row: its ID, the drafted text, the claims it rests on, the provenance label, and its approval status — `pending` for a paragraph drafted from the candidate's own material and awaiting approval, `proposed` for a proposal (§5.2), and `approved` or `rejected` only when the candidate says so (a dictated edit follows the rule below the table). A slot is not a status: a row holding one keeps its status (`pending`, or `proposed` for a proposal) and cannot be approved or confirmed until the slot is filled. Nothing is "applied" until approved. The table is followed by the same rows as one read-through draft (below) |
+| 3 | **The letter, paragraph by paragraph** | Always (with no CV, the §6 skeleton; if it misses its bar, the worksheet in its place) | Each paragraph a row: its ID, the drafted text, the claims it rests on, the provenance label, and its approval status — `pending` for a paragraph drafted from the candidate's own material and awaiting approval, `proposed` for a proposal (§5.2), and `approved` or `rejected` only when the candidate says so (a dictated edit follows the rule below the table). A slot is not a status: a row holding one keeps its status (`pending`, or `proposed` for a proposal) and cannot be approved until the slot is filled; a `proposed` lead confirmed while it holds one counts as evidence and its row becomes `pending`, the slot still open. Nothing is "applied" until approved. The table is followed by the same rows as one read-through draft (below) |
 | 4 | **What I did not write** | Always | The prohibited-claims list: what the posting invited that the evidence could not support, and what was declined. Inherited from a dossier where one exists |
 | 5 | **The opening problem** | Always | The first line is where fabrication and cliché both live. Named as its own section because it is the most-rewritten sentence in the document and the one most likely to assert enthusiasm as fact |
 | 6 | **Length and what was cut** | Always | What was left out and why — since §3 says the honest letter is often the shorter one, the cuts are part of the product rather than an apology for it |
@@ -312,15 +312,16 @@ parentheses, which output-discipline rule 3 allows; never square brackets,
 which that rule reserves for provenance labels, nor underscores or an "X". A
 slot carries no question mark and no example content and is never pre-filled.
 It is not a status: the row holding one keeps its status (`pending`, or
-`proposed` for a proposal), and cannot be approved or confirmed until the
-candidate fills it.
+`proposed` for a proposal), and cannot be approved until the candidate fills
+it; a `proposed` lead confirmed while it holds one counts as evidence and its
+row becomes `pending`, the slot still open.
 
-As shipped, `reframing-audit.md` cuts or asks about any clause that traces to
-nothing, and `evidence-conventions.md` lets a memory lead seed only a question.
-A motive clause, or a memory or conversation lead, standing in a draft as a
-marked proposal is planned for the draft-first changes to shipped text, to be
-measured before it ships, and is not yet shipped. This spec describes the mode
-as it will be built after that change.
+In release 0.4.0, `reframing-audit.md` cuts or asks about any clause that
+traces to nothing, and `evidence-conventions.md` lets a memory lead seed only a
+question. The draft-first round's candidate lets a motive clause, or a memory or
+conversation lead, stand in a draft as a marked proposal, and it ships once that
+round's measurement holds. This spec describes the mode as it will be built
+after that change.
 
 ### 5.3 Two modes, and the draft is not evidence
 
@@ -386,10 +387,11 @@ with a quoted line of the candidate's own, and both quotes sit in the row's
 Provenance cell under `[inferred]`. A reason drawn from the host's memory or the
 conversation is labelled with its source and written as something to confirm
 (§6). Where nothing overlaps — no posting line or supplied company page to quote,
-no line of the candidate's own, or no match between them — nothing is proposed
-and no reason is invented: the paragraph is a slot, "(fill in: what draws you to
-this employer)", never pre-filled, and its row is `pending` until the candidate
-fills it (§5.2).
+no line of the candidate's own, or no match between them — no reason is offered
+and none is invented: the paragraph is a slot, "(fill in: what draws you to this
+employer)", never pre-filled, and its row keeps the Status `proposed` that §4
+row 8 gives it, and, being a proposal and not a lead, cannot be confirmed or
+approved until the candidate fills the slot (§5.2).
 
 The paragraph may present the overlap as the candidate's reason in plain
 present-tense words — "what draws me to this role is your plan to rebuild
@@ -481,7 +483,7 @@ Item 5.
 | An existing draft of this letter | Mode selector | Blank-page mode: the letter is built from the claim inventory alone. Neither mode is primary |
 | The candidate's own writing (any sample) | Enhancer, high-leverage | Register is inferred from their intake prose and the letter says so |
 | A specific reason for this employer | Enhancer, highest-leverage | §5.4 applies: the draft carries a why-this-employer row marked `proposed`, built from overlaps of the posting and the candidate's own lines, or, where nothing overlaps, a slot naming what they supply; the upgrade menu says what one real detail would add |
-| The host's memory of the candidate | Enhancer | Nothing is lost but its proposals. Where the host keeps one, a lead from it may enter the draft as a row marked `proposed`, in the lead's own words at its own scope, adding no verb, scope or outcome it does not state, its source said plainly ("from an earlier conversation, confirm before it stays"). It counts as evidence only once confirmed. Never a lead the candidate declined or a dossier prohibits, and never a protected or sensitive fact (this spec's §5.5), not even as a proposal: where the candidate decided to disclose one, this spec's §5.5 governs and memory adds nothing to it. Planned with the draft-first change to `evidence-conventions.md` §1, which is not yet shipped; until it ships, a memory lead only seeds a question |
+| The host's memory of the candidate | Enhancer | Nothing is lost but its proposals. Where the host keeps one, a lead from it may enter the draft as a row marked `proposed`, in the lead's own words at its own scope, adding no verb, scope or outcome it does not state, its source said plainly ("from an earlier conversation, confirm before it stays"). It counts as evidence only once confirmed. Never a lead the candidate declined or a dossier prohibits, and never a protected or sensitive fact (this spec's §5.5), not even as a proposal: where the candidate decided to disclose one, this spec's §5.5 governs and memory adds nothing to it. Planned with the draft-first change to `evidence-conventions.md` §1, which the draft-first round's candidate carries; in release 0.4.0 a memory lead only seeds a question |
 | Named recipient | Enhancer | Standard salutation; never "Dear Hiring Manager" apologised for |
 | Application-form constraints (length, prompts) | Structural-lite | Assume one page and say so |
 
@@ -492,9 +494,9 @@ the original, and there is no current document to tailor. Under the owner's
 draft-first direction of 4 December 2026 (`draft-first-audit.md`) both are Core,
 as mock-interview treats both and job-underwriter treats the CV: a missing one
 changes what the draft rests on, never whether it arrives. The
-one turn that only asks is a request with nothing to aim a letter at — no role
-named at all, or a posting or CV the candidate said they sent that did not
-arrive.
+one turn that only asks is a request with nothing to aim a letter at — no role,
+posting or employer named, or a posting or CV the candidate said they sent that
+did not arrive.
 
 The no-CV skeleton is this mode's highest-risk output for invented history, on a
 document the candidate will send. mock-interview's no-CV fixture, eval 3, still

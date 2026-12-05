@@ -152,10 +152,10 @@ The fenced JSON envelope of the worked `tuesday-dossier.md` whose report is `ref
         "requirement": "Grants data: grant-management database, portfolio reporting",
         "requirement_source": { "type": "jd_quote", "text": "confident with a grant-management database and portfolio reporting" },
         "fit_status": "direct",
-        "candidate_claim": "Built the funder's portfolio-reporting workbook; uses the grants database daily",
+        "candidate_claim": "Built the funder's portfolio-reporting workbook; lists the grants database and Excel among her tools",
         "evidence": [
           { "source_type": "cv", "reference": "CV, Tools", "quote_or_summary": "Grants database and Excel listed among tools" },
-          { "source_type": "link", "reference": "end-of-programme report (fetched)", "quote_or_summary": "Portfolio-reporting workbook described with its reporting fields and a sample quarterly return" }
+          { "source_type": "link", "reference": "end-of-programme report (fetched)", "quote_or_summary": "Portfolio-reporting workbook she built, described with its reporting fields (grantee returns, spend against award) and a sample quarterly return" }
         ],
         "verified": true,
         "confidence": "high",
@@ -284,13 +284,13 @@ The fenced JSON envelope of the worked `tuesday-dossier.md` whose report is `ref
         {
           "id": "E1",
           "current": "Tools: grants database, Excel",
-          "proposed": "Built the portfolio-reporting workbook (grantee returns, spend against award); the grants database daily for monitoring and payments",
+          "proposed": "Built the portfolio-reporting workbook (grantee returns, spend against award); tools: grants database, Excel",
           "source": "end-of-programme report (fetched); CV tools list",
           "note": "Reorganizes verified material; adds no new facts. Not final until approved."
         }
       ],
       "portfolio_or_work_sample": [
-        "One-page sanitized due-diligence note: raises R3 to high and doubles as the R4 bridge artifact"
+        "One-page sanitized due-diligence note from her own documents: raises R3 to high and doubles as the R4 bridge artifact"
       ],
       "interview_questions": [
         "Which award decisions does this role make alone, and which go to the grants committee?",
@@ -308,13 +308,13 @@ The fenced JSON envelope of the worked `tuesday-dossier.md` whose report is `ref
         "UK work eligibility (user-confirmed)",
         "Programme manager for a regional funder's environment grants, open call to evaluation (CV + fetched report)",
         "Due diligence on the capital round (user-confirmed; no artifact yet)",
-        "Portfolio-reporting workbook and daily grants-database use (CV + fetched report)",
+        "Portfolio-reporting workbook; grants database and Excel among her tools (CV + fetched report)",
         "Retrofit grants for community buildings across two capital rounds (user-confirmed)",
         "Permanent-contract constraint (user-confirmed)",
         "Start no earlier than February 2027 (user-confirmed)"
       ],
       "unverified_leads": [
-        "Participatory-grantmaking pilot mentioned in prior context - memory_lead, unconfirmed"
+        "Participatory-grantmaking pilot mentioned in prior context - memory_lead, unconfirmed; bears on no row, so no proposed line"
       ],
       "rejected_inferences": [
         "Awarded grants under delegated authority - inferred from 'led the assessment panel', corrected by user: the panel recommended, the committee decided"
@@ -329,7 +329,7 @@ The fenced JSON envelope of the worked `tuesday-dossier.md` whose report is `ref
       "verified_candidate_evidence": [
         "Programme manager for a regional funder's environment grants, open call to evaluation - high confidence, inspectable",
         "Due diligence on the capital round - medium confidence: confirmed, limited inspectable proof, expect a probe",
-        "Portfolio-reporting workbook + daily grants-database use - high confidence, inspectable",
+        "Portfolio-reporting workbook; grants database and Excel among her tools - high confidence, inspectable",
         "Retrofit grants for community buildings across two capital rounds - medium confidence: confirmed, limited inspectable proof, expect a probe"
       ],
       "uncertain_or_weak_areas": [

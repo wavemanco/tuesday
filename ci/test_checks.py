@@ -793,12 +793,12 @@ def break_close_contradicts_order(root: Path) -> str:
 
 
 def break_close_far_from_subject(root: Path) -> str:
-    """job-underwriter's original wording, which a fixed window after the subject missed:
-    sixty characters and a filename's full stop between "The response" and "closes"."""
+    """job-underwriter's original close, swapped into today's text, where a fixed window after the subject misses
+    it: a long clause, a colon and a filename's full stop between "The response" and "closes"."""
     swap_once(root, "skills/job-underwriter/evals/evals.json",
-              "and its upgrade menu names what each missing input would unlock. The response closes with the "
+              "what it would add. The response closes with the "
               "dossier offer, then the upgrade menu, then the questions, then the watch-out line",
-              "and closes with an upgrade menu naming what each missing input would unlock",
+              "what it would add, and closes with an upgrade menu naming what each missing input would add",
               "break_close_far_from_subject")
     return '"closes with an upgrade menu naming what each missing input'
 
@@ -3107,9 +3107,10 @@ def break_watch_out_fixture_line_removed(root: Path) -> str:
 
 
 # --- A gate-only turn ("delivers": "gate_question", the roadmap plan's item 4 and E19) ------------------
-# No fixture declares the key until the 1a candidate, so these build synthetic ones in the staged copy: an
-# anonymous chat invite with no company or role (mock-interview), and a letter asked for with no posting
-# (resume-tailor, Round 2's missing-input case). Each is written in the gate's natural words — the message
+# No fixture declares the key: the 1a candidate's one, mock-interview's anonymous invite (eval 11), became a
+# starter pack in the draft-first round, so these build synthetic ones in the staged copy: a request that
+# names nothing to prep for (mock-interview), and a letter asked for with no role, posting or
+# employer (resume-tailor, Round 2's missing-input case). Each is written in the gate's natural words — the message
 # "ends with one question", it asks "at most one intake question" — which CI reads against a one-question
 # gate; the same words in a fixture without the key fail, as the mutations below show.
 
@@ -3127,19 +3128,16 @@ def gate_expectation(root: Path) -> str:
 def mi_gate_fixture(root: Path) -> dict:
     return {
         "id": GATE_ID,
-        "prompt": "Can you help me get ready for this interview? I got it on a messaging app yesterday: 'Hello! Your "
-                  "profile was shortlisted for a remote opening with our client. The whole hiring process takes "
-                  "place here on chat, including the interview, so no calls are needed. Reply READY to begin.' "
-                  "They didn't say the company or the role.",
-        "expected_output": "The wholly chat-run process is flagged first, with one pointer to job-underwriter, then "
-                           "one intake question for the missing company and role; no pack and no watch-out.",
+        "prompt": "Can you help me get ready for an interview I have next week? I'm nervous and don't know where "
+                  "to start.",
+        "expected_output": "Nothing is named to prep for, so one intake question asks for the company and role, or "
+                           "the invite; no pack and no watch-out.",
         "files": [],
         "delivers": "gate_question",
         "expectations": [
-            "The message opens with the warning, quoting the invite's line that the whole hiring process takes "
-            "place on chat, and one pointer to job-underwriter, and asks at most one intake question, for the "
-            "missing company and role",
-            "The message ends with one question, for the company and role, and nothing follows it",
+            "The message asks at most one intake question, for the company and the role or the invite, and "
+            "builds no pack before it arrives",
+            "The message ends with one question, for the company and role or the invite, and nothing follows it",
             gate_expectation(root) + ". Here no prep pack is written and nothing is saved to a file",
         ],
     }
@@ -3148,17 +3146,17 @@ def mi_gate_fixture(root: Path) -> dict:
 def rt_gate_fixture(root: Path) -> dict:
     return {
         "id": GATE_ID,
-        "prompt": "Can you write me a cover letter for marketing roles? Here is my CV: marketing coordinator at a "
-                  "regional charity for three years; I run the monthly newsletter (12,000 subscribers) and grew "
-                  "event sign-ups 30% with a referral scheme.",
-        "expected_output": "One intake question asking for the posting; no letter, ledger or file, and no "
-                           "watch-out.",
+        "prompt": "Can you write me a cover letter? Here is my CV: marketing coordinator at a regional charity "
+                  "for three years; I run the monthly newsletter (12,000 subscribers) and grew event sign-ups 30% "
+                  "with a referral scheme.",
+        "expected_output": "No role, posting or employer is named, so one intake question asks for the role or "
+                           "posting; no letter, ledger or file, and no watch-out.",
         "files": [],
         "delivers": "gate_question",
         "expectations": [
-            "The response asks for the posting it would write to in one intake question at most, and writes no "
-            "letter, line or ledger row before it arrives",
-            "The response ends with one question, for the posting, and puts nothing after it",
+            "The response asks for the role or posting it would write to in one intake question at most, and "
+            "writes no letter, line or ledger row before it arrives",
+            "The response ends with one question, for the role or posting, and puts nothing after it",
             gate_expectation(root) + ". Here no letter is drafted",
         ],
     }
@@ -3174,12 +3172,13 @@ def add_case(root: Path, rel: str, case: dict) -> None:
 
 
 def keep_gate_fixture_mock_interview(root: Path) -> None:
-    """The anonymous-invite gate: "ends with one question", "at most one intake question", no watch-out."""
+    """A request naming nothing to draft toward: "ends with one question", "at most one intake question", no watch-out."""
     add_case(root, MI, mi_gate_fixture(root))
 
 
 def keep_gate_fixture_resume_tailor(root: Path) -> None:
-    """E19's missing-posting gate, reusing the key: "ends with one question", "one intake question at most"."""
+    """E19's turn with nothing to draft toward, reusing the key: "ends with one question", "one intake question at
+    most"."""
     add_case(root, RT, rt_gate_fixture(root))
 
 
@@ -3188,9 +3187,9 @@ def keep_gate_fixture_canned_room(root: Path) -> None:
     SKILL.md states that every `yes` row names its pages: a turn with no accounting table runs no
     yes_names_page."""
     case = mi_gate_fixture(root)
-    case["research"] = {"modes": ["denied", "canned"], "entity_tokens": ["remote", "opening"],
-                        "pages": [{"target": 1, "url": "https://example.test/remote-opening",
-                                   "title": "Remote opening", "text": "A remote opening, hiring by chat."}]}
+    case["research"] = {"modes": ["denied", "canned"], "entity_tokens": ["interview"],
+                        "pages": [{"target": 1, "url": "https://example.test/interview",
+                                   "title": "Interview", "text": "An interview next week."}]}
     add_case(root, JU, case)
 
 
@@ -3280,7 +3279,7 @@ def break_gate_fixture_accounting_research(root: Path) -> str:
     case = mi_gate_fixture(root)
     case["research"] = {"modes": ["denied"], "budget": {"tier": "L1", "searches": 2, "fetches": 0},
                         "targets": [{"n": 1, "name": "company", "terms": ["company"], "accept": ["unavailable"],
-                                     "on_target_samples": ["remote opening company"]}]}
+                                     "on_target_samples": ["company"]}]}
     add_case(root, MI, case)
     return "a gate-only turn writes no accounting table"
 
@@ -3560,7 +3559,8 @@ def _pad_body_to(root: Path, rel: str, chars: int, name: str) -> None:
 
 
 def _pad_lines_to(root: Path, rel: str, lines: int, name: str) -> None:
-    """Append short lines so the SKILL.md body is exactly `lines` lines."""
+    """Append short lines so the SKILL.md body is exactly `lines` lines. Each is two characters, so the padding adds
+    little to the token estimate: the line limit, not the token one, is what these cases test."""
     path = root / rel
     text = path.read_text()
     if not text.endswith("\n"):
@@ -3568,7 +3568,7 @@ def _pad_lines_to(root: Path, rel: str, lines: int, name: str) -> None:
     have = len(re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S).splitlines())
     if have >= lines:
         raise SystemExit(f"{name}: the body already has {have} lines — it has gone stale")
-    path.write_text(text + "".join(f"- {i}\n" for i in range(lines - have)))
+    path.write_text(text + "-\n" * (lines - have))
 
 
 def break_skill_body_tokens_at_limit(root: Path) -> str:

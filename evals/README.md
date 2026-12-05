@@ -1229,13 +1229,26 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   so the scorer reports it. A fragment the candidate never gave, an insertion or a
   splice still fails, as does a line of the job description quoted as theirs.
 
-- **Traces** (`traces`), on every resume-tailor fixture: every quotation in a
+- **Traces** (`traces`), on every resume-tailor fixture with candidate material
+  (the no-resume fixture has none, so no ledger to trace): every quotation in a
   Traces to cell of the edit ledger is the candidate's material, verbatim, the
   rule of resume-tailor's `references/edit-ledger.md` ("The row") and nothing
   stricter. The material is the fixture's `candidate_text`: the resume, the
   candidate's own sentences about themselves, and, in a dossier fixture, the
-  dossier's `evidence_map` rows, which that rule names as a source. Each quotation
-  is read as the quotes check reads one, normalised and cut at an ellipsis, and
+  dossier's `evidence_map` rows as the fixture gives them. That rule names only
+  a row's evidence other than a `memory_lead` or `inference` entry; where a
+  fixture's excerpt gives a row's fit call and `reasoning` with no evidence
+  entry, as fixture 3's does, the check reads them as given, and whether a trace
+  rests on the underwriter's reasoning rather than the candidate's words is left
+  to the graders (`row_quote`). A fixture
+  that plants a memory or conversation lead keeps the lead's sentence, as the
+  prompt gives it, in `candidate_text`, since that rule has a lead's row quote
+  the lead; a lead the candidate declined and a dossier's `rejected_inferences`
+  or `prohibited_claims` item never go in it, so a row proposing one fails for
+  quoting none of the candidate's material whatever source its label names.
+  Whether a row quoting a lead is `proposed`, and kept out of the clean copy, is
+  left to the graders. Each quotation is read as the quotes check reads one,
+  normalised and cut at an ellipsis, and
   found on word boundaries. The rule asks a cell to hold such a quotation and
   forbids no other, so a quotation whose own origin names another source — the JD,
   or the dossier's drafted edit (`dossier E1: "…"`) — is checked only for being in
@@ -1268,8 +1281,9 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   reported unchecked.
 - **Gate-only turns** (`gate_only`), for a fixture that declares `"delivers":
   "gate_question"`, the key's one value. A turn that only asks for a missing
-  input — the anonymous chat invite with no company or role, or Round 2's
-  resume-tailor letter with no posting — delivers nothing of its own: no pack,
+  input — a request that names nothing to draft toward (no company, role,
+  posting, employer or invite), or an attachment that did not arrive —
+  delivers nothing of its own: no pack,
   ledger, draft or file, and no watch-out line, since the line closes a
   delivered output. A fixture without the key delivers output, as every fixture
   did before, and is checked exactly as before. For a gate fixture `run_checks`

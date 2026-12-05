@@ -5,6 +5,7 @@
 - The vocabulary
 - The evidence-map row
 - The confirmation card
+- Memory leads
 - Worked micro-examples
 - Serialization
 
@@ -113,6 +114,7 @@ next_action: "..."                     # always concrete: the question to ask, t
 Rules for building rows:
 
 - **Requirements come from the JD or from named inference, never from buzzword drift.** "Mentions a mapping tool once in a tools list" does not create a GIS-analysis requirement; if you infer a requirement, `requirement_source.type: inferred` and say why.
+- **A role named without its posting is read provisionally, never refused.** Where the user names a role by title and employer but gives no posting, target 1 (`SKILL.md` Step 2) looks for it on the employer's own site first, and the search counts on the tier line. A posting found there is the JD, cited by its title and address, and the closing questions ask whether it is the one they mean. Where none can be found or attributed, or no employer is named, the read is provisional. Role reality says the posting was not found, or that no employer was named. Each requirement row is what roles with this title usually ask for, `requirement_source.type: inferred`, its text naming the role-family source (target 2's pages where the sweep ran; otherwise `[generic]`, and said to rest on no source), never presented as this employer's requirements. The only `hard_gate` rows are the candidate's own constraints, because an employer's terms cannot be inferred. No pay band appears unless a source was read. The decision is `hold_pending_answers`, with the posting named as the awaited input: as the posting, not by a row or entry ID, with what it would move, its rows named by ID as every snapshot line names them (the inferred rows replaced by the posting's own requirements, its gates added, and the candidate's gate rows checked against its terms), and never with a status it would give, which nothing yet settles; the upgrade menu asks for it. An employer named with no role still runs target 1, and what it establishes about the employer is delivered, the decision holding on which role they mean. Only a request that names no role, posting, employer or invite, or one whose posting or CV the user said they sent did not arrive, asks for it and delivers nothing (`references/output-discipline.md` rule 7). An invite that names neither company nor role is read for what it asks (`references/risk-and-decision.md`), the decision holding on which role it is unless a confirmed severe red flag makes it `no_go`.
 - **`fit_status` and `gap_type` are decided per the taxonomy** in `references/gap-taxonomy-and-questions.md`, and they are two calls, not one. When fit is `direct` with solid evidence the CV already communicates, `gap_type: none`; when fit is `direct` but the CV buries the evidence, the gap is `presentation`. Every row carries a gap type, `none` included — it is a token in the vocabulary (`references/evidence-conventions.md` §3), not an empty cell.
 - **Every enum cell holds exactly one token from its set, and nothing else.** `priority`, `fit_status`, `confidence`, `gap_type`, and the register's `class` and `severity` are vocabularies, not prose: no slash, no hyphenated pair, no parenthetical, no second answer. `low–medium`, `none/low`, `split`, `mixed` and `discovery (sales piece)` have each been written into one of these cells, and the list keeps growing because each is a different way of declining to choose — two answers, or a qualifier smuggled into a slot with room for one. The qualifier is not unwelcome; it belongs in `reasoning`, where it can be read and where nothing downstream tries to parse it — **and `reasoning` is a rendered column of the evidence map, not a field that only surfaces in the JSON.** The column was missing for longer than anyone noticed, which is why the list of coined values above kept growing: the rule named a destination the writer could not see. If you are about to write a map without that column, add the column first. Hedging between two declines to make the call the row exists to make. The mapping governs what may be asserted on top of each band, so a hybrid licenses nothing coherently. When a claim genuinely sits between two, take the **lower** band and say why in `reasoning`: the lower band is the one whose assertions the evidence can actually carry, and the reasoning is where the nuance belongs. When one requirement holds two claims of different strength, the split is legitimate and the slash is not: it becomes **two rows** — R4a at `medium` for the adjacent work, R4b at `none` for the titled years — each with its own requirement text, band and next action. Written into one cell as "medium (adjacent) / none (titled)" it is still one cell holding two answers, and everything downstream that reads a band off this row now reads a string. Rows are free; the cell is the constraint.
 - **Every hard constraint the role's terms touch is carried by one `hard_gate` row — one row per gate term, whichever side states it.** Each `kind: hard` entry in `candidate_constraints` the role's terms bear on, stated or silent, is carried by a row. Where the JD already has a hard-gate row for the same term — location, schedule, pay, authorization, travel — that row carries the constraint: its `requirement_source` stays `jd_quote`, the candidate's non-negotiable is its `candidate_claim`, its evidence cites the candidate's statement, and no second row is made; R1 in `references/dossier-worked-report.md` and the `hard_gate_fail` example below are this form. Where the JD has no hard-gate row for the term — the posting is silent on it, or mentions it only in passing — the constraint becomes its own row, `requirement_source.type: inferred` with the text `candidate_constraints: …`, as R8 and R9 in the worked dossier show. Either way the row's fit is `hard_gate_fail` where the terms conflict, `unclear` where they are unstated, `direct` where they are met, as the next rule requires of every gate row; its gap type is `hard_gate` on a failed or unclear row and `none` on a met one (`evidence-conventions.md` §3); and the constraint item's `satisfied_by_role` agrees (no, unknown, yes). On such a row `candidate_claim`, `evidence`, `verified` and `confidence` grade the candidate's own statement of the constraint, not whether the role meets it: a specific, user-confirmed constraint is `verified: true` at `high` (`evidence-conventions.md` §2), and an unconfirmed or vague one takes the band its evidence earns. Whether the role meets it lives in `fit_status`, `gap_type`, `satisfied_by_role` and `reasoning`, never in `confidence`. The register's mismatch entries stay, citing the row ("see R8"); they are never the only place a conflict lives, because the snapshot's hard-gates line reads the map, and a conflict filed only in the register is one it cannot see.
@@ -148,11 +150,23 @@ When: [period, if stated]
 Outcome: [result or metric, if stated]
 Artifact: [anything inspectable that was offered]
 Missing for full strength: [the one or two specifics that would raise confidence]
-
-Right, or should I correct something?
 ```
 
-Only after the user confirms (or corrects) does the row update: source becomes `user_confirmed_text` / `user_confirmed_voice`, confidence per the bands, dependent recommendations regenerated. A rejected extraction is recorded in `evidence_state.rejected_inferences` so it is never re-derived.
+Under the card, in the same turn (`references/interaction-grammar.md` §3), say in one line, by row ID, what confirming would move — "Confirm and R3 becomes `direct` at `medium`; the decision stays `conditional_go`" — rather than showing the row as it would read: a second copy of a map row is a copy that can disagree with the map. Then draft any CV or plan line the answer supports, opened by its status: `pending` your confirmation of the card and your approval. Draft it from the user's own sentences, quoted, never from the card's paraphrase, because a paraphrase of a paraphrase is where drift enters: "led the assessment panel" once became "awarded grants under delegated authority" (`references/dossier-worked-report.md`, Evidence status). Anything the card had to infer is a slot, `(fill in: …)` (`references/output-discipline.md` rule 3), and a sensitive fact in the answer stays out of the line unless the user asks for it there (`references/evidence-conventions.md` §6). The card's question, "Right, or should I correct something?", is asked once, in the closing block, tagged to the row it checks, and counts toward the three-question budget; the card and its drafted line carry none.
+
+Only after the user confirms (or corrects) does the row update: source becomes `user_confirmed_text` / `user_confirmed_voice`, confidence per the bands, `verified` per the row rule, the map and the snapshot regenerated, dependent recommendations regenerated. Drafting the line early raises nothing, and silence confirms nothing: an unanswered card leaves its row as it was and its line `pending`. A correction regenerates the line. A rejected extraction is recorded in `evidence_state.rejected_inferences` so it is never re-derived.
+
+An edit the user dictates to a drafted line is applied as given unless the audit stops it (`references/reframing-audit.md`, "An edit the candidate dictates"): one that adds a fact their material does not hold is a new answer, and takes this card, `pending`; one that widens a claim is offered as the closest version that passes, `pending`; only text wholly in their own words that adds no fact enters as `approved`.
+
+## Memory leads
+
+A `memory_lead` (`SKILL.md` Step 0) is what earlier conversation or host memory suggests about the candidate's work without their having confirmed it in this engagement. It is never evidence: it raises no band above `low`, sets no `verified` flag and is never asserted. It is used all the same, and it sits in three places and no others (`references/evidence-conventions.md` §1, "A memory or conversation lead in a draft"):
+
+- **Its row.** The row it bears on carries it at `low`, source `memory_lead`, as R5 below does.
+- **Its question**, in the closing block and within the budget. It puts the lead back in the memory's own words and names the row it would bear on if true, without grading it: calling an unconfirmed lead the candidate's strongest evidence is itself an overclaim.
+- **One `proposed` line under that question**, where the lead would feed a CV or plan line: the lead's own words at its own scope, adding no verb, scope or outcome the memory note does not state, every other detail a slot, its source said plainly at its head — "Proposed, from an earlier conversation, unconfirmed: confirm, correct or drop." — and never labelled `[grounded]`. The line is part of its question, never a second one; with no question asked for the lead, there is no line. R5's question and line below are the worked form.
+
+Until the candidate confirms it through the confirmation card, a lead appears in no edits table, plan row or plan draft. Until then, in a dossier it sits in `evidence_state.unverified_leads`, with its line where it has one, and in `handoff_to_mock_interview.prohibited_claims`, never in `resume_edits_pending_approval` or `verified_candidate_evidence`. The candidate's word moves it out of `unverified_leads`: confirmed through the card, it is evidence like any confirmed answer, its line redrafted from their answer and `pending`; declined, it goes to `evidence_state.rejected_inferences` in the lead's own words with the candidate's answer as they gave it ("redrafted a fund's eligibility notes — memory lead; user: 'not mine, a colleague wrote them'"), so no later session proposes it again from memory. A lead that bears on no row gets no line, and evidence status names it as an unverified lead. A lead the candidate declined, or one an earlier dossier lists under `rejected_inferences` or `prohibited_claims`, is never proposed again; one an earlier dossier lists under `prohibited_claims` with its item ending `(unconfirmed memory lead)`, and the candidate never declined, still keeps its row at `low` and may take its question, never a line, so it can still be confirmed. A lead about a sensitive fact (health, caring duties, visa or citizenship, age, religion, pregnancy, pay floor, convictions) is never raised: memory never supplies one (`references/evidence-conventions.md` §6).
 
 ## Worked micro-examples
 
@@ -179,7 +193,7 @@ reasoning: "Specific, confirmed, and inspectable — CV claim plus a read artifa
 next_action: "none"
 ```
 
-A `discovery` row born from a `memory_lead` — the lead prompts a question, nothing more:
+A `discovery` row born from a `memory_lead` — the lead fills the row at `low` and is put back as a question, with one `proposed` line under it (Memory leads, above):
 
 ```yaml
 requirement_id: R5
@@ -196,8 +210,22 @@ verified: false
 confidence: low
 gap_type: discovery
 reasoning: "A lead exists but nothing is confirmed; the CV is silent. Low, not none, because there is a concrete thread to pull."
-next_action: "Ask: what did the redraft change, which part was theirs, did applicants use it, and is there a copy to look at?"
+next_action: "Ask: what did the redraft change, which part was theirs, did applicants use it, and is there a copy to look at? Its proposed line goes under that question"
 ```
+
+Its closing question and its line, in the closing block, before the response-modes line:
+
+```text
+R5 — From an earlier conversation I have that you may have redrafted a fund's
+eligibility notes for first-time applicants. Is that right? If so, it bears on R5:
+what did the redraft change, which part was yours, and did applicants use it?
+Proposed, from an earlier conversation, unconfirmed: confirm, correct or drop.
+"Redrafted (fill in: which fund)'s eligibility notes for first-time applicants;
+(fill in: what the redraft changed);
+(fill in: who used it, if anyone, and what came of it)."
+```
+
+The line keeps the memory's own verb, "redrafted", and its own scope; the fund, the change and the use are slots, because the memory holds none of them. It stays out of every edits table until she confirms it.
 
 A `hard_gate_fail` row — plain, prominent, unsolvable by wording. It is also the merged form of the constraint-row rule above: the JD's own gate row carries the candidate's non-negotiable, and no second row is made for it:
 
