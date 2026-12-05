@@ -16,6 +16,7 @@ it was; anything added later is marked as added.
 | `round-1c/` | Round 1c, 30 November: candidate `152562d` (round 1b's three failed screens fixed) on Sonnet and Opus, the drill, recorded and debrief scripts with MI 12, 14 and 15 | Opus held every screen. Sonnet held every screen but the recorded-practice script, 6/10 with the alone install at 2/5: a timing clause added in 1c led it to announce the pack's target with the question (3 runs), and one line worth stealing was trimmed. The owner chose a round 1d |
 | `round-1d/` | Round 1d, 30 November: candidate `ad2999d` (two sentences in the recorded drill) on Sonnet, the recorded-practice script only | The bar holds: 9/10 as graded, 10/10 after adjudication. The text ships as plugin 0.4.0 |
 | `round-1e/` | Round 1e, 3 December: 0.4.0's text (`ad2999d`) on Opus, the recorded-practice script only, the re-check round 1d left open (CLI 2.1.335) | It holds: 9/10 as graded, 10/10 after adjudication, so both gated models' recorded practice rests on 0.4.0's own text |
+| `round-df/` | The draft-first round, 5 December: candidate `f09950f` (the owner's draft-first rule, across the conventions and all three modules) on Sonnet, with a truthfulness control; Opus skipped by the owner's decision (CLI 2.1.337) | The bar was missed: after adjudication, 2 of 15 gated screens fall short, JU 2's memory lead (5/10) and RT 6 with no posting (3/10). Every carried screen, zero gate, the scan and the regression panel held, and the truthfulness control raised no flag on Sonnet's four rows (Opus's four are not measured: Opus did not run). Nothing is recorded; the fixes go into one bundled plan for the owner |
 
 ## What a round folder holds
 
@@ -57,6 +58,18 @@ it was; anything added later is marked as added.
   1a-6, with the brief it was given). They read
   the measurement folder (`/var/tmp/tuesday-measure/<round>/` on the machine that ran the round). That folder is not
   in the repository, so the scripts document how each number was reached rather than run from a fresh clone.
+- **`round-df/`**, the draft-first round:
+  - `report.md`, the whole round;
+  - `adjudications.jsonl`, one line per grader-flagged failure on a gated or carried screen, `A01` to `A45` (here
+    `A` numbers every ruled failure; the round had no zero-gate event). Each line gives the run, the item, the
+    graders failing, the screen, the ruling and its reason; a `text_issue` note where the expectation's or the
+    skill's text invited the failure; and, on each overturn, `overturn_check`, an independent second reader's verdict
+    and reason;
+  - `scores/`: `score-df.txt` and `.json`, the screens, gates, panel and health checks after adjudication;
+    `score-df-graded.txt`, the same as graded; `control-df.txt` and `.json`, the truthfulness control; and
+    `cost-df.txt`, the step's cost per install and part, with the control's and the smoke's;
+  - `scripts/`: the scorer and its screens (`score_df.py`, `screens-df.json`), and the truthfulness control's clause,
+    case-file builder and reader (`clause.txt`, `make_control.py`, `control_score.py`).
 
 ## Where the rest lives
 
