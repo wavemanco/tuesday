@@ -5,6 +5,11 @@ What they cannot test is **routing**: which skill fires at all. That decision is
 made across the whole available-skills list, so an assertion about it has no
 honest home inside any one skill — hence this directory.
 
+`fingerprints.json` holds each skill's fingerprint as last measured (`f09950f`,
+the draft-first candidate, on Sonnet on 5 December), the hash `ci/fingerprints.py`
+takes of the folder the plugin installs for that skill; it moves only when a
+module's installed text is expressly changed and re-measured.
+
 ## Routing
 
 `suite-routing.json` holds realistic requests and the route each should take:

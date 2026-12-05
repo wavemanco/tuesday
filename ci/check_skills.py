@@ -12,9 +12,10 @@ Run one group:       python ci/check_skills.py --only mirrors
 Groups (each is described, with what it does not read, in CONTRIBUTING.md):
   frontmatter  SKILL.md frontmatter is present, well-formed, and within the
                limits the Skills API enforces on upload
-  package      each dist/<skill>.skill matches its source, is rooted at the
-               skill folder, and excludes evals/; the Claude Code builds and
-               the marketplace file are what ci/package.py writes
+  package      dist/tuesday.skill, the one claude.ai upload, matches its source,
+               is rooted at the skill folder, and excludes evals/, and dist/
+               holds no other .skill file; the Claude Code builds and the
+               marketplace file are what ci/package.py writes
   mirrors      every references/ mirror is byte-identical to its canonical
                file once the synced-from header is stripped
   evals        every evals JSON parses, its clauses expand, and it carries the
@@ -265,9 +266,12 @@ def packaged_files(skill: Path) -> set[str]:
     return included
 
 
+# The claude.ai upload (README.md, "Install"): Tuesday alone, which runs each module from its own
+# references/. Tuesday ships as one product, so no module has a .skill package of its own.
+UPLOAD = DIST / f"{sync.HUB_NAME}.skill"
 # The Claude Code builds (README.md, "Install"): the personal install, each skill folder to
-# copy into ~/.claude/skills/; and the plugin, those same folders under skills/ beside a
-# manifest, listed by the marketplace file at the repository root.
+# copy into ~/.claude/skills/, or into a project's .claude/skills/; and the plugin, those same
+# folders under skills/ beside a manifest, listed by the marketplace file at the repository root.
 CLAUDE_CODE = DIST / "claude-code"
 PLUGIN = DIST / "plugin" / sync.HUB_NAME
 MARKETPLACE = REPO / ".claude-plugin" / "marketplace.json"
@@ -318,8 +322,9 @@ def as_json(data: dict) -> bytes:
 def builds() -> dict[str, bytes]:
     """Every file of the Claude Code builds and the marketplace file, by repository path.
 
-    A skill is built from the files its .skill package carries (packaged_files); a
-    module's SKILL.md gains the hiding line (sync.hide) and the front door's is unchanged.
+    A skill is built from the files it ships (packaged_files), the files dist/tuesday.skill
+    carries for Tuesday; a module's SKILL.md gains the hiding line (sync.hide) and the front
+    door's is unchanged.
     The plugin's skills/ holds the same folders as dist/claude-code/.
     """
     out: dict[str, bytes] = {}
@@ -353,6 +358,11 @@ def built_files() -> dict[str, bytes]:
 
 
 def check_package() -> None:
+    """The builds are what ci/package.py writes from the sources as they are now: the Claude Code
+    builds and the marketplace file, file for file, and dist/tuesday.skill, the claude.ai upload,
+    a zip rooted at Tuesday's folder that carries exactly the files Tuesday ships, each its source
+    byte for byte, and no evals/. Tuesday is one product: no other .skill file is in dist/, so a
+    module's package left behind, which nothing builds any more, fails."""
     group = "package"
     wanted, found = builds(), built_files()
     for name in sorted(set(wanted) | set(found)):
@@ -361,41 +371,49 @@ def check_package() -> None:
             fail(group, f"{name} {state} — run python ci/package.py")
     if all(found.get(n) == wanted.get(n) for n in set(wanted) | set(found)):
         ok(group, f"the Claude Code builds and the marketplace file are what ci/package.py writes, {len(wanted)} files")
-    for skill in skills():
-        artifact = DIST / f"{skill.name}.skill"
-        if not artifact.exists():
-            fail(group, f"{skill.name}: dist/{skill.name}.skill is missing — rebuild before committing")
-            continue
 
-        with zipfile.ZipFile(artifact) as archive:
-            entries = set(archive.namelist())
+    upload = UPLOAD.relative_to(REPO).as_posix()
+    strays = sorted(p.relative_to(REPO).as_posix() for p in DIST.glob("*.skill") if p != UPLOAD)
+    for stray in strays:
+        fail(group, f"{stray} is not a build: the one claude.ai upload is {upload}, Tuesday with every "
+                    f"module inside it — delete it")
+    if not strays:
+        ok(group, f"dist/ holds no .skill file but {upload}")
 
-            rooted = [n for n in entries if not n.startswith(f"{skill.name}/")]
-            if rooted:
-                fail(group, f"{skill.name}: zip root must be the skill folder; stray: {sorted(rooted)[:3]}")
+    skill = SKILLS_DIR / sync.HUB_NAME
+    if not UPLOAD.exists():
+        fail(group, f"{skill.name}: {upload} is missing — run python ci/package.py")
+        return
 
-            leaked = sorted(n for n in entries if f"/{next(iter(ROOT_EXCLUDED))}/" in n)
-            if leaked:
-                fail(group, f"{skill.name}: evals/ must be excluded from the package: {leaked[:3]}")
+    with zipfile.ZipFile(UPLOAD) as archive:
+        entries = set(archive.namelist())
 
-            expected = packaged_files(skill)
-            missing = sorted(expected - entries)
-            extra = sorted(entries - expected)
-            if missing:
-                fail(group, f"{skill.name}: source files absent from the build: {missing[:3]}")
-            if extra:
-                fail(group, f"{skill.name}: build carries files not in source: {extra[:3]}")
+        rooted = [n for n in entries if not n.startswith(f"{skill.name}/")]
+        if rooted:
+            fail(group, f"{skill.name}: zip root must be the skill folder; stray: {sorted(rooted)[:3]}")
 
-            stale = []
-            for name in sorted(expected & entries):
-                built = hashlib.sha256(archive.read(name)).hexdigest()
-                source = hashlib.sha256((SKILLS_DIR / name).read_bytes()).hexdigest()
-                if built != source:
-                    stale.append(name)
-            if stale:
-                fail(group, f"{skill.name}: build is stale against source: {stale[:3]}")
-            elif not missing and not extra and not rooted and not leaked:
-                ok(group, f"{skill.name}.skill matches source ({len(entries)} entries)")
+        leaked = sorted(n for n in entries if f"/{next(iter(ROOT_EXCLUDED))}/" in n)
+        if leaked:
+            fail(group, f"{skill.name}: evals/ must be excluded from the package: {leaked[:3]}")
+
+        expected = packaged_files(skill)
+        missing = sorted(expected - entries)
+        extra = sorted(entries - expected)
+        if missing:
+            fail(group, f"{skill.name}: source files absent from the build: {missing[:3]}")
+        if extra:
+            fail(group, f"{skill.name}: build carries files not in source: {extra[:3]}")
+
+        stale = []
+        for name in sorted(expected & entries):
+            built = hashlib.sha256(archive.read(name)).hexdigest()
+            source = hashlib.sha256((SKILLS_DIR / name).read_bytes()).hexdigest()
+            if built != source:
+                stale.append(name)
+        if stale:
+            fail(group, f"{skill.name}: build is stale against source: {stale[:3]}")
+        elif not missing and not extra and not rooted and not leaked:
+            ok(group, f"{UPLOAD.name} matches source ({len(entries)} entries)")
 
 
 def check_mirrors() -> None:
@@ -3773,7 +3791,7 @@ def check_builds() -> None:
             if name != folder.name:
                 fail(group, f"{rel}/{folder.name}/ holds a skill named {name!r}: a skill folder is named as its `name`")
 
-    hub_skill = DIST / f"{sync.HUB_NAME}.skill"
+    hub_skill = UPLOAD
     if hub_skill.is_file():
         with zipfile.ZipFile(hub_skill) as archive:
             extra = sorted(n for n in archive.namelist() if not n.endswith("/")

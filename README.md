@@ -2,7 +2,7 @@
 
 Tuesday helps you look for a job with Claude. Give it a job posting and your CV (resume), and it tells you whether the role is worth your time, prepares you for the interview, or tailors your resume to the posting. Everything it suggests rests on what you have actually done: it asks about experience your CV leaves out, and it never coaches you to claim something your experience does not support.
 
-Tuesday is one Claude skill, `tuesday`: a set of instructions Claude loads for this kind of task. It holds three modules, one for each job below, and runs the one your request needs. Each module also installs on its own (*Install*, below).
+Tuesday is one Claude skill, `tuesday`: a set of instructions Claude loads for this kind of task. It holds three modules, one for each job below, and runs the one your request needs. In Claude Code, each module also runs directly by its own command (*Install*, below).
 
 ## What you can ask it
 
@@ -21,13 +21,13 @@ Tuesday is one Claude skill, `tuesday`: a set of instructions Claude loads for t
 
 ## Install
 
-Install either Tuesday or the modules on their own, not both side by side: a module Claude can choose competes with Tuesday for every request. (The plugin and the personal install contain the modules too, hidden so they do not compete.) Install each skill in one place only (*Keep one copy of each skill*, below). Which to use depends on where you use Claude:
+Install Tuesday, which holds the three modules. (In Claude Code, the plugin and the folders in `dist/claude-code/` contain the modules too, hidden so they do not compete with Tuesday.) Install each skill in one place only (*Keep one copy of each skill*, below). Which to use depends on where you use Claude:
 
 | Where you use Claude | What to install |
 |---|---|
-| claude.ai, on the web or in the desktop app | `tuesday.skill`, or one module's `.skill` file |
+| claude.ai, on the web or in the desktop app | `tuesday.skill` |
 | Claude Code, installed for yourself across your projects | The plugin (recommended), or a personal install in `~/.claude/skills/` |
-| Claude Code, installed into one project's `.claude/skills/`, or Claude Code cloud sessions | The three modules, not Tuesday |
+| Claude Code, installed into one project's `.claude/skills/`, or Claude Code cloud sessions | The four folders in `dist/claude-code/`: Tuesday and its hidden modules |
 
 Why one skill: Claude picks a skill by reading its short description, so with Tuesday it reads one description instead of three.
 
@@ -36,11 +36,11 @@ Why one skill: Claude picks a skill by reading its short description, so with Tu
 Tuesday was tested in Claude Code only; on claude.ai it is untested. The desktop app uses the skills on your claude.ai account, so one upload covers both.
 
 1. Turn on code execution: Settings → Capabilities → *Code execution and file creation*. On a Team or Enterprise plan, an owner turns on code execution and skills under Organization settings.
-2. Download [`tuesday.skill`](dist/tuesday.skill) (on its GitHub page, use the download button), or one module's `.skill` file from [`dist/`](dist/). Not both: with both, Tuesday and the module compete for every request.
+2. Download [`tuesday.skill`](dist/tuesday.skill) (on its GitHub page, use the download button).
 3. Under Customize → Skills, upload the file and switch it on.
 4. In a new chat, attach your CV, paste the job posting and ask what you want, for example *Should I apply for this role?* You do not need to name the skill.
 
-To get one module every time, upload only that module: claude.ai has no command for calling an uploaded skill by name, and naming a module at the start of a message was never tested. That is all for claude.ai; the rest of *Install* is for Claude Code.
+On claude.ai, Tuesday chooses the module for you: claude.ai has no command for calling an uploaded skill by name, and naming a module at the start of a message was never tested. That is all for claude.ai; the rest of *Install* is for Claude Code.
 
 ### Claude Code: the plugin (recommended)
 
@@ -53,7 +53,7 @@ claude plugin install tuesday@wavemanco-tuesday
 
 - Inside a session, `/plugin marketplace add wavemanco/tuesday` and then `/plugin install tuesday@wavemanco-tuesday` do the same.
 - To run one module directly, start your message with `/tuesday:job-underwriter`, `/tuesday:mock-interview` or `/tuesday:resume-tailor`.
-- To try a local copy of this repository for one session, run `claude --plugin-dir /path/to/tuesday/dist/plugin/tuesday` from your own working folder. Started inside the repository, a session would have the modules' source files in its working folder, which Tuesday does not ship for (*Claude Code in a project*, below).
+- To try a local copy of this repository for one session, run `claude --plugin-dir /path/to/tuesday/dist/plugin/tuesday` from your own working folder. Started inside the repository, a session would have the modules' source files in its working folder, where Claude can open a module directly and skip Tuesday (*Claude Code in a project*, below).
 - The first time Claude Code asks to let Tuesday read its own files, allow it (*Let Tuesday read its own files*, below).
 - Tests loaded the plugin from a local folder with `--plugin-dir`, in Claude Code only: the marketplace install from GitHub and the plugin on claude.ai are untested.
 
@@ -73,23 +73,21 @@ Tuesday's third round of testing ran with such a rule (*Layouts* in [`evals/READ
 
 ### Claude Code in a project, or in cloud sessions
 
-Unzip `dist/job-underwriter.skill`, `dist/mock-interview.skill` and `dist/resume-tailor.skill` into the project's `.claude/skills/`, and each runs as `/<name>`. The `.skill` files leave out each module's `evals/`, as every test did.
+Copy the four folders in [`dist/claude-code/`](dist/claude-code/) into the project's `.claude/skills/`: Tuesday, and its three modules hidden as in the plugin. Run one module directly with `/job-underwriter`, `/mock-interview` or `/resume-tailor`. Copy from `dist/claude-code/`, not `skills/`: the builds hide the modules and leave out each module's `evals/`, as every test did.
 
-Tuesday does not ship here. Hiding a module stops Claude from choosing it, but not from reading its files, and a project install puts those files in your working folder. In testing, Haiku found them there and once opened one directly, skipping Tuesday (*Tuesday, round 2* in [Tracked work](docs/tracked-work.md)).
-
-If you use cloud sessions, keep `tuesday.skill` off your claude.ai account, whose skills they load: beside the project's modules it would make four skills compete, which was never tested.
+Hiding a module stops Claude from choosing it, but not from reading its files, and a project install puts those files in your working folder. In testing, Haiku found them there and once opened one directly, skipping Tuesday (*Tuesday, round 2* in [Tracked work](docs/tracked-work.md)). Tuesday's answers in a project install were never graded.
 
 ### Keep one copy of each skill
 
-A skill uploaded to claude.ai also reaches Claude Code: a terminal session signed in with your claude.ai account downloads it, and a cloud session loads it, where it competes with the plugin, a personal install or a project's skills. So where you use the plugin or a personal install, do not upload Tuesday or its modules to claude.ai, or set `syncClaudeAiSkills` to `false` in Claude Code's user settings on that machine; `/skills` lists what synced, under "claude.ai sync". For the same reason, do not also follow the install steps in a module's own README (`skills/<name>/README.md`).
+A skill uploaded to claude.ai also reaches Claude Code: a terminal session signed in with your claude.ai account downloads it, and a cloud session loads it, where it competes with the plugin, a personal install or a project's skills. So where you use the plugin, a personal install or a project install, do not upload Tuesday to claude.ai, or set `syncClaudeAiSkills` to `false` in Claude Code's user settings on that machine; `/skills` lists what synced, under "claude.ai sync". For the same reason, do not also follow the install steps in a module's own README (`skills/<name>/README.md`).
 
 ### Which model
 
 In Claude Code, where it was tested, Tuesday works best on Sonnet and Opus. On Haiku:
 
-- **Install the Tuesday plugin rather than a module on its own, and ask in your own words.** In round 1a's last test, Haiku's answers to requests Tuesday routed met their case's main requirements in at least 3 of 5 runs on 6 of 7 cases, against 2 of 7 with a module on its own (*Round 1a* in [Tracked work](docs/tracked-work.md)). That was measured through the plugin only.
+- **Install the Tuesday plugin, and ask in your own words.** In round 1a's last test, Haiku's answers to requests Tuesday routed met their case's main requirements in at least 3 of 5 runs on 6 of 7 cases, against 2 of 7 with a module on its own (*Round 1a* in [Tracked work](docs/tracked-work.md)). That was measured through the plugin only.
 - **A module's command** (`/tuesday:job-underwriter` and the others) runs that module directly, as on its own. It kept every model on the named module, while Haiku picked the right module on its own less often (*Tuesday, round 3*), but answers started that way were not graded.
-- **In a project install or cloud sessions**, where Tuesday does not ship, Haiku runs a module on its own, so Sonnet or Opus is the safer choice there.
+- **In a project install or cloud sessions**, Haiku can find the hidden modules' files in your working folder and open one directly, skipping Tuesday (*Claude Code in a project*, above), so Sonnet or Opus is the safer choice there.
 
 ## Watch-outs: what to double-check
 
@@ -107,7 +105,7 @@ Each skill ends its output with one sentence telling you what to double-check. W
 
 Changes to these skills are tested on Haiku, Sonnet and Opus against a pass mark set before the run, and [`docs/tracked-work.md`](docs/tracked-work.md) records every result: what was tested, what held, what missed, what was done about it and what was decided. It is long and detailed on purpose and not needed to use Tuesday, but it holds the evidence behind each watch-out and Install note, and shows how far to trust a number here. [`evals/spend.md`](evals/spend.md) records how much of the maintainer's weekly Claude subscription usage the testing used.
 
-Not yet tested: Tuesday on claude.ai, and the plugin there; the marketplace install from GitHub; the permission prompt in a normal session, since every test ran unattended; answer quality through a personal install; cloud sessions with synced copies of the skills; a drill or debrief with a real person typing, since the measured ones run from fixed scripts; replies after a conversation's first response outside those scripts; and live web search (tests used saved pages or none).
+Not yet tested: Tuesday on claude.ai, and the plugin there; the marketplace install from GitHub; the permission prompt in a normal session, since every test ran unattended; answer quality through a personal install or a project install; cloud sessions with synced copies of the skills; a drill or debrief with a real person typing, since the measured ones run from fixed scripts; replies after a conversation's first response outside those scripts; and live web search (tests used saved pages or none).
 
 ## For contributors
 
@@ -115,7 +113,7 @@ Issues are welcome from anyone. While the repository is early, only collaborator
 
 ### What's shipped, what's next
 
-All four skills have shipped: the three modules and [Tuesday](skills/tuesday/), which runs the module a request needs from its own copy of that module's instructions.
+[Tuesday](skills/tuesday/) has shipped as one product, with its three modules inside: it runs the module a request needs from its own copy of that module's instructions.
 
 - **No new module is scheduled.** A fourth would make every existing routing case ambiguous again, so it would ship with its own routing tests and a re-run of the whole set (*Routing eval coverage* in [Tracked work](docs/tracked-work.md)).
 - **Folded into existing modules instead:** employer-question strategy (now reverse questions and risk-verification questions), interview research briefs (research tiers and interviewer reads) and answer coaching (drill mode).
@@ -123,7 +121,7 @@ All four skills have shipped: the three modules and [Tuesday](skills/tuesday/), 
 
 ### Shared conventions
 
-Coherence lives in [`conventions/`](conventions/), the rules every skill shares. Each skill installs on its own and needs nothing outside its folder to run, so it keeps exact copies of the conventions it uses in `references/`, each headed with its source file. If a copy and the original differ, the original wins: drift is a defect, and CI fails it.
+Coherence lives in [`conventions/`](conventions/), the rules every skill shares. Each skill is self-contained and needs nothing outside its folder to run, so it keeps exact copies of the conventions it uses in `references/`, each headed with its source file. If a copy and the original differ, the original wins: drift is a defect, and CI fails it.
 
 - [`evidence-conventions.md`](conventions/evidence-conventions.md) — how evidence is graded and labelled: its source, how far to trust it, what kind of gap a missing requirement is, where each piece of text came from, and how these connect. It holds the truthfulness core every skill is bound by.
 - [`interaction-grammar.md`](conventions/interaction-grammar.md) — how a skill works with you: a complete result from whatever you give it, what it asks and when, how it handles missing material, research depth, privacy and scope, which requests it takes, offers as text rather than fake buttons, and delivering what you are owed before offering extras.
@@ -139,7 +137,7 @@ conventions/        the shared rules every skill follows
 skills/<name>/      one self-contained folder per skill: SKILL.md, references/ and, in a module, evals/; Tuesday's references/ are generated
 evals/              suite-level tests: routing between skills, which no single skill can test, and the harness for each skill's own test cases
 ci/                 repository checks, standard-library only, with their own self-test
-dist/               built installables: .skill files, the Claude Code builds and the plugin
+dist/               built installables: tuesday.skill for claude.ai, the Claude Code builds and the plugin
 .claude-plugin/     the marketplace file that lists the plugin
 agent/              reserved; does not exist yet
 ```

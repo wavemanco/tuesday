@@ -113,29 +113,42 @@ def break_missing_license(root: Path) -> str:
     return "no LICENSE"
 
 
+# The claude.ai upload is dist/tuesday.skill alone (ci/package.py): the zip mutations below read
+# it, as they read each module's package while modules had one.
+UPLOAD = "dist/tuesday.skill"
+
+
 def break_stale_dist(root: Path) -> str:
-    path = root / "skills/job-underwriter/SKILL.md"
+    path = root / "skills/tuesday/SKILL.md"
     path.write_text(path.read_text() + "\n\nAn edit that was never rebuilt.\n")
-    return "stale against source"
+    return "tuesday: build is stale against source"
 
 
 def break_unpackaged_file(root: Path) -> str:
-    (root / "skills/mock-interview/references/new-reference.md").write_text("# added, never packaged\n")
-    return "absent from the build"
+    (root / "skills/tuesday/references/new-reference.md").write_text("# added, never packaged\n")
+    return "tuesday: source files absent from the build"
 
 
 def break_zip_root(root: Path) -> str:
-    artifact = root / "dist/job-underwriter.skill"
-    with zipfile.ZipFile(artifact, "a") as archive:
+    with zipfile.ZipFile(root / UPLOAD, "a") as archive:
         archive.writestr("loose-file.md", "not under the skill folder\n")
     return "zip root must be the skill folder"
 
 
 def break_evals_leaked(root: Path) -> str:
-    artifact = root / "dist/mock-interview.skill"
-    with zipfile.ZipFile(artifact, "a") as archive:
-        archive.writestr("mock-interview/evals/evals.json", "{}\n")
+    with zipfile.ZipFile(root / UPLOAD, "a") as archive:
+        archive.writestr("tuesday/evals/evals.json", "{}\n")
     return "evals/ must be excluded"
+
+
+def break_package_module_upload_left(root: Path) -> str:
+    """A module's own package in dist/, as every module had one before Tuesday shipped as one
+    product: nothing builds it any more, so it goes stale beside the upload that carries it."""
+    with zipfile.ZipFile(root / "dist/job-underwriter.skill", "w") as archive:
+        for path in sorted((root / "skills/job-underwriter").rglob("*")):
+            if path.is_file() and "evals" not in path.relative_to(root / "skills").parts:
+                archive.write(path, path.relative_to(root / "skills").as_posix())
+    return "dist/job-underwriter.skill is not a build: the one claude.ai upload is dist/tuesday.skill"
 
 
 def break_mirror_drift(root: Path) -> str:
@@ -3941,10 +3954,15 @@ def break_build_hub_hidden(root: Path) -> str:
 
 
 def break_build_key_in_skill_file(root: Path) -> str:
-    """The hiding key inside a claude.ai .skill file, which an upload refuses."""
-    with zipfile.ZipFile(root / "dist/job-underwriter.skill", "a") as archive:
-        archive.writestr("job-underwriter/notes.md", "disable-model-invocation: true\n")
-    return "dist/job-underwriter.skill:job-underwriter/notes.md carries disable-model-invocation"
+    """The hiding key inside the claude.ai .skill file, which an upload refuses: one of the files
+    Tuesday ships, rewritten in the zip, so no other check of the upload fires."""
+    artifact, name = root / UPLOAD, "tuesday/references/edit-ledger.md"
+    with zipfile.ZipFile(artifact) as archive:
+        entries = [(info, archive.read(info)) for info in archive.infolist()]
+    with zipfile.ZipFile(artifact, "w", zipfile.ZIP_DEFLATED) as archive:
+        for info, data in entries:
+            archive.writestr(info, data + b"\ndisable-model-invocation: true\n" if info.filename == name else data)
+    return f"{UPLOAD}:{name} carries disable-model-invocation"
 
 
 def break_build_key_in_source(root: Path) -> str:
@@ -4034,7 +4052,7 @@ def break_build_hub_readme(root: Path) -> str:
 
 def break_build_hub_readme_skill_file(root: Path) -> str:
     """The hub's README in the claude.ai upload."""
-    with zipfile.ZipFile(root / "dist/tuesday.skill", "a") as archive:
+    with zipfile.ZipFile(root / UPLOAD, "a") as archive:
         archive.writestr("tuesday/README.md", (root / "skills/tuesday/README.md").read_text())
     return "dist/tuesday.skill:tuesday/README.md is in the front door's build"
 
@@ -4327,10 +4345,11 @@ CASES: list[tuple[str, str, callable]] = [
     ("frontmatter", "name does not match its directory", break_name_mismatch),
     ("frontmatter", "name not kebab-case", break_name_not_kebab),
     ("frontmatter", "missing per-skill LICENSE", break_missing_license),
-    ("package", "source edited without a rebuild", break_stale_dist),
-    ("package", "new source file not packaged", break_unpackaged_file),
-    ("package", "zip not rooted at the skill folder", break_zip_root),
-    ("package", "evals leaked into the package", break_evals_leaked),
+    ("package", "Tuesday's source edited without rebuilding its .skill file", break_stale_dist),
+    ("package", "a new file of Tuesday's not in its .skill file", break_unpackaged_file),
+    ("package", "the .skill file not rooted at the skill folder", break_zip_root),
+    ("package", "evals leaked into the .skill file", break_evals_leaked),
+    ("package", "a module's own .skill file left in dist/", break_package_module_upload_left),
     ("mirrors", "mirror drifted from canonical", break_mirror_drift),
     ("evals", "eval with no expectations", break_evals_empty_expectations),
     ("evals", "duplicate eval ids", break_evals_duplicate_ids),
@@ -4686,7 +4705,7 @@ CASES: list[tuple[str, str, callable]] = [
     ("builds", "a build that changes more than the hiding line", break_build_extra_change),
     ("builds", "the hiding line below the frontmatter", break_build_key_in_body),
     ("builds", "the front door hidden in a build", break_build_hub_hidden),
-    ("builds", "the hiding key in a .skill file", break_build_key_in_skill_file),
+    ("builds", "the hiding key in the .skill file", break_build_key_in_skill_file),
     ("builds", "the hiding key in a source file", break_build_key_in_source),
     ("builds", "the plugin missing a file the personal install carries", break_build_plugin_differs),
     ("builds", "a plugin skill folder not named as its skill", break_build_folder_name),
