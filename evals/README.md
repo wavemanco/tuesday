@@ -59,7 +59,17 @@ python evals/run_routing.py --runs 1           # quick pass
 python evals/run_routing.py --case 9 --case 10 # just the spanning cases
 python evals/run_routing.py --workers 1        # serial, if rate-limited
 python evals/run_routing.py --cases evals/routing-arm-b.json  # another case file
+python evals/run_routing.py --arm tuesday --layout plugin --cases evals/routing-r2.json  # Round 2's job-hunt cases
 ```
+
+`routing-r2.json` holds Round 2's cases for Tuesday's job-hunt description, run
+through Tuesday: module requests worded the way people look for help (a job
+hunt, an application, an interview); tailoring toward a field, an employer or a
+kind of employer with no posting (G2); tailoring with no target, in those words
+or others such as rewrite or improve, which reaches resume-tailor and asks once
+(G3); and near-misses the job-hunt wording could pull in, which must fire
+nothing. Its ids start at 101, clear of every other case file's, and CI holds it
+to the suite's route rules.
 
 `--cases` runs another file of the suite's shape in place of
 `suite-routing.json`; without it the suite runs as before, each case in its own

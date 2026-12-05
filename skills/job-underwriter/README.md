@@ -2,7 +2,7 @@
 
 A Claude skill that underwrites a specific job opportunity: it evaluates the role against your real evidence, recovers overlooked-but-truthful experience your CV omits, classifies each gap (a presentation problem, a discovery problem, transferable-adjacent work, a genuine capability gap, or a failed hard gate), independently assesses the opportunity itself for risks and red flags, and delivers a go / conditional-go / hold / no-go decision with an evidence-backed application plan. Never a single fit score, never an invented claim — every conclusion traces to a source or is labeled as inference.
 
-Part of [Tuesday](../../README.md), an applicant-side evidence system for job seekers: Tuesday runs this module when a request needs it. It needs nothing else to give a complete result — Tuesday's shared artifacts (like the dossier) enhance it; they never gate it.
+Part of [Tuesday](../../README.md), job-hunt support from applications to interviews: Tuesday runs this module when a request needs it. It needs nothing else to give a complete result — Tuesday's shared artifacts (like the dossier) enhance it; they never gate it.
 
 ## Install
 

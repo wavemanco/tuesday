@@ -119,8 +119,8 @@ NO_OUTPUT_OF_ITS_OWN = ("it delivers no output of its own: a turn's output is on
                         "declarations in that module's playbook, a copy of the module's SKILL.md body")
 HUB_EXEMPT = {
     "evals": "what it does is choose a module, which no one skill's fixtures can test; its evals are the "
-             "suite's routing cases (evals/suite-routing.json, evals/suite-explicit.json), run with "
-             "run_routing.py --arm tuesday, and a fixture file of its own would be run by nothing",
+             "suite's routing cases (evals/suite-routing.json, evals/suite-explicit.json, evals/routing-r2.json), "
+             "run with run_routing.py --arm tuesday, and a fixture file of its own would be run by nothing",
     "parameters": NO_OUTPUT_OF_ITS_OWN,
     "columns": NO_OUTPUT_OF_ITS_OWN,
     "watch-out": NO_OUTPUT_OF_ITS_OWN,
@@ -300,16 +300,18 @@ MEASURED_HASHES = [key for key in MEASURED_TUESDAY if key.endswith("_sha256")]
 PLUGIN_MANIFEST = {
     "name": sync.HUB_NAME,
     "version": MEASURED_TUESDAY["plugin_version"],
-    "description": "Applicant-side job search on evidence: Tuesday runs the module a request needs, "
-                   "job-underwriter (whether to apply), resume-tailor (a resume tailored to a role) "
-                   "or mock-interview (interview prep and drills), each also its own command.",
+    "description": "Job-hunt support, from applications to interviews. Tuesday tells you whether a job is worth "
+                   "applying for, tailors your resume or CV to it, and gets you ready for the interview, with a "
+                   "practice run if you want one. Everything rests on what you have actually done, and your final "
+                   "resume holds only the edits you approve.",
 }
 # The marketplace's name is what a user types after `@`, and a user registers one marketplace per
 # name, so it is the repository's owner and name rather than a word another author might pick
 # (Claude Code's plugin-marketplaces docs).
 MARKETPLACE_FILE = {
     "name": "wavemanco-tuesday",
-    "description": "Tuesday, an applicant-side evidence system for job seekers, as a Claude Code plugin.",
+    "description": "Tuesday, job-hunt support from applications to interviews: whether to apply, your resume or CV "
+                   "tailored to the job, and interview prep, as a Claude Code plugin.",
     "owner": {"name": "moondocksaint"},
     "plugins": [{"name": sync.HUB_NAME, "source": f"./{PLUGIN.relative_to(REPO).as_posix()}"}],
 }
@@ -590,20 +592,64 @@ def check_evals() -> None:
         except json.JSONDecodeError as exc:
             fail(group, f"evals/suite-routing.json does not parse: {exc}")
             return
-        routes = set(spec.get("routes", []))
         installed = {s.name for s in modules()}
-        if not installed <= routes:
-            fail(group, f"suite-routing routes {sorted(routes)} do not cover every skill: {sorted(installed)}")
-        for case in spec.get("cases", []):
-            if case.get("expected") not in routes:
-                fail(group, f"suite-routing case {case.get('id')}: expected '{case.get('expected')}' is not a declared route")
-            if case.get("expected") == "either":
-                sib = case.get("siblings")
-                if not (isinstance(sib, list) and len(set(sib)) >= 2 and set(sib) <= installed):
-                    fail(group, f"suite-routing case {case.get('id')}: an 'either' case must list the two or more "
-                                f"installed skills it spans as 'siblings', got {sib!r}")
-        ok(group, f"suite-routing: {len(spec.get('cases', []))} case(s) over routes {sorted(routes)}")
+        check_routing_cases(group, "suite-routing", spec, installed)
         check_routing_variants(group, spec, installed)
+        check_routing_extra(group, spec, installed)
+
+
+def check_routing_cases(group: str, label: str, spec: dict, installed: set[str]) -> None:
+    """A routing case file's routes cover every installed module, each case expects a
+    declared route, and an 'either' case lists the two or more installed skills it spans."""
+    routes = set(spec.get("routes", []))
+    if not installed <= routes:
+        fail(group, f"{label} routes {sorted(routes)} do not cover every skill: {sorted(installed)}")
+    for case in spec.get("cases", []):
+        if case.get("expected") not in routes:
+            fail(group, f"{label} case {case.get('id')}: expected '{case.get('expected')}' is not a declared route")
+        if case.get("expected") == "either":
+            sib = case.get("siblings")
+            if not (isinstance(sib, list) and len(set(sib)) >= 2 and set(sib) <= installed):
+                fail(group, f"{label} case {case.get('id')}: an 'either' case must list the two or more "
+                            f"installed skills it spans as 'siblings', got {sib!r}")
+    ok(group, f"{label}: {len(spec.get('cases', []))} case(s) over routes {sorted(routes)}")
+
+
+# Round 2's routing cases (evals/README.md, beside `--cases`): run through Tuesday on their
+# own, held to the suite's route rules, with ids no other case file uses, so a result names
+# one case.
+ROUTING_EXTRA = "routing-r2.json"
+ROUTING_OTHERS = ["suite-explicit.json", "routing-arm-b.json", "routing-arm-c.json"]
+
+
+def check_routing_extra(group: str, suite: dict, installed: set[str]) -> None:
+    """evals/routing-r2.json, held to check_routing_cases, its ids unique and clear of every
+    other routing case file's."""
+    path = REPO / "evals" / ROUTING_EXTRA
+    if not path.exists():
+        fail(group, f"evals/{ROUTING_EXTRA} is missing: Round 2's routing cases (evals/README.md)")
+        return
+    try:
+        spec = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        fail(group, f"evals/{ROUTING_EXTRA} does not parse: {exc}")
+        return
+    check_routing_cases(group, f"evals/{ROUTING_EXTRA}", spec, installed)
+    taken = {c.get("id"): "suite-routing.json" for c in suite.get("cases", [])}
+    for name in ROUTING_OTHERS:
+        other = REPO / "evals" / name
+        try:
+            cases = json.loads(other.read_text(encoding="utf-8")).get("cases", [])
+        except (OSError, json.JSONDecodeError):
+            continue   # its own check reports it
+        for case in cases:
+            taken.setdefault(case.get("id"), name)
+    ids = [c.get("id") for c in spec.get("cases", [])]
+    for n in sorted({i for i in ids if ids.count(i) > 1}, key=str):
+        fail(group, f"evals/{ROUTING_EXTRA} case {n}: its id is used more than once in the file")
+    for n in ids:
+        if n in taken:
+            fail(group, f"evals/{ROUTING_EXTRA} case {n}: its id collides with a case in evals/{taken[n]}")
 
 
 def check_routing_variants(group: str, suite: dict, installed: set[str]) -> None:

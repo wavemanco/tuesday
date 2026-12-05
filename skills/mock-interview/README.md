@@ -2,7 +2,7 @@
 
 A Claude skill that turns interview prep into a rehearsable pack: persona-categorized question banks with per-question answer guidance and rationale, a fit-gap map against the JD, company-values alignment, reverse questions, and an optional live drill where Claude plays the interviewer. Everything in the pack is grounded in your documents or in research — or explicitly labeled `[inferred]` / `[generic]` so you never rehearse a fabricated specific.
 
-Part of [Tuesday](../../README.md), an applicant-side evidence system for job seekers: Tuesday runs this module when a request needs it. It needs nothing else to give a complete result — Tuesday's shared artifacts enhance it; they never gate it.
+Part of [Tuesday](../../README.md), job-hunt support from applications to interviews: Tuesday runs this module when a request needs it. It needs nothing else to give a complete result — Tuesday's shared artifacts enhance it; they never gate it.
 
 For a visual walkthrough of first use, open **`docs/workflow.html`** in any browser — click the boxes. Its install boxes predate Tuesday: install Tuesday instead (*Install*, below).
 

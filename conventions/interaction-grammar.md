@@ -165,13 +165,13 @@ Each skill's frontmatter description carries an explicit negative boundary so th
 |---|---|---|
 | `mock-interview` | Interview preparation and rehearsal | Not for deciding whether to apply |
 | `job-underwriter` | Evaluate the opportunity, recover evidence, decide | Not for interview rehearsal |
-| `resume-tailor` | Tailoring an existing resume to a named target role | Not for deciding whether to apply, nor for interview rehearsal |
-| `tuesday` | Candidate-side job-search requests, routed to one module per turn | Not for employers screening applicants, job-market questions, networking messages, resume design, proofreading, or shortening a resume with no target role |
+| `resume-tailor` | Tailoring an existing resume to a posting or a named target: a role, a field, an employer or a kind of employer | Not for deciding whether to apply, nor for interview rehearsal |
+| `tuesday` | Candidate-side job-search requests, routed to one module per turn | Not for employers screening applicants, job-market questions or where to find openings, networking messages, cover letters or application-form answers, resume design, proofreading, or shortening or formatting a resume with no target role |
 | (future skills) | — | Every new skill adds its boundary here and in its description |
 
 Where Claude chooses among installed skills, install the `tuesday` skill or the modules, never both: side by side they compete for every request. The Claude Code builds carry the modules beside it but hide them from that choice.
 
-A third skill makes every boundary a three-way question rather than a two-way one, and the existing rows are deliberately unchanged until routing is measured with all three present: the suite has already found that a more assertive description suppresses its sibling, so adding exclusions on assumption is as likely to cost triggering as to buy precision.
+A third skill makes every boundary a three-way question rather than a two-way one, and a row changes only together with a routing measurement of all three present: the suite has already found that a more assertive description suppresses its sibling, so adding exclusions on assumption is as likely to cost triggering as to buy precision.
 
 When a request genuinely spans both ("should I apply, and prep me if yes"), the invoked skill does its own job fully and names the sibling in one sentence, which may say that a reply runs it on the same material, except where this skill was started in this conversation by its own slash command: there the sentence names the sibling by its command instead (in that example, `/mock-interview`) — it does not attempt the sibling's job.
 

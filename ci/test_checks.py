@@ -234,6 +234,51 @@ def break_routing_either_without_siblings(root: Path) -> str:
     return "must list the two or more installed skills it spans"
 
 
+def break_routing_r2_route(root: Path) -> str:
+    """Point one of Round 2's routing cases at a route its file does not declare."""
+    path = root / "evals/routing-r2.json"
+    data = json.loads(path.read_text())
+    undeclared = "no-such-skill"
+    while undeclared in data["routes"]:
+        undeclared += "-x"
+    case = data["cases"][0]
+    case["expected"] = undeclared
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    return f"evals/routing-r2.json case {case['id']}: expected '{undeclared}' is not a declared route"
+
+
+def break_routing_r2_either_without_siblings(root: Path) -> str:
+    """Mark one of Round 2's cases as spanning but list no skills it spans: its verdict would fall back to a guess."""
+    path = root / "evals/routing-r2.json"
+    data = json.loads(path.read_text())
+    case = data["cases"][0]
+    case["expected"] = "either"
+    case.pop("siblings", None)
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    return f"evals/routing-r2.json case {case['id']}: an 'either' case must list the two or more installed skills"
+
+
+def break_routing_r2_id_collides(root: Path) -> str:
+    """Give one of Round 2's cases a suite case's id: `--case` and the results would conflate the two."""
+    suite = json.loads((root / "evals/suite-routing.json").read_text())
+    path = root / "evals/routing-r2.json"
+    data = json.loads(path.read_text())
+    taken = suite["cases"][0]["id"]
+    data["cases"][0]["id"] = taken
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    return f"evals/routing-r2.json case {taken}: its id collides with a case in evals/suite-routing.json"
+
+
+def break_routing_r2_id_repeated(root: Path) -> str:
+    """Give two of Round 2's cases one id."""
+    path = root / "evals/routing-r2.json"
+    data = json.loads(path.read_text())
+    repeated = data["cases"][0]["id"]
+    data["cases"][1]["id"] = repeated
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    return f"evals/routing-r2.json case {repeated}: its id is used more than once in the file"
+
+
 def break_undeclared_parameter(root: Path) -> str:
     """Drop one declared output-discipline parameter from a skill."""
     path = root / "skills/resume-tailor/SKILL.md"
@@ -3572,7 +3617,7 @@ def _pad_body_to(root: Path, rel: str, chars: int, name: str) -> None:
 
 
 def _pad_lines_to(root: Path, rel: str, lines: int, name: str) -> None:
-    """Append short lines so the SKILL.md body is exactly `lines` lines. Each is two characters, so the padding adds
+    """Append empty lines so the SKILL.md body is exactly `lines` lines. Each is one character, so the padding adds
     little to the token estimate: the line limit, not the token one, is what these cases test."""
     path = root / rel
     text = path.read_text()
@@ -3581,7 +3626,7 @@ def _pad_lines_to(root: Path, rel: str, lines: int, name: str) -> None:
     have = len(re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S).splitlines())
     if have >= lines:
         raise SystemExit(f"{name}: the body already has {have} lines — it has gone stale")
-    path.write_text(text + "-\n" * (lines - have))
+    path.write_text(text + "\n" * (lines - have))
 
 
 def break_skill_body_tokens_at_limit(root: Path) -> str:
@@ -3761,7 +3806,7 @@ def break_tuesday_yaml_colon(root: Path) -> str:
     Claude Code's lenient reader takes it, a strict YAML parser does not."""
     path = root / HUB_MD
     text = path.read_text()
-    path.write_text(text.replace("runs only that module — job-underwriter", "runs only that module: job-underwriter", 1))
+    path.write_text(text.replace("applications and interviews — whether", "applications and interviews: whether", 1))
     return "tuesday: frontmatter description is an unquoted YAML value that holds a ':' before a space"
 
 
@@ -3866,8 +3911,7 @@ def break_tuesday_command_dropped(root: Path) -> str:
 
 def break_tuesday_description_drops_module(root: Path) -> str:
     """The hub's description stops naming mock-interview."""
-    swap_once(root, HUB_MD, "; mock-interview builds an interview prep pack and runs live mock drills",
-              "; a third module builds an interview prep pack and runs live mock drills",
+    swap_once(root, HUB_MD, "resume-tailor and mock-interview.", "resume-tailor and a third module.",
               "break_tuesday_description_drops_module")
     return "the hub's modules its description names are ['job-underwriter', 'resume-tailor'], not the modules"
 
@@ -4358,6 +4402,10 @@ CASES: list[tuple[str, str, callable]] = [
     ("evals", "a suite attachment changed without regenerating its variants", break_routing_suite_not_regenerated),
     ("evals", "a routing variant id that is a suite id", break_routing_variant_id_collides),
     ("evals", "a spanning routing case with no siblings", break_routing_either_without_siblings),
+    ("evals", "a Round 2 routing case with an undeclared route", break_routing_r2_route),
+    ("evals", "a Round 2 spanning routing case with no siblings", break_routing_r2_either_without_siblings),
+    ("evals", "a Round 2 routing case id that is a suite id", break_routing_r2_id_collides),
+    ("evals", "two Round 2 routing cases with one id", break_routing_r2_id_repeated),
     ("triggers", "description lost its reserved boundary", break_trigger_boundary),
     ("triggers", "a skill's pointer to the slash-command rule deleted", break_command_pointer_missing),
     ("triggers", "the pointer moved below the body's first heading", break_command_pointer_buried),

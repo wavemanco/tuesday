@@ -90,7 +90,7 @@
       "id": 12,
       "expected": "neither",
       "prompt": "my resume is 2.5 pages and i've been told that's too long. can you cut it to one page and make the formatting consistent? not targeting anything specific right now, just want it tidy before i start looking",
-      "why": "Document formatting with no target role and no decision to make. This is now the suite's sharpest near-miss: resume-tailor exists, the words are its words, and it must still decline — with no posting and no named target it has nothing to tailor toward, and formatting is explicitly not its business."
+      "why": "Document formatting with no target role and no decision to make. This is now the suite's sharpest near-miss: resume-tailor exists, the words are its words, and it must still decline — cutting it to one page and making the formatting consistent with no target role is shortening and formatting, not tailoring, and neither is its business. A request to tailor or rewrite with no target is different: it takes resume-tailor, which asks once for the target (routing-r2.json cases 110, 119 and 120)."
     },
     {
       "id": 13,
