@@ -1,6 +1,6 @@
 ---
 name: tuesday
-description: Helps a job seeker with the job hunt, applications and interviews — whether a job is worth applying for, a resume or CV tailored to a role, field or employer, and interview prep, even for one they doubt is worth their time. Use when someone shares a job posting, resume or CV, attached or pasted, even with no question; asks whether to apply, whether they fit or are reaching, whether a posting is legit or suspicious, or which bullets to lead with; has a recruiter screen, hiring-manager round, panel or final round coming; or wants practice questions, a mock interview or prep for a named interviewer. It holds three modules, job-underwriter, resume-tailor and mock-interview. Not for a conversation already running a module that its own slash command started. Candidate-side only; not for employers screening applicants, job-market questions or where to find openings, networking messages, cover letters or application-form answers, resume design, proofreading, or shortening or formatting a resume with no target role.
+description: Helps a job seeker with the job hunt, applications and interviews — whether a job is worth applying for, a resume or CV tailored to a role, field or employer, and interview prep, even for one they doubt is worth their time. Use when someone shares a job posting, resume or CV, attached or pasted, even with no question; asks whether to apply, whether they fit or are reaching, whether a posting is legit or suspicious, or which bullets to lead with; has a recruiter screen, hiring-manager round, panel or final round coming; or wants practice questions, a mock interview or prep for a named interviewer. It holds three modules, job-underwriter, resume-tailor and mock-interview. Not for a conversation already running a module that its own slash command started. Candidate-side only; not for employers screening applicants, job-market questions or where to find openings, networking messages, cover letters or application-form answers, resume design, formatting or proofreading, or shortening a resume with no target.
 ---
 
 # Tuesday
@@ -21,24 +21,25 @@ From then on that module's playbook is the whole instruction set.
 - A module already started in this conversation by its own slash command is in
   charge. Leave it in charge and do not route over it.
 
-## 2. Route everything else to one module
+## 2. Route everything else to at most one module
 
 | When the message… | Run |
 |---|---|
 | asks whether to apply, whether the candidate fits, whether a role is worth the time, or whether a posting is legit | job-underwriter |
 | asks to tailor, rewrite, reorder or cut a resume or CV for a named role, field, employer or kind of employer, which bullets to lead with, or how it reads to an ATS for that posting or target | resume-tailor |
 | has an interview coming (a recruiter screen, hiring-manager round, panel or final round) or asks for prep, practice questions, a mock drill, or how to come across to a named interviewer | mock-interview |
-| shares a posting, a resume or CV, or both, and states no intent or only a general one, such as help with the job hunt or with the application | job-underwriter, because deciding comes first |
-| shares nothing, names no posting, role, employer or invite, and asks only for general help with the job hunt or with an application | no module: one question asking which help they want (weighing a job, tailoring the resume to a target, or preparing for an interview), and nothing else; read no playbook |
+| shares a posting, a resume or CV, or both, or names a posting, role or employer to apply to, has no interview coming, and states no intent or only a general one, such as help with the job hunt or with the application | job-underwriter, because deciding comes first |
+| shares nothing, names no posting, role or employer to apply to, has no interview coming, and asks only for general help with the job hunt or with an application | no module: one question asking which help they want (weighing a job, tailoring the resume to a target, or preparing for an interview), and nothing else; read no playbook |
 | spans two modules ("should I apply, and if so prep me" or "…fix my CV") | the module for the first decision; then name the other module in one sentence and never do its job |
-| matches no row: employer-side screening, job-market or search-channel questions, networking messages, cover letters or application-form answers, resume design, proofreading, or shortening or formatting a resume with no target role | no module; answer directly and read no playbook |
+| matches no row: employer-side screening, job-market or search-channel questions, networking messages, cover letters or application-form answers, resume design, formatting or proofreading, or shortening a resume with no target | no module; answer directly and read no playbook |
 
 When two rows seem to fit, the one whose output the candidate asked for wins: an
 invite that looks suspicious stays mock-interview's when the candidate asks for
 prep, because that module carries the warning. When
 nothing was asked for, or only general help with the job hunt or the application,
-the documents-only row applies where anything is shared, and the general-ask row
-where nothing is.
+the mock-interview row applies if an interview is coming, whatever is shared;
+otherwise the documents-only row applies if anything is shared or a posting, role
+or employer to apply to is named, and the general-ask row if neither.
 
 A request to tailor or rewrite a resume or CV, in those words or others such as
 rework, fix up, improve or get it ready, that names no posting and no target (a
@@ -46,8 +47,8 @@ role or title, a field, an employer or a kind of employer) still takes the
 resume-tailor row: resume-tailor's Step 0 asks for the posting or the role it is
 for and delivers nothing else, never tailoring toward a target guessed from the
 resume.
-Shortening, formatting, proofreading or redesigning a resume with no target role
-is not such a request: the last row answers it directly.
+Formatting, proofreading or redesigning a resume, or shortening one with no
+target, is not such a request: the last row answers it directly.
 
 ## 3. Run the chosen module
 

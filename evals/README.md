@@ -161,8 +161,13 @@ short, the hypothesis is recorded as falsified, as the last one was.
 
 ### The Tuesday arm
 
-Tuesday is one skill, `tuesday`, that routes each request to one module
-and runs it from a copy of that module's instructions. It ships at
+Tuesday is one skill, `tuesday`, that routes each request to at most one module
+and runs it from a copy of that module's instructions. Its general-ask row (a
+general job-hunt or application ask that shares nothing, names no posting, role
+or employer to apply to, and has no interview coming) runs none and answers with one
+question. That reply is the row's right output, but a hub reply with no playbook
+read scores `tuesday-unrouted`, a miss (below), so no case expects it and the
+row is unmeasured. It ships at
 `skills/tuesday/`, and how its `references/` are generated is stated in its
 README ("How references/ is made"). Rounds 1 to 3 measured it as a prototype
 kept in `evals/arms/frontdoor/`; that hub is now `skills/tuesday/SKILL.md`, byte

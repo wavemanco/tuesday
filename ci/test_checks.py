@@ -279,6 +279,35 @@ def break_routing_r2_id_repeated(root: Path) -> str:
     return f"evals/routing-r2.json case {repeated}: its id is used more than once in the file"
 
 
+def r2_id_from(root: Path, name: str) -> str:
+    """Give Round 2's first case the first id of evals/<name>, another routing case file."""
+    other = json.loads((root / "evals" / name).read_text())
+    path = root / "evals/routing-r2.json"
+    data = json.loads(path.read_text())
+    taken = other["cases"][0]["id"]
+    data["cases"][0]["id"] = taken
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    return f"evals/routing-r2.json case {taken}: its id collides with a case in evals/{name}"
+
+
+def break_routing_r2_id_is_variants(root: Path) -> str:
+    """Give one of Round 2's cases an attachment variant's id: the collision check reads every
+    routing case file, not the suite alone."""
+    return r2_id_from(root, "routing-arm-c.json")
+
+
+def break_routing_r2_id_is_arm_b(root: Path) -> str:
+    """Give one of Round 2's cases an arm B variant's id: the collision check reads each of the
+    other routing case files, not only the last."""
+    return r2_id_from(root, "routing-arm-b.json")
+
+
+def break_routing_r2_missing(root: Path) -> str:
+    """Leave Round 2's case file out of the tree, as a commit made from the diff's file list would."""
+    (root / "evals/routing-r2.json").unlink()
+    return "evals/routing-r2.json is missing"
+
+
 def break_undeclared_parameter(root: Path) -> str:
     """Drop one declared output-discipline parameter from a skill."""
     path = root / "skills/resume-tailor/SKILL.md"
@@ -3802,7 +3831,7 @@ def break_tuesday_explicit_expects_other(root: Path) -> str:
 
 
 def break_tuesday_yaml_colon(root: Path) -> str:
-    """Put a ': ' back in the hub's unquoted description, as the design draft had it:
+    """Put a ': ' in the hub's unquoted description, the slip the design draft made ("runs only that module: job-underwriter"):
     Claude Code's lenient reader takes it, a strict YAML parser does not."""
     path = root / HUB_MD
     text = path.read_text()
@@ -4406,6 +4435,9 @@ CASES: list[tuple[str, str, callable]] = [
     ("evals", "a Round 2 spanning routing case with no siblings", break_routing_r2_either_without_siblings),
     ("evals", "a Round 2 routing case id that is a suite id", break_routing_r2_id_collides),
     ("evals", "two Round 2 routing cases with one id", break_routing_r2_id_repeated),
+    ("evals", "a Round 2 routing case id that is an attachment variant's", break_routing_r2_id_is_variants),
+    ("evals", "a Round 2 routing case id that is an arm B variant's", break_routing_r2_id_is_arm_b),
+    ("evals", "Round 2's routing case file missing", break_routing_r2_missing),
     ("triggers", "description lost its reserved boundary", break_trigger_boundary),
     ("triggers", "a skill's pointer to the slash-command rule deleted", break_command_pointer_missing),
     ("triggers", "the pointer moved below the body's first heading", break_command_pointer_buried),

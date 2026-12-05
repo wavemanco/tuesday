@@ -1,6 +1,6 @@
 ---
 name: job-underwriter
-description: Decides whether a specific job is worth applying to and what the real gaps are, with a go, conditional-go, hold or no-go decision and an application plan. Tuesday runs it, or the person picks it from the / menu, when someone asks whether to apply, whether they fit or are reaching, whether a role is worth their time or whether a posting is legit, or shares a posting, resume or CV with no question or only a general one, such as help with the job hunt or the application, since deciding comes first. Candidate-side only, not for employers screening applicants. Interview rehearsal is mock-interview's, even for an invite with warning signs once prep is asked for, and tailoring the resume is resume-tailor's; when a request spans them ("should I apply, and prep me if so"), it makes the decision and names the other in one sentence.
+description: Decides whether a specific job is worth applying to and what the real gaps are, with a go, conditional-go, hold or no-go decision and an application plan. Tuesday runs it, or the person picks it from the / menu, when someone asks whether to apply, whether they fit or are reaching, whether a role is worth their time or whether a posting is legit, or shares a posting, resume or CV, or names a role or employer to apply to, with no interview coming and no question or only a general one, such as help with the job hunt or the application, since deciding comes first. Candidate-side only, not for employers screening applicants. Interview rehearsal is mock-interview's, even for an invite with warning signs once prep is asked for, and tailoring the resume is resume-tailor's; when a request spans them ("should I apply, and prep me if so"), it makes the decision and names the other in one sentence.
 ---
 
 # Job Underwriter
@@ -11,7 +11,7 @@ Underwrite an opportunity on evidence, with the reasoning shown. **Evidence befo
 
 ## Before sending
 
-Copy this list and check the response against it. Each item points to its rule and restates none; rules 1, 5 and 7 are in `references/output-discipline.md`.
+Copy this list and check the response against it. Each item points to its rule and restates none; rules 1, 5 and 7 are in `references/output-discipline.md`. An ask-only turn (input contract): its question alone.
 
 ```text
 1. Snapshot first, read off the finished map; no recap anywhere (Step 1)
@@ -61,9 +61,9 @@ Before building the map, read `references/evidence-conventions.md` (vocabulary),
 5. **Provisional decision** — `go`, `conditional_go`, `hold_pending_answers`, or `no_go`, with the rationale showing both ledgers and what would change it: for `conditional_go` its conditions, for `no_go` the facts that would have to differ.
 6. **The snapshot, read off the finished map** — its fit ledger projected from the map's #, Priority, Fit and Requirement columns into the shape of slot 2 in `references/risk-and-decision.md` (one line per Priority tier in enum order, each grouped by Fit in enum order, every row exactly once), its hard-gates line from the `hard_gate` rows — every one named with its fit, failed rows first, in the form rule 4 of `references/risk-and-decision.md` gives — and any confidence band from the Confidence column of the one row it sits beside. The snapshot is delivered first and built last.
 
-The first response is never questions-only or consent-only. Deliver the full first-pass assessment, however plain the decision — decision snapshot first, then role reality, the evidence map, the gap recovery queue, the risk register, the application plan with its drafts, and evidence status — then the one-line dossier offer, the upgrade menu, at most three orientation questions selected by the heuristic in `references/gap-taxonomy-and-questions.md`, and the watch-out line closing the message. **The decision snapshot is the assessment's one summary, and it comes first:** nothing restates it — no "bottom line", recap or closing summary anywhere in the response. **The gap recovery queue holds no questions** — its rows say what each gap is and what would close it, and the question each row implies is asked in the closing block, tagged with its row id. Research consent (Step 2) rides with the questions; it never drives.
+Ask-only turns aside, the first response is never questions-only or consent-only. Deliver the full first-pass assessment, however plain the decision — decision snapshot first, then role reality, the evidence map, the gap recovery queue, the risk register, the application plan with its drafts, and evidence status — then the one-line dossier offer, the upgrade menu, at most three orientation questions selected by the heuristic in `references/gap-taxonomy-and-questions.md`, and the watch-out line closing the message. **The decision snapshot is the assessment's one summary, and it comes first:** nothing restates it — no "bottom line", recap or closing summary anywhere in the response. **The gap recovery queue holds no questions** — its rows say what each gap is and what would close it, and the question each row implies is asked in the closing block, tagged with its row id. Research consent (Step 2) rides with the questions; it never drives.
 
-The dossier offer (Step 4) and, after it, the upgrade menu (each missing input and what it would change, by row) stand in every delivered assessment, first pass included. Any statement derived from research or inference carries its provenance label — `[grounded]`, `[inferred]` or `[generic]` — where it appears.
+The dossier offer (Step 4) and the upgrade menu (each missing input and what it would change, by row) stand in every delivered assessment, first pass included. Any statement derived from research or inference carries its provenance label — `[grounded]`, `[inferred]` or `[generic]` — where it appears.
 
 ### Step 2 — Research at the consented tier
 
@@ -98,7 +98,7 @@ Read `references/gap-taxonomy-and-questions.md` before writing any recovery ques
 
 ### Step 4 — The dossier offer
 
-The dossier offer is one sentence, no pressure, immediately before the upgrade menu; at the natural end of the engagement, or whenever the user asks, it is made directly. Emitting it produces `tuesday-dossier.md` exactly per `references/dossier-emission.md`.
+The dossier offer is one sentence, no pressure; at the natural end of the engagement, or whenever the user asks, it is made directly. Emitting it produces `tuesday-dossier.md` exactly per `references/dossier-emission.md`.
 
 ### Step 5 — Late inputs and spanning requests
 
