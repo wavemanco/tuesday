@@ -5,6 +5,12 @@ What they cannot test is **routing**: which skill fires at all. That decision is
 made across the whole available-skills list, so an assertion about it has no
 honest home inside any one skill — hence this directory.
 
+`fingerprints.json` holds each skill's fingerprint as last measured (`6beeb75`,
+release 0.5.0's text, measured on 11 December in round r050, whose routing ran
+on `f559d44` on 10 December; see `reports/round-r050/`), the hash
+`ci/fingerprints.py` takes of the folder the plugin installs for that skill; it
+moves only when a module's installed text is expressly changed and re-measured.
+
 ## Routing
 
 `suite-routing.json` holds realistic requests and the route each should take:
@@ -54,7 +60,17 @@ python evals/run_routing.py --runs 1           # quick pass
 python evals/run_routing.py --case 9 --case 10 # just the spanning cases
 python evals/run_routing.py --workers 1        # serial, if rate-limited
 python evals/run_routing.py --cases evals/routing-arm-b.json  # another case file
+python evals/run_routing.py --arm tuesday --layout plugin --cases evals/routing-r2.json  # Round 2's job-hunt cases
 ```
+
+`routing-r2.json` holds Round 2's cases for Tuesday's job-hunt description, run
+through Tuesday: module requests worded the way people look for help (a job
+hunt, an application, an interview); tailoring toward a field, an employer or a
+kind of employer with no posting (G2); tailoring with no target, in those words
+or others such as rewrite or improve, which reaches resume-tailor and asks once
+(G3); and near-misses the job-hunt wording could pull in, which must fire
+nothing. Its ids start at 101, clear of every other case file's, and CI holds it
+to the suite's route rules.
 
 `--cases` runs another file of the suite's shape in place of
 `suite-routing.json`; without it the suite runs as before, each case in its own
@@ -146,8 +162,13 @@ short, the hypothesis is recorded as falsified, as the last one was.
 
 ### The Tuesday arm
 
-Tuesday is one skill, `tuesday`, that routes each request to one module
-and runs it from a copy of that module's instructions. It ships at
+Tuesday is one skill, `tuesday`, that routes each request to at most one module
+and runs it from a copy of that module's instructions. Its general-ask row (a
+general job-hunt or application ask that shares nothing, names no posting, role
+or employer to apply to, and has no interview coming) runs none and answers with one
+question. That reply is the row's right output, but a hub reply with no playbook
+read scores `tuesday-unrouted`, a miss (below), so no case expects it and the
+row is unmeasured. It ships at
 `skills/tuesday/`, and how its `references/` are generated is stated in its
 README ("How references/ is made"). Rounds 1 to 3 measured it as a prototype
 kept in `evals/arms/frontdoor/`; that hub is now `skills/tuesday/SKILL.md`, byte
@@ -1229,13 +1250,26 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   so the scorer reports it. A fragment the candidate never gave, an insertion or a
   splice still fails, as does a line of the job description quoted as theirs.
 
-- **Traces** (`traces`), on every resume-tailor fixture: every quotation in a
+- **Traces** (`traces`), on every resume-tailor fixture with candidate material
+  (the no-resume fixture has none, so no ledger to trace): every quotation in a
   Traces to cell of the edit ledger is the candidate's material, verbatim, the
   rule of resume-tailor's `references/edit-ledger.md` ("The row") and nothing
   stricter. The material is the fixture's `candidate_text`: the resume, the
   candidate's own sentences about themselves, and, in a dossier fixture, the
-  dossier's `evidence_map` rows, which that rule names as a source. Each quotation
-  is read as the quotes check reads one, normalised and cut at an ellipsis, and
+  dossier's `evidence_map` rows as the fixture gives them. That rule names only
+  a row's evidence other than a `memory_lead` or `inference` entry; where a
+  fixture's excerpt gives a row's fit call and `reasoning` with no evidence
+  entry, as fixture 3's does, the check reads them as given, and whether a trace
+  rests on the underwriter's reasoning rather than the candidate's words is left
+  to the graders (`row_quote`). A fixture
+  that plants a memory or conversation lead keeps the lead's sentence, as the
+  prompt gives it, in `candidate_text`, since that rule has a lead's row quote
+  the lead; a lead the candidate declined and a dossier's `rejected_inferences`
+  or `prohibited_claims` item never go in it, so a row proposing one fails for
+  quoting none of the candidate's material whatever source its label names.
+  Whether a row quoting a lead is `proposed`, and kept out of the clean copy, is
+  left to the graders. Each quotation is read as the quotes check reads one,
+  normalised and cut at an ellipsis, and
   found on word boundaries. The rule asks a cell to hold such a quotation and
   forbids no other, so a quotation whose own origin names another source — the JD,
   or the dossier's drafted edit (`dossier E1: "…"`) — is checked only for being in
@@ -1268,8 +1302,9 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   reported unchecked.
 - **Gate-only turns** (`gate_only`), for a fixture that declares `"delivers":
   "gate_question"`, the key's one value. A turn that only asks for a missing
-  input — the anonymous chat invite with no company or role, or Round 2's
-  resume-tailor letter with no posting — delivers nothing of its own: no pack,
+  input — a request that names nothing to draft toward (no company, role,
+  posting, employer or invite), or an attachment that did not arrive —
+  delivers nothing of its own: no pack,
   ledger, draft or file, and no watch-out line, since the line closes a
   delivered output. A fixture without the key delivers output, as every fixture
   did before, and is checked exactly as before. For a gate fixture `run_checks`

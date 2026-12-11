@@ -31,9 +31,31 @@ Every piece of candidate evidence records where it came from. One vocabulary, al
 | `link` | Portfolio, repository, published work | Strong when fetched and read; a URL alone proves nothing |
 | `user_confirmed_text` | The candidate answered a question in writing | Confirmed claim; strength depends on specificity |
 | `user_confirmed_voice` | The candidate answered by voice / pasted transcript | Same standing as confirmed text once extracted facts are user-approved |
-| `memory_lead` | Agent memory suggests relevant experience | **Unverified until the user confirms and specifies it.** Never cite as evidence; only as the basis for a question |
+| `memory_lead` | Agent memory suggests relevant experience | **Unverified until the user confirms and specifies it.** Never cite as evidence, and never count it toward a band above `low`. The basis for a question or, in a draft, a `proposed` line (below) |
 | `web_research` | Fetched public material (official page, guide, forum) | Official > company careers material > reputable guides > forums; forum-only claims never rise above inferred |
 | `inference` | A skill's own derivation | Must name what it derives from; the weakest source by definition |
+
+**A memory or conversation lead in a draft.** A lead is what the host's memory,
+or a passing mention in this conversation, suggests about the candidate's work
+without their having stated it as a fact at the scope a line needs. It is the
+one thing about their past a draft may propose rather than leave as a slot
+(this file's §6). It is marked `proposed` where it stands (`reframing-audit.md`,
+"One status vocabulary"): the lead's own words at its own scope, adding no verb,
+scope or outcome the lead does not state, every other detail a slot
+(`output-discipline.md` rule 3), never labelled `[grounded]`, and its source
+said plainly beside it ("from an earlier conversation, confirm before it
+stays"). A lead exists only where the host's memory, an earlier conversation or
+a passing mention in this one actually holds it: with none there is no lead, no
+line is presented as remembered, and nothing the candidate says here is recast
+as remembered. Each skill says where its leads sit. It counts as evidence only
+once the candidate confirms it, and their confirmation is then the sentence it
+traces to. Until then it stays out of every finalized edit, out of
+`resume_edits_pending_approval` and out of any dossier's verified evidence, and
+a skill reading a dossier's `evidence_map` reads an entry whose `source_type` is
+`memory_lead` as a lead under this rule, never as the candidate's words. It is
+never proposed once the candidate has declined it or a dossier lists it under
+`rejected_inferences` or `prohibited_claims`, and never for a sensitive fact
+(this file's §6), which memory never supplies.
 
 ## 2. Evidence confidence bands
 
@@ -86,12 +108,14 @@ Per material requirement, fit status is one of: `direct`, `adjacent`, `unclear`,
 |---|---|---|
 | `none` | Nothing to recover: the evidence exists and the CV already communicates it in role-relevant terms | None; the row is closed |
 | `presentation` | Verified evidence exists; the CV doesn't communicate it in role-relevant terms | Propose a truthful repositioning, contingent on user approval |
-| `discovery` | Evidence may exist; current inputs are inconclusive | Ask one targeted, example-rich question; suggest exact artifacts |
+| `discovery` | Evidence may exist; current inputs are inconclusive | Ask one targeted, example-rich question; suggest exact artifacts. Where the skill drafts language, the question may carry a start to edit, and its answer is drafted the same turn (below) |
 | `transferability` | No direct match, but credible adjacent work | Make the transferable case *and its limits*; consider a work sample |
 | `capability` | No credible direct or adjacent evidence | Name a realistic closure path, or carry as material risk |
 | `hard_gate` | Eligibility, credential, or constraint — a term, as defined below the table — not met, or not yet established; a gate the inputs do not settle is still `hard_gate`, never `discovery` | Surface prominently; the one question allowed asks whether the gate is met, never for a workaround; wording cannot solve it and no skill may imply otherwise |
 
 **A gate is a term, not experience.** A requirement is a gate when it is a term the candidate meets or does not: authorization, licence, location, schedule, pay, travel, a credential, a legal constraint. A length-of-experience requirement ("3+ years X", even marked "required") is not a gate: it keeps the tier the posting gives it and is graded on fit status and gap type like any other requirement, because work near it is evidence, not a near miss. It is a gate only when the posting ties it to a legal or credential bar, and is then read as that credential. This is the one statement of which requirements are gates; each skill's gate rule points here.
+
+**A `discovery` gap where the skill drafts language.** The question stays the budgeted one, asked once in the closing block and tagged to its row. As part of that question, never as a second one, it may carry a start to edit: the shape of the line its answer would fill, in the candidate's existing words where any apply, with each missing specific (what, for whom, how many, what came of it) a slot (`output-discipline.md` rule 3). Its fixed words name no event, ownership verb, scope, outcome or practice the candidate's material does not hold, the verb for their own part is itself a slot, and none borrows the JD's vocabulary for their history (`reframing-audit.md`). Where the event may never have happened, it has two branches, the second saying so plainly. A gate or constraint question carries none. It is not a line of the document: a gap never gets a hedged line there. When the answer arrives, the line it fills is drafted in the same turn, `pending` where it is text the candidate will send and with no status in rehearsal (`reframing-audit.md`), rather than waiting for a separate confirmation turn (`interaction-grammar.md` §3).
 
 The taxonomy exists because "missing from the CV" is four different situations wearing one costume, and only one of them is a real capability problem.
 
@@ -115,7 +139,7 @@ The two axes measure different things: confidence grades the candidate's evidenc
 |---|---|---|
 | `high` | Assert it as the candidate's story; build guidance, bullets, and answers on it | `[grounded]` |
 | `medium` | Assert it **with the verification caveat named** ("confirmed, limited inspectable proof — expect a probe") | `[grounded]`, caveat visible |
-| `low` | Never assert as the candidate's claim. May appear only as a discovery lead, a question, or a clarify-strategy coaching note | `[inferred]`, derivation named |
+| `low` | Never assert as the candidate's claim. May appear as a discovery lead, a question, a clarify-strategy coaching note or, in a draft, a `proposed` line under this file's §1 rule for a lead: the lead's own words at their own scope, verb and attribution, adding nothing, with any figure, count, scope, ownership or outcome it does not state a slot (`output-discipline.md` rule 3), never in the JD's vocabulary. It enters a version produced on approval only once the candidate confirms it, which makes it user-confirmed evidence. Never for a claim they declined, or one a dossier lists under `rejected_inferences` or `prohibited_claims`, except that a lead a dossier lists under `prohibited_claims` with its item ending `(unconfirmed memory lead)`, which the candidate never declined, may still be its question, never a line; one under `rejected_inferences` gets neither, however its item is worded | `[inferred]`, derivation named |
 | `none` | May not appear as candidate capability at all — only as a named gap or hard-gate surfacing | — |
 
 Three overrides that beat every label:
@@ -179,10 +203,11 @@ not because anyone knows who is reading.
 
 Shared never-do list, binding on every skill:
 
-- Never add an unverified claim to a CV, cover letter, outreach note, work sample, or rehearsed answer.
+- Never let an unverified claim reach a CV, cover letter, outreach note, work sample, or rehearsed answer as fact. A fact about the candidate's past is never proposed from inference: the one exception is a memory or conversation lead, which a draft may carry only marked `proposed`, under this file's §1 rule. A fact nothing supports is a slot (`output-discipline.md` rule 3), and a rehearsed answer uses mock-interview's answer slot. Nothing `proposed` reaches what the candidate sends until they confirm it; the version produced on approval holds only approved rows, with no marker or slot left in it; and a claim the candidate declined, or one a dossier prohibits, is never proposed again.
 - Never convert a `memory_lead` into asserted experience.
+- Never propose a sensitive fact (health, caring duties, visa or citizenship, age, religion, pregnancy, pay floor, convictions), never draw one from memory, and never place one in any draft (a letter, an answer, a CV line, an outreach note), not even one a constraint row holds, unless the candidate asks for it there; a figure they say they would give a recruiter is that ask. A constraint they stated still sets its `hard_gate` row in the analysis. Where it holds a sensitive fact (a pay floor, a visa status), that fact stays out of what they send unless they ask for it there; a constraint that holds none (an office pattern, a notice period, a contract type) enters a draft only where the skill's own rule puts it, as mock-interview's logistics slot does.
 - Never inflate a prototype into production experience, or participation into leadership.
 - Never invent metrics, team sizes, customer counts, revenue, dates, credentials, or titles.
 - Never reduce fit to a single opaque numerical score.
-- Never fabricate facts about a company, interviewer, or process; when uncertain, drop the fact rather than hedge it.
+- Never fabricate facts about a company, interviewer, or process; when uncertain, drop the fact rather than hedge it. A slot asking the candidate for their own detail about the employer ("(fill in: a service of theirs you have used, if any)") is not such a fact.
 - Coaching rehearses precise honesty — "what was actually you" — never spin. Questions that probe attribution exist because interviewers ask them; the preparation is candor, rehearsed.

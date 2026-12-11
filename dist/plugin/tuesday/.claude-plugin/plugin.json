@@ -1,5 +1,5 @@
 {
   "name": "tuesday",
-  "version": "0.4.0",
-  "description": "Applicant-side job search on evidence: Tuesday runs the module a request needs, job-underwriter (whether to apply), resume-tailor (a resume tailored to a role) or mock-interview (interview prep and drills), each also its own command."
+  "version": "0.5.0",
+  "description": "Job-hunt support, from applications to interviews. Tuesday tells you whether a job is worth applying for, tailors your resume or CV to it, and gets you ready for the interview, with a practice run if you want one. Everything rests on what you have actually done, and your final resume holds only the edits you approve."
 }
