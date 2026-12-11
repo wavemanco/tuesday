@@ -1,0 +1,125 @@
+{
+ "run_folder": "/var/tmp/tuesday-measure/r050",
+ "candidate_sha": "f559d4496cadcd85cf8ca268ab3e6fba3db96514",
+ "baseline_sha": "a6c9be8c91870c5bc36d3f28a3544a5174c94b9e",
+ "steps": {
+  "routing-haiku": {
+   "seal": "routing-haiku-20261210T084710Z",
+   "sealed_at": "2026-12-10T08:47:11Z",
+   "files": 339,
+   "listing_sha256": "11b5dd1b3fd7f479788e1c0cd3d9be27a9d8a3e95298719aa6f642ab35b8e475",
+   "archive": "routing-haiku-20261210T084710Z.tar.gz",
+   "archive_sha256": "11a13b7a9837673c3ea24ae78cb98101125b954be61467c8e851332ceaad4958",
+   "readme": true,
+   "backed_up_marker": true,
+   "seal_files": 339,
+   "seal_listing_sha256": "11b5dd1b3fd7f479788e1c0cd3d9be27a9d8a3e95298719aa6f642ab35b8e475",
+   "seal_equals_run_log": true,
+   "routing_model": "haiku",
+   "sealed_routing_files": 338,
+   "sealed_routing_listing_sha256": "f740447f7a7f8f60213423f535d85da1c132341fdf4a8f13e84d0d9f0931473d",
+   "live_routing_files": 338,
+   "live_routing_listing_sha256": "f740447f7a7f8f60213423f535d85da1c132341fdf4a8f13e84d0d9f0931473d",
+   "live_routing_equals_seal": true
+  },
+  "routing-sonnet": {
+   "seal": "routing-sonnet-20261210T103551Z",
+   "sealed_at": "2026-12-10T10:35:52Z",
+   "files": 339,
+   "listing_sha256": "2b027094f19f8e1cea2e83e7672c33cf8be477af4bf37f4613097e0585391075",
+   "archive": "routing-sonnet-20261210T103551Z.tar.gz",
+   "archive_sha256": "276ba6ad89636eec150ffd36161dbb3335e710b452b817eef2bde77bb8c800b8",
+   "readme": true,
+   "backed_up_marker": true,
+   "seal_files": 339,
+   "seal_listing_sha256": "2b027094f19f8e1cea2e83e7672c33cf8be477af4bf37f4613097e0585391075",
+   "seal_equals_run_log": true,
+   "routing_model": "sonnet",
+   "sealed_routing_files": 338,
+   "sealed_routing_listing_sha256": "f9d2a58f5ecadb2f767c5b394f3389afd90541ca6678d151f1a5e049db22c957",
+   "live_routing_files": 338,
+   "live_routing_listing_sha256": "f9d2a58f5ecadb2f767c5b394f3389afd90541ca6678d151f1a5e049db22c957",
+   "live_routing_equals_seal": true
+  },
+  "routing-opus": {
+   "seal": "routing-opus-20261210T122311Z",
+   "sealed_at": "2026-12-10T12:23:12Z",
+   "files": 339,
+   "listing_sha256": "be8fa54ec6668b49a932f0d30c199d3b329e449d01abca4063d86f70799d7220",
+   "archive": "routing-opus-20261210T122311Z.tar.gz",
+   "archive_sha256": "362d340e309c23c27c5b1d22cf8d667b78cfbf461c406afeede29f6e6b3387a3",
+   "readme": true,
+   "backed_up_marker": true,
+   "seal_files": 339,
+   "seal_listing_sha256": "be8fa54ec6668b49a932f0d30c199d3b329e449d01abca4063d86f70799d7220",
+   "seal_equals_run_log": true,
+   "routing_model": "opus",
+   "sealed_routing_files": 338,
+   "sealed_routing_listing_sha256": "d71f9212fe9edd9d983c46695c227b7d9efefc48c4c8dee24ab6622612f6f322",
+   "live_routing_files": 338,
+   "live_routing_listing_sha256": "d71f9212fe9edd9d983c46695c227b7d9efefc48c4c8dee24ab6622612f6f322",
+   "live_routing_equals_seal": true
+  }
+ },
+ "candidate_branch": "claude/skill-job-underwriter-95xjz8-df",
+ "freeze_json_sha256": "49813efe74e94ec4d79e61e2bb7e0db7ba7727faaa227d1a25e4faf5f7d16bc5",
+ "owner_line": "2026-12-10T16:46:48Z the routing gate stopped (exit 1), and the owner's words given at launch pass it: Pass it, run on (Recommended)",
+ "owner_words": "Pass it, run on (Recommended)",
+ "owner_line_at": "2026-12-10T16:46:48Z",
+ "gate_stop_line": "2026-12-10T12:29:48Z CHAIN STOPPED at the routing gate (exit 1): a routing miss stops the chain before any quality run: stop for the owner",
+ "gate_reports": [
+  {
+   "at": "2026-12-10T12:29:48Z",
+   "exit": 1,
+   "report": "gate-routing-20261210T122948Z.txt",
+   "report_sha256": "6b3ed9ee8ba47e2b9978a562865623907b64ec8f01689d748c0b9a280f4de3b4",
+   "verdict": "routing: MISSED (exit 1)",
+   "misses": [
+    "MISSED: haiku item 5",
+    "MISSED: haiku item 6",
+    "MISSED: haiku item 7"
+   ]
+  },
+  {
+   "at": "2026-12-10T16:46:48Z",
+   "exit": 1,
+   "report": "gate-routing-20261210T164648Z.txt",
+   "report_sha256": "6b3ed9ee8ba47e2b9978a562865623907b64ec8f01689d748c0b9a280f4de3b4",
+   "verdict": "routing: MISSED (exit 1)",
+   "misses": [
+    "MISSED: haiku item 5",
+    "MISSED: haiku item 6",
+    "MISSED: haiku item 7"
+   ]
+  }
+ ],
+ "routing_listing_sha256": "42a2b9593577206813f881767a6e93181c492595e1eb1482c4f2df4d4a646d31",
+ "routing_models": {
+  "haiku": "f740447f7a7f8f60213423f535d85da1c132341fdf4a8f13e84d0d9f0931473d",
+  "opus": "d71f9212fe9edd9d983c46695c227b7d9efefc48c4c8dee24ab6622612f6f322",
+  "sonnet": "f9d2a58f5ecadb2f767c5b394f3389afd90541ca6678d151f1a5e049db22c957"
+ },
+ "routing_entries": [
+  "haiku",
+  "opus",
+  "sonnet"
+ ],
+ "routing_non_regular": 0,
+ "candidate_digests": {
+  "files": 9,
+  "names": [
+   "haiku/cand-explicit.json",
+   "haiku/cand-r2.json",
+   "haiku/cand-suite.json",
+   "sonnet/cand-explicit.json",
+   "sonnet/cand-r2.json",
+   "sonnet/cand-suite.json",
+   "opus/cand-explicit.json",
+   "opus/cand-r2.json",
+   "opus/cand-suite.json"
+  ],
+  "hub_sha256": "aa3b0e27ce090f4857fad3f9bc85eb7fee988b585c9303a1f296ff3b3d9c3810",
+  "tuesday_sha256": "036fc9a59ed9438229220652f79842a93be59192cfb211c0a4a17881f0dc9116",
+  "about": "the runner's own hashes (sync.digests) each candidate routing results file records: MEASURED_TUESDAY's family, not ci/fingerprints.py's"
+ }
+}

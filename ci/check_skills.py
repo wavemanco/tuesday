@@ -275,14 +275,17 @@ UPLOAD = DIST / f"{sync.HUB_NAME}.skill"
 CLAUDE_CODE = DIST / "claude-code"
 PLUGIN = DIST / "plugin" / sync.HUB_NAME
 MARKETPLACE = REPO / ".claude-plugin" / "marketplace.json"
-# What was last measured, recorded once, and the plugin version that ships it: round 1b of the
-# roadmap plan (docs/roadmap-now-l1-plan.md) and its two fix rounds. Round 1b measured a15280a,
-# round 1c 152562d and round 1d ad2999d, each one commit on the one before
-# (evals/reports/round-1b/, round-1c/, round-1d/). The screens each round did not re-measure carry
-# from the round before, as their reports say. hub_sha256 and tuesday_sha256 are Tuesday's two
-# hashes (sync.digests) on ad2999d, which both of round 1d's candidate pass records hold beside it;
-# builds_sha256 is tuesday_digests() on that commit, as the candidate pin gives it. Round 1a-6
-# measured the text before, on 8be4952, which shipped as plugin 0.3.0.
+# What was last measured, recorded once, and the plugin version that ships it: round r050
+# (evals/reports/round-r050/), recorded by the owner's decision with its known limits. Its routing
+# sessions ran on f559d44, and its quality screens on 6beeb75, one commit on f559d44 that changes
+# only job-underwriter's text, the hub's copies of it and the builds. hub_sha256, tuesday_sha256 and
+# builds_sha256 are tuesday_digests() on 6beeb75, as the round's freeze recorded them. hub_sha256 is
+# also f559d44's, which every 0.5.0 routing results file records; tuesday_sha256 differs from
+# f559d44's only through the hub's eight copies of job-underwriter's files, so no routing file
+# records it (the report shows how the two relate). The text before shipped as plugin 0.4.0: round
+# 1b measured a15280a, round 1c 152562d and round 1d ad2999d, each one commit on the one before, and
+# 0.4.0 is ad2999d (evals/reports/round-1b/, round-1c/, round-1d/). Round 1a-6 measured the text
+# before that, on 8be4952, which shipped as plugin 0.3.0.
 # builds_sha256 (tuesday_digests) hashes every file of dist/claude-code/, which the plugin's
 # skills/ equals: each module's shipped files with the hiding line, and the hub's. That tree is what
 # the round installed but for the run-id suffix the harness gives each name, and the hub's LICENSE,
@@ -291,10 +294,10 @@ MARKETPLACE = REPO / ".claude-plugin" / "marketplace.json"
 # plugin_version is the manifest's: an installed plugin keeps its version
 # until the version string changes (Claude Code's plugin docs), so an update to the hashes moves it.
 MEASURED_TUESDAY = {
-    "hub_sha256": "e05945f94bc34e5a49158eb25aad5aff08b0eed635708f041bfb4431eb8b006f",
-    "tuesday_sha256": "42fb132e52b3a0e8525c04050cc308e6e5df311e4b1ecaaf487636e9e0aed4e8",
-    "builds_sha256": "11f84715d477220c1a01e991bd5d20c54672a72ddcc02ab9a17c953ecfd149e7",
-    "plugin_version": "0.4.0",
+    "hub_sha256": "aa3b0e27ce090f4857fad3f9bc85eb7fee988b585c9303a1f296ff3b3d9c3810",
+    "tuesday_sha256": "5ee7cd903743c27520b5d5e914f6003beb0486e7fe9e0f62aecc33d98845a54e",
+    "builds_sha256": "2a11891dc003fe4cc6a4828ecc4a969c63fb86b7c6f3c587bda65c0687e7ae95",
+    "plugin_version": "0.5.0",
 }
 MEASURED_HASHES = [key for key in MEASURED_TUESDAY if key.endswith("_sha256")]
 PLUGIN_MANIFEST = {
