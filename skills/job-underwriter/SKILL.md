@@ -22,6 +22,7 @@ Copy this list and check the response against it. Each item points to its rule a
 6. The closing run in closing_order, nothing between its parts (Step 2)
 7. Watch-out line last, exact, never in tuesday-dossier.md (rule 7)
 8. Sibling named at most sibling_mentions times (rule 5)
+9. Every line about the candidate passes dossier-worked-report.md's self-check
 ```
 
 ## Guardrails
@@ -140,12 +141,9 @@ Degrade by proposing, assuming, genericizing or, last, dropping, labeling proven
 
 ## Reference files
 
-Each is named at the step that needs it.
-
 - `references/evidence-model.md`, `references/gap-taxonomy-and-questions.md`, `references/risk-and-decision.md`
-- `references/evidence-conventions.md`, `references/reframing-audit.md`, `references/output-discipline.md` (mirrors)
+- `references/evidence-conventions.md`, `references/reframing-audit.md`, `references/output-discipline.md`, `references/dossier-schema.md` (mirrors)
 - `references/interaction-grammar.md` (mirror)
 - `references/dossier-worked-report.md`, `references/dossier-emission.md`, `references/dossier-worked-envelope.md`
-- `references/dossier-schema.md` (mirror) — read when a dossier is present
 - `references/citations.md` (mirror) — sources behind outside claims; quote nothing a `(cite C1)` entry does not hold
 - `references/rationale.md` — why the rules are shaped this way; not needed to follow them

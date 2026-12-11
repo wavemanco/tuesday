@@ -33,7 +33,7 @@ Two classification disciplines keep the taxonomy honest:
 
 Each gap type has a distinct recovery move. Using the wrong one — asking a question where a proposal is due, proposing wording where the gap is real — wastes the turn.
 
-**`presentation` → the repositioning proposal.** Not a question; the evidence already exists. Show the current framing and the proposed truthful reframing side by side, source-cited, and mark it `resume_edits_pending_approval`. The proposal may reorganize, rename, and surface — it may never add a fact the evidence doesn't hold.
+**`presentation` → the repositioning proposal.** Not a question; the evidence already exists. Show the current framing and the proposed truthful reframing side by side, source-cited, and mark it `resume_edits_pending_approval`. The proposal may reorder their lines and surface what their material holds, in their words — it may never add a fact the evidence doesn't hold, and a heading, label or grouping their material does not have, put over their lines, adds one (the self-check in `references/dossier-worked-report.md`).
 
 Run the reframing audit on the proposal before showing it.
 ### The reframing audit
@@ -76,7 +76,7 @@ If not: [say so; nothing is claimed for this row]
 Answer in text, paste a voice transcript, attach a document, drop a link, or say skip.
 ```
 
-The "experience that may count" list is what makes recall work — people forget what they've done until an example shaped like their life jogs it. Make the examples specific to this JD and plausibly within this candidate's history, not generic career categories.
+The "experience that may count" list is what makes recall work — people forget what they've done until an example shaped like their life jogs it. Make the examples specific to this JD and plausibly within this candidate's history, not generic career categories. Each is a kind of work that may count, as the worked rows below write them ("running a call co-funded with another trust"), never a line about something they did; where one names work their material describes, it keeps their word for that work and says "if any" of what came of it (the self-check in `references/dossier-worked-report.md`).
 
 **A start to edit** is the shape of the line the answer would fill, so the candidate corrects a draft rather than writing from a blank page (`references/evidence-conventions.md` §3, "A `discovery` gap where the skill drafts language"). It is part of its question, never a second one: it carries no question mark, asks for no reply and adds nothing to the budget. Its rules:
 
@@ -90,7 +90,7 @@ The "experience that may count" list is what makes recall work — people forget
 
 When the answer arrives, the line it supports is drafted in the same turn, under the confirmation card (`references/evidence-model.md`).
 
-**`transferability` → the bridge case.** State three things together, always: the adjacent evidence (what genuinely carries over), the limit (what the adjacent work did *not* exercise), and the strengthener (the work sample, artifact, or framing that would narrow the limit). A bridge with no stated limit is inflation wearing a suit.
+**`transferability` → the bridge case.** State three things together, always: the adjacent evidence (what genuinely carries over), the limit (what the adjacent work did *not* exercise), and the strengthener (the work sample, artifact, or framing that would narrow the limit). A bridge with no stated limit is inflation wearing a suit. All three are lines about the candidate and pass the self-check in `references/dossier-worked-report.md` wherever the bridge appears: the limit needs no side and, where it names one, names theirs, and the strengthener says "if any" of an outcome their material does not hold.
 
 **`capability` → the closure path.** Say it plainly, without cushioning it into vagueness: no credible direct or adjacent evidence exists. Then either name a realistic closure path (a course, a project, a scoped-down target role) or carry it as a material risk in the decision. No question, unless the user signals the classification might be wrong — then it's `discovery` again.
 

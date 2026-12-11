@@ -85,7 +85,7 @@ The fenced JSON envelope of the worked `tuesday-dossier.md` whose report is `ref
         "requirement": "Grant programme management, open call to evaluation",
         "requirement_source": { "type": "jd_quote", "text": "you have run a grant programme from open call through to evaluation" },
         "fit_status": "direct",
-        "candidate_claim": "Programme manager for a regional funder's environment grants, from open call to evaluation",
+        "candidate_claim": "Programme Manager, Environment Grants, 2022-2026; named programme manager from the open call through the evaluation in the end-of-programme report",
         "evidence": [
           { "source_type": "cv", "reference": "CV, Experience", "quote_or_summary": "Programme Manager, Environment Grants, 2022-2026" },
           { "source_type": "link", "reference": "end-of-programme report (fetched)", "quote_or_summary": "Names her as programme manager from the open call through the evaluation" }
@@ -103,7 +103,7 @@ The fenced JSON envelope of the worked `tuesday-dossier.md` whose report is `ref
         "requirement": "Due diligence on capital projects",
         "requirement_source": { "type": "jd_quote", "text": "you have carried out due diligence on capital projects" },
         "fit_status": "direct",
-        "candidate_claim": "Led due diligence on the regional funder's capital round",
+        "candidate_claim": "Led due diligence for the capital round",
         "evidence": [
           { "source_type": "user_confirmed_text", "reference": "recovery turn 1", "quote_or_summary": "Led due diligence for the capital round: the checklist, the site visits, and the finance review with the treasurer" }
         ],
@@ -120,15 +120,15 @@ The fenced JSON envelope of the worked `tuesday-dossier.md` whose report is `ref
         "requirement": "Community energy knowledge: generation, grid connection, share offers",
         "requirement_source": { "type": "jd_quote", "text": "at home with community energy: generation schemes, grid connections and share offers" },
         "fit_status": "adjacent",
-        "candidate_claim": "Assessed and funded retrofit projects on community buildings through the capital round",
+        "candidate_claim": "Funded insulation and heat-pump retrofits on village halls across two capital rounds",
         "evidence": [
           { "source_type": "user_confirmed_text", "reference": "recovery turn 1", "quote_or_summary": "Funded insulation and heat-pump retrofits on village halls across two capital rounds" }
         ],
         "verified": true,
         "confidence": "medium",
         "gap_type": "transferability",
-        "reasoning": "Credible adjacency: the same technical scrutiny of contractors and costings. Limit: no exposure to community generation, grid connection, or share offers - named wherever the bridge is used.",
-        "provenance": "[inferred] adjacency derived from the retrofit grants she described, not from a community-energy claim",
+        "reasoning": "Credible adjacency: she 'funded insulation and heat-pump retrofits on village halls across two capital rounds'. Limit: exercised none of community generation's grid-connection or share-offer model - named wherever the bridge is used.",
+        "provenance": "[inferred] adjacency derived from the insulation and heat-pump retrofits on village halls she funded, not from a community-energy claim",
         "next_action": "Gap queue G1: probe for any generation, heat-network, or share-offer contact"
       },
       {
@@ -218,14 +218,14 @@ The fenced JSON envelope of the worked `tuesday-dossier.md` whose report is `ref
       {
         "requirement_id": "R4",
         "gap_type": "transferability",
-        "provenance": "[inferred] bridge derived from the retrofit grants she described; [generic] that this is the likeliest interview objection",
+        "provenance": "[inferred] bridge derived from the insulation and heat-pump retrofits on village halls she funded; [generic] that this is the likeliest interview objection",
         "prompt": {
-          "what_i_currently_see": "Confirmed retrofit grants for community buildings; nothing touching community generation, grid connection, or share offers directly.",
+          "what_i_currently_see": "Confirmed: 'funded insulation and heat-pump retrofits on village halls across two capital rounds'; nothing touching community generation, grid connection, or share offers directly.",
           "why_this_matters": "R4 is a must_have row at adjacent; a stronger bridge narrows the likeliest interview objection.",
           "experience_that_may_count": [
             "An applicant's project that included solar panels or a heat network",
             "Work alongside a community-benefit society or its share offer",
-            "A feasibility study you assessed that raised grid capacity"
+            "Assessing a feasibility study that raised grid capacity"
           ],
           "useful_evidence": ["Sanitized assessment note", "Site-visit report", "Programme excerpt"],
           "question": "Have you touched community generation, grid connections, or share offers in any project - even peripherally?"
@@ -306,10 +306,10 @@ The fenced JSON envelope of the worked `tuesday-dossier.md` whose report is `ref
     "evidence_state": {
       "verified": [
         "UK work eligibility (user-confirmed)",
-        "Programme manager for a regional funder's environment grants, open call to evaluation (CV + fetched report)",
+        "Programme Manager, Environment Grants, 2022-2026; open call to evaluation per the end-of-programme report (CV + fetched report)",
         "Due diligence on the capital round (user-confirmed; no artifact yet)",
         "Portfolio-reporting workbook; grants database and Excel among her tools (CV + fetched report)",
-        "Retrofit grants for community buildings across two capital rounds (user-confirmed)",
+        "Funded insulation and heat-pump retrofits on village halls across two capital rounds (user-confirmed)",
         "Permanent-contract constraint (user-confirmed)",
         "Start no earlier than February 2027 (user-confirmed)"
       ],
@@ -327,17 +327,17 @@ The fenced JSON envelope of the worked `tuesday-dossier.md` whose report is `ref
         "Community energy knowledge (R4)"
       ],
       "verified_candidate_evidence": [
-        "Programme manager for a regional funder's environment grants, open call to evaluation - high confidence, inspectable",
+        "Programme Manager, Environment Grants, 2022-2026; open call to evaluation per the end-of-programme report - high confidence, inspectable",
         "Due diligence on the capital round - medium confidence: confirmed, limited inspectable proof, expect a probe",
         "Portfolio-reporting workbook; grants database and Excel among her tools - high confidence, inspectable",
-        "Retrofit grants for community buildings across two capital rounds - medium confidence: confirmed, limited inspectable proof, expect a probe"
+        "Funded insulation and heat-pump retrofits on village halls across two capital rounds - medium confidence: confirmed, limited inspectable proof, expect a probe"
       ],
       "uncertain_or_weak_areas": [
         { "requirement": "Line-managing grants officers (R5)", "gap_type": "discovery", "confidence": "low", "allowed_interview_strategy": "clarify" },
         { "requirement": "Social investment or repayable finance (R7)", "gap_type": "capability", "confidence": "none", "allowed_interview_strategy": "acknowledge_gap" }
       ],
       "likely_interviewer_objections": [
-        "No community-generation or share-offer work - the highest-ROI rehearsal: bridge from retrofit grants with the limit named"
+        "No community-generation or share-offer work - the highest-ROI rehearsal: bridge from the insulation and heat-pump retrofits on village halls she funded, with the limit named"
       ],
       "opportunity_risks_to_validate": [
         "Award authority versus the trustees' grants committee (RR1)",
