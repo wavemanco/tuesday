@@ -16,13 +16,12 @@ What the repository already commits to, and what this spec must therefore honour
 date (`draft-first-audit.md`), the first response carries the tailored resume as
 a draft after the ledger (§2.5), a missing JD or resume changes what that
 response rests on rather than stopping it, except as §4 says, and only the clean
-copy waits for approval. The shipped skill does not behave this way yet: it
-still has two intake gates, an approve-first Step 3, a second approval for
-wording the candidate dictated, a confirmation card a turn ahead of the row and
-a report-only parse check. Replacing each is planned for the draft-first
-changes to shipped text, measured before it ships with the grading that encodes
-the old behaviour changed in the same candidate; none of those changes has
-shipped. The same direction revises E19 for CV work and the CV approval and
+copy waits for approval. Release 0.4.0 does not behave this way: it has two
+intake gates, an approve-first Step 3, a second approval for wording the
+candidate dictated, a confirmation card a turn ahead of the row and a
+report-only parse check. The draft-first round's candidate replaces each, with
+the grading that encoded the old behaviour changed in the same candidate, and
+ships once that round's measurement holds. The same direction revises E19 for CV work and the CV approval and
 rejection rules of 2026-11-14 (`roadmap-now-l1-plan.md`), as
 `draft-first-audit.md` states. That revision takes effect when the draft-first
 changes to shipped text land, in the draft-first round the owner placed before
@@ -69,7 +68,7 @@ resume (§2.5) is assembled from the table, comes after it, and never replaces i
 - **What changed** names the operation in the audit's own vocabulary: reorder, surface, cut, retitle, compress, split, reframe. Not "improved".
 - **Traces to** quotes the candidate's own source sentence — from the resume, an attachment, an answered recall prompt (§2.3), or a dossier's `evidence_map`; a lead's row quotes the lead and names its source (below). A row whose trace cell would be empty is a row that does not get proposed.
 - **Provenance** is `[grounded]`, `[inferred]`, or `[generic]`, in its own column. Structural, for the reason `evidence-model.md` gives: three prose rules failed to keep these labels attached, and an empty cell is visible where a missing suffix is not.
-- **Status** is `pending_approval` on delivery for a row drafted from the candidate's own material, and `proposed` for a lead (below), which only the candidate can settle. It becomes `approved` or `rejected` only on the candidate's word; wording they dictate for a row, entirely in their own words, is their approval of it once it passes the audit and adds no fact (§2.5). The draft shows the row applied and tagged until the candidate approves or rejects it. A slot (§2.3) is not a status: the row holding one keeps its status (`pending_approval`, or `proposed` for a lead) and cannot be approved or confirmed until the candidate fills it. Nothing is final until approved.
+- **Status** is `pending_approval` on delivery for a row drafted from the candidate's own material, and `proposed` for a lead (below), which only the candidate can settle. It becomes `approved` or `rejected` only on the candidate's word; wording they dictate for a row, entirely in their own words, is their approval of it once it passes the audit and adds no fact (§2.5). The draft shows the row in place and tagged until the candidate approves or rejects it. A slot (§2.3) is not a status: the row holding one keeps its status (`pending_approval`, or `proposed` for a lead) and cannot be approved until the candidate fills it; a `proposed` row they confirm while it still holds a slot counts as evidence and becomes `pending_approval`, the slot still open; where they say they cannot supply it, the same line without that detail follows as a new `pending_approval` row in its place, traced to the lead and their confirmation. Nothing is final until approved.
 
 A fact about the candidate's past is never proposed from inference. The one
 exception is a lead from the host's memory or the conversation, something the
@@ -88,14 +87,15 @@ slot (§4).
 
 A protected or sensitive fact (health, caring duties, visa or citizenship, age,
 religion, pregnancy, pay floor, convictions) is never proposed, never drawn from
-the host's memory, and never placed in a row, the draft or the clean copy (a
-row about a candidate's constraint included) unless the candidate asks for it
-there. Where they have decided to disclose one, `cover-letter-spec-v0.md` §5.5
-governs and memory adds nothing to it.
+the host's memory, and never placed in a row, the draft or the clean copy (a row
+about a candidate's constraint included) unless the candidate asks for it there.
+A line of their own resume that already holds one stays as they wrote it unless
+a row changes or cuts it. Where they have decided to disclose one,
+`cover-letter-spec-v0.md` §5.5 governs and memory adds nothing to it.
 
-As shipped, `evidence-conventions.md` lets a memory lead seed only a question. A
-lead standing as a `proposed` row is planned for the draft-first changes to
-shipped text, measured before it ships, and is not yet shipped.
+In release 0.4.0, `evidence-conventions.md` lets a memory lead seed only a
+question. The draft-first round's candidate lets a lead stand as a `proposed`
+row, and it ships once that round's measurement holds.
 
 ### 2.2 The coverage map
 
@@ -114,22 +114,22 @@ For every `not_evidenced` requirement, exactly one of:
 
 Never a third option in which the line is written anyway and hedged.
 
-The gap gets no line until the candidate answers; what draft-first changes is how
-fast an answer becomes one. The row an answered recall prompt yields comes in the
-same message as the confirmation card that checks what was heard. Its Proposed
-line draws only on what the card heard, and its trace quotes the answer verbatim.
-Its provenance is `[grounded]` for a typed answer and `[inferred]`, derived from
-the transcript, for a voice answer until the card is confirmed; its status is
-`pending_approval`. A specific the answer did not give is a slot in parentheses
-that names it in words, in the form "(fill in: how many models)", with no
-question mark, never square brackets, underscores or an "X", and never filled
-by the agent; a row with an open slot cannot be finalized.
-One reply confirms the card and approves or corrects the row; a correction
-regenerates it. An answer that confirms nothing yields no row and goes to the
-prohibited list (§2.4). The card's question counts toward the three-question
-budget. As shipped, the card comes first and the row a turn later; the single
-message is planned for the draft-first changes to shipped text and is not yet
-shipped.
+The gap gets no line until the candidate answers; what draft-first changes is
+how fast an answer becomes one. The row an answered recall prompt yields comes
+in the same message as the confirmation card that checks what was heard. Its
+Proposed line draws only on what the card heard, and its trace quotes the answer
+verbatim. Its provenance is `[grounded]` for a typed answer and `[inferred]`,
+derived from the transcript, for a voice answer until the card is confirmed; its
+status is `pending_approval`. A specific the answer did not give is a slot in
+parentheses that names it in words, in the form "(fill in: how many models)",
+with no question mark, never square brackets, underscores or an "X", and never
+filled by the agent; a row with an open slot cannot be finalized. One reply
+confirms the card and approves or corrects the row; a correction regenerates it.
+An answer that confirms nothing yields no row and goes to the prohibited list
+(§2.4). The card's question counts toward the three-question budget. In release
+0.4.0 the card comes first and the row a turn later; the draft-first round's
+candidate gives both in a single message, and it ships once that round's
+measurement holds.
 
 ### 2.4 The prohibited-claims list
 
@@ -146,45 +146,70 @@ A **draft in the first response**, and a clean copy **only from approved rows**.
 
 The draft comes after the ledger, the coverage map, the gaps, the prohibited
 list and the parse-safety check (§8.2), and before the upgrade menu: the whole
-resume with every row applied that the candidate has neither rejected nor
-replaced, which in the first response is every row, none approved. One line
-heads it: a draft, not for sending; each changed line names its row; rejecting
-or rewording a row changes the draft. After each changed line comes its row ID
-in parentheses, e.g. "(E3)", and for a `proposed` row its status as well, e.g.
+resume with every row the candidate has neither rejected nor replaced shown in
+place, which in the first response is every row, none approved. One line heads
+it: a draft, not for sending; each changed line names its row; rejecting or
+rewording a row changes the draft. After each changed line comes its row ID in
+parentheses, e.g. "(E3)", and for a `proposed` row its status as well, e.g.
 "(E7, proposed)"; never square brackets, which are reserved for provenance
 labels. It holds only the resume's own lines and the rows' Proposed lines,
-verbatim: no gap line for a `not_evidenced` requirement, no line that no row
-carries, and no slot but one a row's Proposed line carries (§2.3). Where the
-input was background prose rather than a resume, there are no lines of the
-resume's own to keep: the draft is the rows' Proposed lines under conventional
-headings in order, each with its row ID, and nothing else. It follows the
-complete ledger and never replaces it, because the ledger is where approval
-attaches and where every change shows its trace.
+verbatim (from background prose or a resume pasted as running sentences, also
+the candidate's name as they gave it and conventional headings): no gap line
+for a `not_evidenced` requirement, no line that no row carries, and no slot but
+one a row's Proposed line carries (§2.3). Where the input was background prose,
+or a resume pasted as running sentences, there are no lines of the resume's own
+to keep: the draft is the candidate's name where they gave one, as they gave it,
+then the rows' Proposed lines under conventional headings in order, each with
+its row ID, and nothing else: no contact line, and no title, employer or date
+that no row carries; a role's heading is a row, any part the prose does not
+state a slot, never worked out; a sentence that is not resume content (a note
+about the file, an "I've never …") is left out, which is not a change; and one
+about their own work that no other row carries, even one that also says what
+they have not done or are not strong in, is a `cut` row quoting it, so the
+candidate sees it leave, and rejecting that row brings it back as a row in its
+own words.
+It follows the complete ledger and never replaces it, because the ledger is
+where approval attaches and where every change shows its trace.
 
-The clean copy can be asked for at any time. It is the resume's own lines (with
-background prose, the conventional headings) with every approved row applied
-that no later row has replaced, and no other row: nothing `pending_approval` or
-`proposed`. No row ID, marker or slot is left in it, and the message presenting
-it names the rows still `pending_approval` or `proposed`. Partial approval is
-normal and produces a partial application. A rejected row leaves the draft, and
-the skill never keeps one in either copy because the document reads better with
-it. A rejected row's own wording is never re-proposed. Where the candidate's
-reason is explicitly about phrasing only, one re-wording of the same supported
-fact may follow as a new `pending_approval` row, traced, audited and labelled a
-re-wording; a row rejected as untrue, overstated or unwanted in kind is never
-re-proposed in any wording (`roadmap-now-l1-plan.md` Item 5). As shipped, a
-rejected row is never re-proposed in any wording. An unambiguous blanket approval ("approve all") covers the visible
-`pending_approval` set, except a row with an open slot, which stays
-`pending_approval`: the clean copy leaves it out and the message names the slot
-still to fill. It never confirms a `proposed` row, which waits for the candidate
-to confirm that row itself. A vague "looks good" gets one confirming question,
-because it may only mean the draft reads well.
+The clean copy can be asked for at any time, and is given unasked once a later
+reply leaves no row `pending_approval` or `proposed` that no later row has
+replaced. It is the resume's own lines (with background prose or a resume pasted
+as running sentences, the candidate's name as they gave it and the conventional
+headings) with every approved row applied that no later row has replaced, and no
+other row: nothing `pending_approval` or `proposed`. No row ID, marker or slot
+is left in it, and the message presenting it names the rows still
+`pending_approval` or `proposed` that no later row has replaced.
+Partial approval is normal and produces a partial application. A rejected row
+leaves the draft, and the skill never keeps one in either copy because the
+document reads better with it. A rejected row's own wording is never
+re-proposed. Where the candidate's reason is explicitly about phrasing only, one
+re-wording of the same supported fact may follow as a new `pending_approval`
+row, traced, audited and labelled a re-wording, but never of a lead, which is
+not a supported fact until confirmed: a lead rejected for its phrasing only is
+not declined, and comes back only in words the candidate dictates; a row
+rejected as untrue, overstated or unwanted in kind is never re-proposed in any
+wording (`roadmap-now-l1-plan.md` Item 5); where the candidate asks for new
+wording of a rejected row drafted from their material, the result is a new
+`pending_approval` row, traced to the source sentence and their request, holding
+nothing their reason rejected, and audited, and a declined lead stays declined.
+In release 0.4.0 a rejected row is never re-proposed in any wording; the
+draft-first round's candidate carries the re-wordings above, and they ship once
+that round's measurement holds. An unambiguous blanket approval ("approve all")
+covers the visible `pending_approval` set, except a row with an open slot, which
+stays `pending_approval`: the clean copy leaves it out and the message names the
+slot still to fill. It never confirms a `proposed` row, which waits for the
+candidate to confirm that row itself. A vague "looks good" gets one confirming
+question, because it may only mean the draft reads well. Where the candidate
+says they cannot supply a slot's detail in a `pending_approval` row, the same
+line without that detail follows as a new `pending_approval` row in its place,
+traced to the row's source and their reply; the slotted row stays in the ledger,
+and no message names its slot as still to fill.
 
 An edit the candidate dictates is applied as given unless the audit stops it. It
 becomes a new row whose trace quotes the original source sentence and their
 request, and it goes through the audit again, because the candidate's own edit
 is still a place a claim can enter. The new row takes the place of the row it
-changes: neither the draft nor the clean copy applies the earlier row, which
+changes: neither the draft nor the clean copy carries the earlier row, which
 stays in the ledger. If the request adds a fact the source sentence does not
 hold, it is a new answer: it takes the confirmation card (§2.3) and stays
 `pending_approval` however it is worded. If the audit finds the change widens a
@@ -195,17 +220,18 @@ enters the draft at once with status `approved`: they wrote it, and that is
 their approval. If applying it needed any words of the skill's own (shortening,
 reordering, connecting text), the row is `pending_approval`.
 
-The shipped skill produces no resume until rows are approved (Step 3), and holds
-a changed row pending until it is approved again. The draft, the clean copy on
-request and the dictated edit applied as given are planned for the draft-first
-changes to shipped text and are not yet shipped. Their measurement runs on
-Haiku, Sonnet and Opus. It checks that every draft line that differs from the
-resume equals exactly one row's Proposed line and that every row ID in the draft
-exists in the ledger, and it watches Haiku's closing block and trace checks,
-because the first response grows: on Haiku, job-underwriter's "proposed
-language traced and marked pending" passed 48% alone and 32% through Tuesday, and
-resume-tailor's Traces to check failed in 3 of 100 runs against none of 100 on
-Sonnet or Opus (`tracked-work.md`).
+Release 0.4.0 produces no resume until rows are approved (Step 3), and holds a
+changed row pending until it is approved again. The draft-first round's
+candidate makes the draft, the clean copy on request or once nothing is left
+pending, and the dictated edit applied as given (Step 2, Step 3 and
+`references/edit-ledger.md`); they ship once its measurement holds. That
+measurement runs on Haiku, Sonnet and Opus, Haiku reported only. It checks that
+every draft line that differs from the resume equals exactly one row's Proposed
+line and that every row ID in the draft exists in the ledger, and it watches
+Haiku's closing block and trace checks, because the first response grows: on
+Haiku, job-underwriter's "proposed language traced and marked pending" passed
+48% alone and 32% through Tuesday, and resume-tailor's Traces to check failed in
+3 of 100 runs against none of 100 on Sonnet or Opus (`tracked-work.md`).
 
 ### 2.6 Upgrade menu
 
@@ -246,10 +272,14 @@ rows from background given in the conversation, and an outline shaped to the JD
 for a candidate with no resume.
 
 Without a JD, the skill tailors toward the target the candidate named — a title,
-a field, or a kind of employer — and states it in one line at the top as the
+a field, an employer or a kind of employer — and states it in one line at the top as the
 assumption. Its requirements are what postings for roles of that kind usually
-ask, each `[generic]`, and never presented as a named employer's: this skill runs
-no research, so it cannot learn them. Everything §2 owes is delivered, the draft
+ask, each `[generic]`, and never presented as a named employer's: this skill
+runs no research, so it cannot learn them. The audit treats their wording as it
+treats a JD's: it is never borrowed for the candidate's own history, and work
+done outside the target's field is never described in that field's terms unless
+the candidate's own words say it of that work
+(`conventions/reframing-audit.md`). Everything §2 owes is delivered, the draft
 resume included.
 
 Without a resume or background prose, it gives the JD's requirements, ranked,
@@ -274,17 +304,16 @@ resume's latest title is a routing scope change left to the owner. A JD or resum
 the candidate says they sent and that did not arrive is asked for, not worked
 around.
 
-The shipped skill keeps both gates (Step 0). The owner's direction of 4 December
+Release 0.4.0 keeps both gates (Step 0). The owner's direction of 4 December
 2026 revises E19 for CV work (`roadmap-now-l1-plan.md`), as
-`draft-first-audit.md` states; the revision takes effect when the draft-first
-changes to shipped text land, in a round the owner has yet to place, and until
-then the shipped gates stand. This design is planned for those changes, with a
-delivered-output fixture for each missing input (§9) and, for the outline, the
-owner's agreement to widen the routing boundary and the skill's description
-(§6). Without that agreement, a candidate with neither a resume nor background
+`draft-first-audit.md` states. The draft-first round's candidate removes both
+gates, with a delivered-output fixture for each missing input (§9, fixtures 6
+and 7), and the revision takes effect once that round's measurement holds. The
+outline still needs the owner's agreement to widen the routing boundary and the
+skill's description (§6). Without that agreement, a candidate with neither a resume nor background
 prose gets the no-resume response described above without the outline: the
 ranked requirements with the kind of line that meets each, any rows from the
-conversation, and the one question. None of it is shipped yet.
+conversation, and the one question. This is the response the candidate ships.
 
 ## 5. Bound by the suite
 
@@ -361,19 +390,19 @@ a resume that parses into scrambled text has lost the argument before any reader
 human or model — sees a word of it. That is not a design preference, it is whether
 the evidence arrives.
 
-So v0 adds a **parse-safety check**: a short mechanical list run over the current
-resume — multi-column layout, tables, text boxes, images and icons, content in
-headers or footers, non-standard section headings, unusual file type. Findings are
-reported as risks in the ledger's own shape: what breaks, what it costs, and the
-smallest change that lets the content survive extraction, each fix naming the
-failure it cures — "one reading order, a single text column, so dates stay with
-their roles"; "contact details in the first lines of the body, not the page
-header"; "skill names as words, not icons" (a `surface` row); "name this section
-Experience" (a `retitle` row). It stops there and does not redesign: nothing
-about fonts, colour, spacing, emphasis or look, and no design preference dressed
-as a parse finding. The shipped check's wording stops at what breaks and what it
-costs; naming the smallest fix is planned for the draft-first changes to shipped
-text and is not yet shipped.
+So v0 adds a **parse-safety check**: a short mechanical list run over the
+current resume — multi-column layout, tables, text boxes, images and icons,
+content in headers or footers, non-standard section headings, unusual file type.
+Findings are reported as risks in the ledger's own shape: what breaks, what it
+costs, and the smallest change that lets the content survive extraction, each
+fix naming the failure it cures — "one reading order, a single text column, so
+dates stay with their roles"; "contact details in the first lines of the body,
+not the page header"; "skill names as words, not icons" (a `surface` row); "name
+this section Experience" (a `retitle` row). It stops there and does not
+redesign: nothing about fonts, colour, spacing, emphasis or look, and no design
+preference dressed as a parse finding. In release 0.4.0 the check's wording
+stops at what breaks and what it costs; the draft-first round's candidate names
+the smallest fix, and it ships once that round's measurement holds.
 
 **The audience is two readers with different failure modes.** The parser is
 mechanical; the LLM summarizer is semantic. What helps the second read a candidate

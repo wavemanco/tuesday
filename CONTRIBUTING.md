@@ -651,7 +651,7 @@ or a link's read-when clause is right; the routing measurement and review hold
 those.
 
 `--only builds` holds the Claude Code builds, which `ci/package.py` writes beside
-the `.skill` files. In `dist/claude-code/` and in the plugin's `skills/`, each
+`dist/tuesday.skill`. In `dist/claude-code/` and in the plugin's `skills/`, each
 module's SKILL.md is its source with one line added inside the frontmatter,
 `disable-model-invocation: true`, and Tuesday's is its source unchanged.
 That line ships nowhere else: no file under `skills/`, and no `.skill` file, since
@@ -660,9 +660,9 @@ a claude.ai upload refuses the key. Tuesday's build, in both trees and in
 `dist/claude-code/` file for file; the plugin manifest names the plugin
 `tuesday` with a description and the version `MEASURED_TUESDAY` records; and
 the marketplace file lists it, under the manifest's name, from the plugin's
-folder. That every built file is current is the package group's. What it does
-not read: whether Claude Code loads the plugin; `claude plugin validate` and a
-session do.
+folder. That every built file is current, and that `dist/` holds no other
+`.skill` file, is the package group's. What it does not read: whether Claude
+Code loads the plugin; `claude plugin validate` and a session do.
 
 ## Structural rules
 
@@ -674,5 +674,6 @@ session do.
   every mirror from its canonical file and Tuesday's references/ from the
   modules; `--check` reports what is out of date.
 - Every skill upholds the standalone invariant (interaction-grammar.md §1).
-- Every skill folder carries its own LICENSE copy, so packaged .skill files
-  and zips remain self-describing when they travel detached from the repo.
+- Every skill folder carries its own LICENSE copy, so `dist/tuesday.skill` and
+  the built skill folders remain self-describing when they travel detached from
+  the repo.

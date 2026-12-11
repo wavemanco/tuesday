@@ -12,9 +12,10 @@ Run one group:       python ci/check_skills.py --only mirrors
 Groups (each is described, with what it does not read, in CONTRIBUTING.md):
   frontmatter  SKILL.md frontmatter is present, well-formed, and within the
                limits the Skills API enforces on upload
-  package      each dist/<skill>.skill matches its source, is rooted at the
-               skill folder, and excludes evals/; the Claude Code builds and
-               the marketplace file are what ci/package.py writes
+  package      dist/tuesday.skill, the one claude.ai upload, matches its source,
+               is rooted at the skill folder, and excludes evals/, and dist/
+               holds no other .skill file; the Claude Code builds and the
+               marketplace file are what ci/package.py writes
   mirrors      every references/ mirror is byte-identical to its canonical
                file once the synced-from header is stripped
   evals        every evals JSON parses, its clauses expand, and it carries the
@@ -118,8 +119,8 @@ NO_OUTPUT_OF_ITS_OWN = ("it delivers no output of its own: a turn's output is on
                         "declarations in that module's playbook, a copy of the module's SKILL.md body")
 HUB_EXEMPT = {
     "evals": "what it does is choose a module, which no one skill's fixtures can test; its evals are the "
-             "suite's routing cases (evals/suite-routing.json, evals/suite-explicit.json), run with "
-             "run_routing.py --arm tuesday, and a fixture file of its own would be run by nothing",
+             "suite's routing cases (evals/suite-routing.json, evals/suite-explicit.json, evals/routing-r2.json), "
+             "run with run_routing.py --arm tuesday, and a fixture file of its own would be run by nothing",
     "parameters": NO_OUTPUT_OF_ITS_OWN,
     "columns": NO_OUTPUT_OF_ITS_OWN,
     "watch-out": NO_OUTPUT_OF_ITS_OWN,
@@ -265,9 +266,12 @@ def packaged_files(skill: Path) -> set[str]:
     return included
 
 
+# The claude.ai upload (README.md, "Install"): Tuesday alone, which runs each module from its own
+# references/. Tuesday ships as one product, so no module has a .skill package of its own.
+UPLOAD = DIST / f"{sync.HUB_NAME}.skill"
 # The Claude Code builds (README.md, "Install"): the personal install, each skill folder to
-# copy into ~/.claude/skills/; and the plugin, those same folders under skills/ beside a
-# manifest, listed by the marketplace file at the repository root.
+# copy into ~/.claude/skills/, or into a project's .claude/skills/; and the plugin, those same
+# folders under skills/ beside a manifest, listed by the marketplace file at the repository root.
 CLAUDE_CODE = DIST / "claude-code"
 PLUGIN = DIST / "plugin" / sync.HUB_NAME
 MARKETPLACE = REPO / ".claude-plugin" / "marketplace.json"
@@ -296,16 +300,18 @@ MEASURED_HASHES = [key for key in MEASURED_TUESDAY if key.endswith("_sha256")]
 PLUGIN_MANIFEST = {
     "name": sync.HUB_NAME,
     "version": MEASURED_TUESDAY["plugin_version"],
-    "description": "Applicant-side job search on evidence: Tuesday runs the module a request needs, "
-                   "job-underwriter (whether to apply), resume-tailor (a resume tailored to a role) "
-                   "or mock-interview (interview prep and drills), each also its own command.",
+    "description": "Job-hunt support, from applications to interviews. Tuesday tells you whether a job is worth "
+                   "applying for, tailors your resume or CV to it, and gets you ready for the interview, with a "
+                   "practice run if you want one. Everything rests on what you have actually done, and your final "
+                   "resume holds only the edits you approve.",
 }
 # The marketplace's name is what a user types after `@`, and a user registers one marketplace per
 # name, so it is the repository's owner and name rather than a word another author might pick
 # (Claude Code's plugin-marketplaces docs).
 MARKETPLACE_FILE = {
     "name": "wavemanco-tuesday",
-    "description": "Tuesday, an applicant-side evidence system for job seekers, as a Claude Code plugin.",
+    "description": "Tuesday, job-hunt support from applications to interviews: whether to apply, your resume or CV "
+                   "tailored to the job, and interview prep, as a Claude Code plugin.",
     "owner": {"name": "moondocksaint"},
     "plugins": [{"name": sync.HUB_NAME, "source": f"./{PLUGIN.relative_to(REPO).as_posix()}"}],
 }
@@ -318,8 +324,9 @@ def as_json(data: dict) -> bytes:
 def builds() -> dict[str, bytes]:
     """Every file of the Claude Code builds and the marketplace file, by repository path.
 
-    A skill is built from the files its .skill package carries (packaged_files); a
-    module's SKILL.md gains the hiding line (sync.hide) and the front door's is unchanged.
+    A skill is built from the files it ships (packaged_files), the files dist/tuesday.skill
+    carries for Tuesday; a module's SKILL.md gains the hiding line (sync.hide) and the front
+    door's is unchanged.
     The plugin's skills/ holds the same folders as dist/claude-code/.
     """
     out: dict[str, bytes] = {}
@@ -353,6 +360,11 @@ def built_files() -> dict[str, bytes]:
 
 
 def check_package() -> None:
+    """The builds are what ci/package.py writes from the sources as they are now: the Claude Code
+    builds and the marketplace file, file for file, and dist/tuesday.skill, the claude.ai upload,
+    a zip rooted at Tuesday's folder that carries exactly the files Tuesday ships, each its source
+    byte for byte, and no evals/. Tuesday is one product: no other .skill file is in dist/, so a
+    module's package left behind, which nothing builds any more, fails."""
     group = "package"
     wanted, found = builds(), built_files()
     for name in sorted(set(wanted) | set(found)):
@@ -361,41 +373,49 @@ def check_package() -> None:
             fail(group, f"{name} {state} — run python ci/package.py")
     if all(found.get(n) == wanted.get(n) for n in set(wanted) | set(found)):
         ok(group, f"the Claude Code builds and the marketplace file are what ci/package.py writes, {len(wanted)} files")
-    for skill in skills():
-        artifact = DIST / f"{skill.name}.skill"
-        if not artifact.exists():
-            fail(group, f"{skill.name}: dist/{skill.name}.skill is missing — rebuild before committing")
-            continue
 
-        with zipfile.ZipFile(artifact) as archive:
-            entries = set(archive.namelist())
+    upload = UPLOAD.relative_to(REPO).as_posix()
+    strays = sorted(p.relative_to(REPO).as_posix() for p in DIST.glob("*.skill") if p != UPLOAD)
+    for stray in strays:
+        fail(group, f"{stray} is not a build: the one claude.ai upload is {upload}, Tuesday with every "
+                    f"module inside it — delete it")
+    if not strays:
+        ok(group, f"dist/ holds no .skill file but {upload}")
 
-            rooted = [n for n in entries if not n.startswith(f"{skill.name}/")]
-            if rooted:
-                fail(group, f"{skill.name}: zip root must be the skill folder; stray: {sorted(rooted)[:3]}")
+    skill = SKILLS_DIR / sync.HUB_NAME
+    if not UPLOAD.exists():
+        fail(group, f"{skill.name}: {upload} is missing — run python ci/package.py")
+        return
 
-            leaked = sorted(n for n in entries if f"/{next(iter(ROOT_EXCLUDED))}/" in n)
-            if leaked:
-                fail(group, f"{skill.name}: evals/ must be excluded from the package: {leaked[:3]}")
+    with zipfile.ZipFile(UPLOAD) as archive:
+        entries = set(archive.namelist())
 
-            expected = packaged_files(skill)
-            missing = sorted(expected - entries)
-            extra = sorted(entries - expected)
-            if missing:
-                fail(group, f"{skill.name}: source files absent from the build: {missing[:3]}")
-            if extra:
-                fail(group, f"{skill.name}: build carries files not in source: {extra[:3]}")
+        rooted = [n for n in entries if not n.startswith(f"{skill.name}/")]
+        if rooted:
+            fail(group, f"{skill.name}: zip root must be the skill folder; stray: {sorted(rooted)[:3]}")
 
-            stale = []
-            for name in sorted(expected & entries):
-                built = hashlib.sha256(archive.read(name)).hexdigest()
-                source = hashlib.sha256((SKILLS_DIR / name).read_bytes()).hexdigest()
-                if built != source:
-                    stale.append(name)
-            if stale:
-                fail(group, f"{skill.name}: build is stale against source: {stale[:3]}")
-            elif not missing and not extra and not rooted and not leaked:
-                ok(group, f"{skill.name}.skill matches source ({len(entries)} entries)")
+        leaked = sorted(n for n in entries if f"/{next(iter(ROOT_EXCLUDED))}/" in n)
+        if leaked:
+            fail(group, f"{skill.name}: evals/ must be excluded from the package: {leaked[:3]}")
+
+        expected = packaged_files(skill)
+        missing = sorted(expected - entries)
+        extra = sorted(entries - expected)
+        if missing:
+            fail(group, f"{skill.name}: source files absent from the build: {missing[:3]}")
+        if extra:
+            fail(group, f"{skill.name}: build carries files not in source: {extra[:3]}")
+
+        stale = []
+        for name in sorted(expected & entries):
+            built = hashlib.sha256(archive.read(name)).hexdigest()
+            source = hashlib.sha256((SKILLS_DIR / name).read_bytes()).hexdigest()
+            if built != source:
+                stale.append(name)
+        if stale:
+            fail(group, f"{skill.name}: build is stale against source: {stale[:3]}")
+        elif not missing and not extra and not rooted and not leaked:
+            ok(group, f"{UPLOAD.name} matches source ({len(entries)} entries)")
 
 
 def check_mirrors() -> None:
@@ -572,20 +592,64 @@ def check_evals() -> None:
         except json.JSONDecodeError as exc:
             fail(group, f"evals/suite-routing.json does not parse: {exc}")
             return
-        routes = set(spec.get("routes", []))
         installed = {s.name for s in modules()}
-        if not installed <= routes:
-            fail(group, f"suite-routing routes {sorted(routes)} do not cover every skill: {sorted(installed)}")
-        for case in spec.get("cases", []):
-            if case.get("expected") not in routes:
-                fail(group, f"suite-routing case {case.get('id')}: expected '{case.get('expected')}' is not a declared route")
-            if case.get("expected") == "either":
-                sib = case.get("siblings")
-                if not (isinstance(sib, list) and len(set(sib)) >= 2 and set(sib) <= installed):
-                    fail(group, f"suite-routing case {case.get('id')}: an 'either' case must list the two or more "
-                                f"installed skills it spans as 'siblings', got {sib!r}")
-        ok(group, f"suite-routing: {len(spec.get('cases', []))} case(s) over routes {sorted(routes)}")
+        check_routing_cases(group, "suite-routing", spec, installed)
         check_routing_variants(group, spec, installed)
+        check_routing_extra(group, spec, installed)
+
+
+def check_routing_cases(group: str, label: str, spec: dict, installed: set[str]) -> None:
+    """A routing case file's routes cover every installed module, each case expects a
+    declared route, and an 'either' case lists the two or more installed skills it spans."""
+    routes = set(spec.get("routes", []))
+    if not installed <= routes:
+        fail(group, f"{label} routes {sorted(routes)} do not cover every skill: {sorted(installed)}")
+    for case in spec.get("cases", []):
+        if case.get("expected") not in routes:
+            fail(group, f"{label} case {case.get('id')}: expected '{case.get('expected')}' is not a declared route")
+        if case.get("expected") == "either":
+            sib = case.get("siblings")
+            if not (isinstance(sib, list) and len(set(sib)) >= 2 and set(sib) <= installed):
+                fail(group, f"{label} case {case.get('id')}: an 'either' case must list the two or more "
+                            f"installed skills it spans as 'siblings', got {sib!r}")
+    ok(group, f"{label}: {len(spec.get('cases', []))} case(s) over routes {sorted(routes)}")
+
+
+# Round 2's routing cases (evals/README.md, beside `--cases`): run through Tuesday on their
+# own, held to the suite's route rules, with ids no other case file uses, so a result names
+# one case.
+ROUTING_EXTRA = "routing-r2.json"
+ROUTING_OTHERS = ["suite-explicit.json", "routing-arm-b.json", "routing-arm-c.json"]
+
+
+def check_routing_extra(group: str, suite: dict, installed: set[str]) -> None:
+    """evals/routing-r2.json, held to check_routing_cases, its ids unique and clear of every
+    other routing case file's."""
+    path = REPO / "evals" / ROUTING_EXTRA
+    if not path.exists():
+        fail(group, f"evals/{ROUTING_EXTRA} is missing: Round 2's routing cases (evals/README.md)")
+        return
+    try:
+        spec = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        fail(group, f"evals/{ROUTING_EXTRA} does not parse: {exc}")
+        return
+    check_routing_cases(group, f"evals/{ROUTING_EXTRA}", spec, installed)
+    taken = {c.get("id"): "suite-routing.json" for c in suite.get("cases", [])}
+    for name in ROUTING_OTHERS:
+        other = REPO / "evals" / name
+        try:
+            cases = json.loads(other.read_text(encoding="utf-8")).get("cases", [])
+        except (OSError, json.JSONDecodeError):
+            continue   # its own check reports it
+        for case in cases:
+            taken.setdefault(case.get("id"), name)
+    ids = [c.get("id") for c in spec.get("cases", [])]
+    for n in sorted({i for i in ids if ids.count(i) > 1}, key=str):
+        fail(group, f"evals/{ROUTING_EXTRA} case {n}: its id is used more than once in the file")
+    for n in ids:
+        if n in taken:
+            fail(group, f"evals/{ROUTING_EXTRA} case {n}: its id collides with a case in evals/{taken[n]}")
 
 
 def check_routing_variants(group: str, suite: dict, installed: set[str]) -> None:
@@ -3773,7 +3837,7 @@ def check_builds() -> None:
             if name != folder.name:
                 fail(group, f"{rel}/{folder.name}/ holds a skill named {name!r}: a skill folder is named as its `name`")
 
-    hub_skill = DIST / f"{sync.HUB_NAME}.skill"
+    hub_skill = UPLOAD
     if hub_skill.is_file():
         with zipfile.ZipFile(hub_skill) as archive:
             extra = sorted(n for n in archive.namelist() if not n.endswith("/")
