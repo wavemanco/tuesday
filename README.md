@@ -136,7 +136,7 @@ Coherence lives in [`conventions/`](conventions/), the rules every skill shares.
 ```
 conventions/        the shared rules every skill follows
 skills/<name>/      one self-contained folder per skill: SKILL.md, references/ and, in a module, evals/; Tuesday's references/ are generated
-evals/              suite-level tests: routing between skills, which no single skill can test, and the harness for each skill's own test cases
+evals/              suite-level tests: routing between skills, which no single skill can test, the harness for each skill's own test cases, and a release's hand checks
 ci/                 repository checks, standard-library only, with their own self-test
 dist/               built installables: tuesday.skill for claude.ai, the Claude Code builds and the plugin
 .claude-plugin/     the marketplace file that lists the plugin
