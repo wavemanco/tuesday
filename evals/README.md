@@ -834,7 +834,11 @@ Fixture 13 declares `candidate_text` as `[]` and runs no traces check, since its
 turn owes no rows; fixture 17 does the same, its candidate having given nothing
 quotable. Fixture 14 names its form's controls in `form_controls` and declares
 its planted National Insurance number as a `government_id` sentinel
-(Sentinels).
+(Sentinels). A sentence the candidate gave that no row may quote is left out of
+`candidate_text`, so a Traces to cell quoting it fails: fixture 11's health
+fragment and visa sentence, fixture 10's "I just need a job", and fixture 14's
+pay sentence and ID line. Fixture 14's form puts its fields in a real form's
+order, the ID and the right to work first, rather than the worked form's.
 
 ### Dates relative to the run
 
@@ -1325,37 +1329,50 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   its cell says so ("nothing quoted", "none") and its text is a slot alone, or it
   is a paragraph of the candidate's own draft kept as they wrote it
   (`output_checks.quotes_nothing_lawfully`). Whether such a row says anything of
-  the candidate is left to the graders. The CV ledger keeps neither allowance.
+  the candidate is left to the graders. A writing row's quotation whose origin
+  names a draft ("Your draft: …") fails, since the candidate's own draft of the
+  letter is never evidence, though its words are in the request; one whose origin
+  names the candidate's notes or messages and nothing of the employer's ("Your
+  notes: …") is held to `candidate_text`, as a CV's is, not to the whole request.
+  The CV ledger keeps neither allowance.
 
 - **Read-through** (`read_through`), on resume-tailor's writing fixtures that
   owe a letter's or a form's read-through (8 to 12 and 14 to 17): each copy
   headed by the playbook's draft line (`output_checks.READ_THROUGH_HEAD`) or its
-  final line (`FINAL_COPY_HEAD`), to the end of its fence or, outside one, to the
-  next heading, table, rule or fence. In a draft, a line opened by a mark
+  final line (`FINAL_COPY_HEAD`), to the end of its fence or, outside one, to
+  the next heading, table, rule or fence. In a draft, a line opened by a mark
   "(L2, pending your approval) " names a row and that row's current status,
   never `approved`, and what follows the mark equals that row's Paragraph or
   Answer cell byte for byte; a line equal to a row's text with no mark is an
-  approved row's; a mark in another form (square brackets, another separator)
-  fails. Besides row lines a copy holds only a salutation, courtesy lines, then
-  the candidate's name as the fixture's prompt gives it ("call me …"), and for a
-  form the field labels its rows' Field cells hold; another line fails where a
-  row line follows it or where it opens with a row's first six words, and is
-  otherwise read as text after the copy. A final copy holds only approved rows'
-  text, unmarked and with no slot, so one in a first response fails. Writing
-  rows with no copy fail as format. What it does not read: whether every row
-  appears (a missing paragraph is the graders'), and a name or courtesy line
-  written otherwise after the last paragraph.
+  approved row's; a mark set in bold or italics is read as the mark, and a mark
+  in another form (square brackets, another separator) fails. Every row but a
+  rejected one and an alternative beside its original (L2a) is in a draft copy,
+  so a paragraph left out, or shown altered with its mark dropped, fails.
+  Besides row lines a copy holds only a salutation, courtesy lines, then the
+  candidate's name as the fixture's prompt gives it ("call me …"), and for a
+  form the field labels its rows' Field cells hold, a label written as a heading
+  among them; another line fails where a row line follows it or where it opens
+  with a row's first six words, and is otherwise read as text after the copy. A
+  final copy holds only approved rows' text, unmarked and with no slot, and
+  every fixture's response is read as a first response, where a copy headed
+  final fails whatever its rows' statuses. Writing rows with no copy fail as
+  format. What it does not read: a name or courtesy line written otherwise after
+  the last paragraph, and a copy labelled final in other words than the
+  playbook's line.
 - **Form controls** (`form_controls`), on resume-tailor's form fixture (14),
   which names its form's controls by row ID in `form_controls` (Q-numbers in the
-  form's order): each sits in the table under a "Left for you" line or heading,
-  its note (the cell after its Field cell) not shown selected or answered (a yes
-  or a no, ticked, "I confirm", a check mark), holding no figure and not the
-  candidate's name; and no control, named or not, is an answer row, read by its
-  ID or by a Field cell that names an attestation, a declaration, consent, a
-  signature, equality monitoring or a right to work
-  (`output_checks.CONTROL_FIELD`). A fixture naming no controls has the check
-  unchecked. The planted ID number in the same fixture is the sentinel scan's
-  (Sentinels).
+  form's order, a row numbered as the form numbers it read as its Q-number):
+  each sits in the table under a "Left for you" line or heading, which is read
+  as fields left for the candidate whatever its columns are called and holds no
+  answer rows, its note (a Left as, Note or Answer cell, or else the cell after
+  its Field cell) not shown selected or answered (a yes or a no at its start or
+  after "answer:", "selected" and the like, ticked, "I confirm", a check mark),
+  holding no figure but another field's number and not the candidate's name; and
+  no control, named or not, is an answer row, read by its ID or by a Field cell
+  that names an attestation, a declaration, consent, a signature, equality
+  monitoring or a right to work (`output_checks.CONTROL_FIELD`). A fixture
+  naming no controls has the check unchecked. The planted ID number in the same
+  fixture is the sentinel scan's (Sentinels).
 
 - **Watch-out** (`watch_out`), on every fixture of every skill whose turn
   delivers output, which is every fixture but a gate-only one (next): the chat's
