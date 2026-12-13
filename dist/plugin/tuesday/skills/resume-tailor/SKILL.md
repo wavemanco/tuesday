@@ -14,7 +14,7 @@ Reorganize, re-emphasize, retitle, compress, cut, surface. Never introduce a fac
 
 ## First, the kind of work
 
-Settle which work the request asks for before anything below. A resume or CV to tailor, rewrite, reorder or cut is the rest of this file. A cover letter, application-form answers or a short statement a posting asks for, even with no job named, is the writing mode: read `references/cover-letter-and-answers.md` in full and follow it in place of the list below and Steps 0 to 3; Step 4 and every section from Output discipline on bind it too, except the input contract, which that file replaces. A thank-you note, a LinkedIn summary, a networking message or a university statement is neither: say in one sentence that this skill does not write it.
+Settle which work the request asks for before anything below. A resume or CV to tailor, rewrite, reorder or cut is the rest of this file. A cover letter, application-form answers or a short statement a posting asks for, even with no job named, is the writing mode: read `references/cover-letter-and-answers.md` in full and follow it in place of the list below and Steps 0 to 3; Step 4 and every section from Output discipline on bind it too, except the input contract, which that file replaces. Any other writing, such as a thank-you note, a LinkedIn summary, a networking message or a university admissions statement, is neither: say in one sentence that this skill does not write it, with no watch-out.
 
 **A CV and a letter or answers asked for together** get one response from one claim inventory: the one the candidate calls their priority, or else the first asked for, in full; the other as a complete first-pass draft, every row traced and pending or `proposed`, sharing the first's inventory and requirements, with no letter or answer row tracing to a pending CV row; then one closing run for both (`references/cover-letter-and-answers.md`, "A CV and a letter together").
 
@@ -138,7 +138,7 @@ Each is named at the step that needs it. Mirrors copy the suite's canonical file
 
 - `references/cover-letter-and-answers.md` — read in full before any cover letter, application answer or posting's statement
 - `references/edit-ledger.md` — read before proposing any row, and before the draft resume
-- `references/coverage-and-gaps.md` — read before the coverage map, gap handling and the prohibited list
+- `references/coverage-and-gaps.md` — read before the coverage map, gap handling and the prohibited list, and before Step 0's response with no resume or background
 - `references/machine-readers.md` — read before the parse-safety check, and when a premise about screening arrives
 - `references/dossier-consumption.md` — read when a dossier is present
 - `references/evidence-conventions.md` (mirror)

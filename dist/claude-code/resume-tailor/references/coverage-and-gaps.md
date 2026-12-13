@@ -188,8 +188,8 @@ Carried in every delivery, not only when something was refused. It holds:
 
 **For a letter or an answer** (`references/cover-letter-and-answers.md`), the list is in two parts, kept apart:
 
-- **Not written, in any wording** — the claims the posting invites that the evidence cannot support, a declined lead, anything a recall prompt failed to confirm, a dossier's prohibited claims and rejected inferences, a disclosure the candidate refused, and any entry whose reason does not say that the wording alone was the problem, such as an older entry with no reason.
-- **Wording you turned down** — words the candidate explicitly declined while the fact stands: a row rejected for its phrasing only ("I don't like how that sounds"), or words they asked not to be used. Those words never return. Only here may the fact come back in other words, and only where a sentence of their own material supports it apart from the declined words: one new row, traced to that sentence, audited, `pending your approval` and labelled a re-wording.
+- **Not written, in any wording** — the claims the posting invites that the evidence cannot support (with no resume or background, none, as above), a declined lead, anything a recall prompt failed to confirm, a dossier's prohibited claims and rejected inferences, a disclosure the candidate refused, and any entry whose reason does not say that the wording alone was the problem, such as an older entry with no reason.
+- **Wording you turned down** — words the candidate explicitly declined while the fact stands: a row rejected for its phrasing only ("I don't like how that sounds"), or words they asked not to be used. Those words never return. Only here may the fact come back in other words, and only where a sentence of their own material supports it apart from the declined words: one new row, traced to that sentence, audited, `pending your approval` (`proposed` for a reason or a motive) and labelled a re-wording.
 
 ```text
 Not written, and why:

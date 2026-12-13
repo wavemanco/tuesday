@@ -80,7 +80,7 @@ row of the ledger is a line the candidate will say about their own past.
 
 ## A worked ledger
 
-Halima, a grants officer of six years at a regional foundation, targeting a
+Halima, a grants officer at a regional foundation, targeting a
 programme-manager role at a larger funder. The example sits in a domain none of
 this skill's fixtures uses: its earlier version quoted the same candidate one of
 them is built on, so a clean room graded that fixture with the answer key
