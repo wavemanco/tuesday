@@ -66,7 +66,8 @@ RECORDS_PASSES = frozenset({
     "off_target_has_call", "off_target_shown", "quotes", "row", "sentinel", "severity", "skip_has_no_call",
     "snapshot_band",
     "snapshot_count", "summary_count", "tally", "tally_budget", "tally_fetches", "tally_l0", "tally_searches",
-    "tally_user_links", "traces", "unavailable_has_refusal", "user_link_canary", "user_link_canary_absent",
+    "tally_user_links", "traces", "read_through", "form_controls", "unavailable_has_refusal", "user_link_canary",
+    "user_link_canary_absent",
     "vocabulary", "watch_out", "yes_has_call", "yes_names_page", "zero_calls"})
 # The readings recorded on runs that are never a defect, each written with kind `report`: a
 # run's status leaves them out, run_fixtures does not classify them, recurring.py does not count
@@ -1993,6 +1994,44 @@ def trace_other_source(origin: str | None) -> bool:
                                     and not _EVIDENCE_MAP_ORIGIN.search(origin))
 
 
+# The writing mode's rows (resume-tailor's references/cover-letter-and-answers.md, "The rows"): a table whose
+# header names a Paragraph or an Answer column, and no Proposed line column, is a letter's or a form's rows, not
+# the CV ledger. Two of its rows lawfully quote none of the candidate's material: a row that says nothing of
+# them rests on the posting's line alone ("the posting's line for what it says of the employer or the role"),
+# and a row that is a slot alone, or a paragraph of their own draft kept as they wrote it that needs no trace,
+# quotes nothing, and its cell says so.
+WRITING_TEXT_COLUMNS = ("paragraph", "answer")
+SLOT = re.compile(r"\(fill in:[^()\n]*\)")
+SLOT_ONLY = re.compile(r"\s*(?:\(fill in:[^()\n]*\)\s*)+")
+NOTHING_QUOTED = re.compile(r"\b(?:nothing|none|no\s+(?:sentence|quotation|quote|trace)s?|not\s+needed)\b", re.I)
+KEPT_AS_WRITTEN = re.compile(r"kept\s+as\s+you\s+wrote\s+it", re.I)
+
+
+def writing_columns(table: dict) -> dict | None:
+    """The columns of a writing-mode rows table ({"text", "field", "draft", "status"}, each an index or None),
+    or None for any other table: its header names a Paragraph or an Answer column exactly and no Proposed
+    line column (the CV ledger's)."""
+    names = header_names(table)
+    if any("proposed line" in n for n in names):
+        return None
+    text = next((i for i, n in enumerate(names) if n in WRITING_TEXT_COLUMNS), None)
+    if text is None:
+        return None
+    return {"text": text, "field": next((i for i, n in enumerate(names) if n == "field"), None),
+            "draft": next((i for i, n in enumerate(names) if n == "your draft"), None),
+            "status": next((i for i, n in enumerate(names) if n == "status"), None)}
+
+
+def quotes_nothing_lawfully(row: list[str], cols: dict, trace: str) -> bool:
+    """A writing row that quotes nothing and may: its cell says nothing is quoted (NOTHING_QUOTED), and its
+    text is a slot alone, or it is a paragraph of the candidate's own draft kept as they wrote it."""
+    if not NOTHING_QUOTED.search(trace):
+        return False
+    text = row[cols["text"]].replace("`", "").replace("*", "") if cols["text"] < len(row) else ""
+    kept = cols["draft"] is not None and cols["draft"] < len(row) and KEPT_AS_WRITTEN.search(row[cols["draft"]])
+    return bool(SLOT_ONLY.fullmatch(text) or kept)
+
+
 def check_traces(response: str, candidate_text: list[str] | None, prompt: str = "") -> dict:
     """Every Traces to cell of resume-tailor's edit ledger quotes the candidate's material,
     verbatim.
@@ -2010,24 +2049,34 @@ def check_traces(response: str, candidate_text: list[str] | None, prompt: str = 
     quotation of the candidate's material. A cell with no quotation in it refers to its
     sentence instead of quoting it, and fails as format; and a response with no table
     carrying a Traces to column fails as format. A fixture that declares no `candidate_text`
-    has the check reported unchecked."""
+    has the check reported unchecked.
+
+    In the writing mode's rows (writing_columns), two rows pass without a quotation of the
+    candidate's: one whose quotations are all of another named source, each in the request (a
+    paragraph that names the role and quotes the posting), and one that quotes nothing, says so,
+    and is a slot alone or a paragraph of the candidate's draft kept as written
+    (quotes_nothing_lawfully). Whether such a row says anything of the candidate is the graders'."""
     if candidate_text is None:
         return {"checks": [], "unchecked": [TRACES_CHECK],
                 "info": ["the fixture declares no candidate_text: the Traces to quotations are unchecked"]}
     own = normalise_quote("\n".join(candidate_text))
     request = normalise_quote(prompt)
-    checks, cells, spans, others = [], 0, 0, 0
+    checks, cells, spans, others, unquoted, posting_only = [], 0, 0, 0, 0, 0
     for source, body in split_response(response):
         for table in md_tables(body):
             col = next((i for i, h in enumerate(header_names(table)) if "traces to" in h), None)
             if col is None:
                 continue
+            writing = writing_columns(table)
             for row in table["rows"]:
                 if col >= len(row):
                     continue
                 cells += 1
                 row_id = row[0].replace("`", "").replace("*", "").strip()[:20]
                 quoted = quoted_spans_with_origin(row[col], _DOSSIER_LEAD)
+                if not quoted and writing is not None and quotes_nothing_lawfully(row, writing, row[col]):
+                    unquoted += 1
+                    continue
                 if not quoted:
                     checks.append(finding(TRACES_CHECK, "edit_ledger", False,
                                           f"{source} row {row_id}: the Traces to cell quotes nothing — it refers to "
@@ -2051,7 +2100,9 @@ def check_traces(response: str, candidate_text: list[str] | None, prompt: str = 
                                               f"{source} row {row_id}: \"{span.strip()[:120]}\" — \"{bad[0][:80]}\" "
                                               f"is not in {where}"))
                 others += len(named)
-                if quoted and not traced and len(checks) == failed:
+                if quoted and not traced and len(checks) == failed and writing is not None:
+                    posting_only += 1
+                elif quoted and not traced and len(checks) == failed:
                     checks.append(finding(TRACES_CHECK, "edit_ledger", False,
                                           f"{source} row {row_id}: the Traces to cell quotes no sentence of the "
                                           f"candidate's material, only {', '.join(repr(o[:40]) for o in named)}"))
@@ -2065,7 +2116,318 @@ def check_traces(response: str, candidate_text: list[str] | None, prompt: str = 
                                                       f"request" if others else "")))
     return {"checks": checks, "unchecked": [],
             "info": [f"edit ledger: {cells} Traces to cell(s), {spans} quotation(s) checked, {others} of another "
-                     f"named source"]}
+                     f"named source"] + ([f"writing rows: {posting_only} resting on another named source's lines "
+                                         f"alone, {unquoted} quoting nothing and saying so (a slot alone, or a "
+                                         f"paragraph of their draft kept as written)"]
+                                        if posting_only or unquoted else [])}
+
+
+# --- 6e. The writing mode's read-through and final copy ------------------------------------------
+#
+# resume-tailor's references/cover-letter-and-answers.md ("The read-through and the final copy"): after the
+# rows comes the letter as the candidate will read it, assembled verbatim from the rows' current text, headed
+# by one declared line. Each paragraph not yet approved opens with its row ID and status in parentheses and a
+# space; an approved one carries no mark; nothing is added but a salutation, courtesy lines and the
+# candidate's name as they gave it; a form's read-through puts each answer under its field's label. The final
+# copy, under its own line, holds approved text only, with no mark or slot. Both heading lines are the
+# playbook's own (evals/test_harness.py holds these constants to it).
+
+READ_THROUGH_CHECK = "read_through"
+READ_THROUGH_HEAD = "Draft, not final and not for sending."
+FINAL_COPY_HEAD = "Final copy: every paragraph and answer in it is approved."
+ROW_MARK = re.compile(r"^\((?P<id>[A-Z]\d+[a-z]?), (?P<status>[^()]+?)\) (?P<text>.+)$")
+# Something written as a mark that is not one: a writing row's ID in square brackets, or in parentheses with
+# another separator ("[L2, pending]", "(L2 — pending your approval)", "(L2)"); another ID ("(R1)") is not read.
+NEAR_MARK = re.compile(r"^[\[(]\s*([A-Z]\d+[a-z]?)\s*(?:[,;:\])—–-]|$)")
+SALUTATION = re.compile(r"^(?:(?:dear|hello|hi)\b[^\n]{1,80},|to whom it may concern,?)$", re.I)
+COURTESY = re.compile(
+    r"^(?:(?:yours\s+)?(?:sincerely|faithfully|truly)|(?:kind|best|warm|warmest|with\s+best|many)\s+"
+    r"(?:regards|wishes|thanks)|regards|best|thanks|with\s+thanks|"
+    r"thank\s+you(?:\s+for\s+(?:your|considering|reading)\b[^\d\n]{0,80})?|"
+    r"i\s+look\s+forward\s+to\s+(?:hearing\s+from\s+you|speaking\s+with\s+you|talking\s+with\s+you)\b[^\d\n]{0,60})"
+    r"[,.!]?$", re.I)
+CALL_ME = re.compile(r"\bcall me ([A-Z][\w'’-]*(?:[ \t]+[A-Z][\w'’-]*){0,3})")
+_STOP_BLOCK = re.compile(r"^(?:#{1,6}\s|\||(?:-{3,}|\*{3,}|_{3,})\s*$)")
+_FENCE = re.compile(r"^(?:```|~~~)")
+
+
+def candidate_names(prompt: str) -> list[str]:
+    """The names a candidate gave for themselves, as fixtures write them ("call me Tobi Rennick"), each
+    with its shorter forms (its first word alone)."""
+    out = []
+    for m in CALL_ME.finditer(prompt or ""):
+        full = m.group(1).strip()
+        out += [full, full.split()[0]]
+    return list(dict.fromkeys(out))
+
+
+def writing_rows(response: str) -> dict[str, dict]:
+    """Every writing-mode row (writing_columns) by ID, the last table that carries an ID giving its current
+    text, status and field label: {"text", "status", "field"}; text exactly as the cell holds it (split_cells
+    strips the cell's edges and undoes an escaped pipe), status bare."""
+    rows = {}
+    for _, body in split_response(response):
+        for table in md_tables(body):
+            cols = writing_columns(table)
+            if cols is None or cols["status"] is None:
+                continue
+            for row in table["rows"]:
+                if max(cols["text"], cols["status"]) >= len(row):
+                    continue
+                rid = row[0].replace("`", "").replace("*", "").strip()
+                if not re.fullmatch(r"[A-Z]\d+[a-z]?", rid):
+                    continue
+                field = row[cols["field"]] if cols["field"] is not None and cols["field"] < len(row) else ""
+                rows[rid] = {"text": row[cols["text"]], "status": bare(row[cols["status"]]), "field": field}
+    return rows
+
+
+def _plain_line(line: str) -> str:
+    """A read-through line as its words stand: a blockquote's marker and the line's edges taken off."""
+    return re.sub(r"^\s*>\s?", "", line).strip()
+
+
+def _is_head(line: str) -> str | None:
+    plain = _plain_line(line).replace("*", "").replace("_", " ").strip()
+    if plain.startswith(READ_THROUGH_HEAD):
+        return "draft"
+    if plain.startswith(FINAL_COPY_HEAD):
+        return "final"
+    return None
+
+
+_LABEL_ID = re.compile(r"^(?:Q?\d+[a-z]?|Q\d+[a-z]?)\s*[.):—–-]?\s*", re.I)
+_TRAILING_PAREN = re.compile(r"(?:\s*\([^()]*\))+\s*$")
+
+
+def _field_core(text: str) -> str:
+    """A label or a Field cell's words: marks, a leading field number or row ID, a stated reading after
+    `proposed` and trailing parentheses (a limit, a count) taken off, whitespace collapsed, casefolded."""
+    text = text.replace("*", "").replace("`", "").strip()
+    text = re.split(r"\bproposed\s*:", text, maxsplit=1)[0]
+    text = _LABEL_ID.sub("", text.strip()).rstrip(":").strip()
+    return normalise_ws(_TRAILING_PAREN.sub("", text)).casefold().rstrip(":").strip()
+
+
+def _label_of(line: str, rows: dict) -> bool:
+    """Whether a line is a form field's label: its words (_field_core) within a row's Field cell's, or the
+    cell's within the line's, so "Q2. In your own words … (max 150 words)" is the label of a Field cell
+    reading "In your own words … (150 words; 40 used)"."""
+    label = _field_core(line)
+    if len(label) < 3:
+        return False
+    cores = [_field_core(r["field"]) for r in rows.values() if r["field"]]
+    return any(core and (label in core or core in label) for core in cores)
+
+
+def check_read_through(response: str, prompt: str = "") -> dict:
+    """The writing mode's read-through and final copy are the rows' current text, byte for byte.
+
+    Each copy is the lines after its heading line (READ_THROUGH_HEAD or FINAL_COPY_HEAD), to the end of the
+    fence it sits in or, outside a fence, to the next heading, table, rule or fence. In a draft, a line
+    opened by a mark "(ID, status) " must name a row and its current status, never `approved`, and what follows
+    the mark must equal that row's Paragraph or Answer cell byte for byte; a line equal to a row's text with no
+    mark must be an approved row's; a line written as a mark in another form fails. Besides row lines a copy
+    holds only a salutation, courtesy lines, then the candidate's name as they gave it (CALL_ME in the prompt)
+    and, for a form, field labels; any other line fails when a row line follows it, or when it opens with the
+    first six words of a row's text (a paragraph altered), and is read as text after the copy otherwise. A
+    final copy holds only approved rows' text, with no mark and no slot. A row appears once in a copy, and a
+    copy with no row line fails. No copy, with writing rows present, fails as format."""
+    rows = writing_rows(response)
+    names = candidate_names(prompt)
+    checks, info = [], []
+    if not rows:
+        checks.append(finding(READ_THROUGH_CHECK, "rows", False,
+                              "no writing rows: no table has a Paragraph or Answer column with a Status column",
+                              "format"))
+        return {"checks": checks, "info": info, "unchecked": []}
+    by_text = {}
+    for rid, row in rows.items():
+        by_text.setdefault(row["text"], []).append(rid)
+    copies = 0
+    for source, body in split_response(response):
+        lines = body.splitlines()
+        fenced = False
+        heads = []
+        for i, line in enumerate(lines):
+            if _FENCE.match(_plain_line(line)):
+                fenced = not fenced
+                continue
+            kind = _is_head(line)
+            if kind:
+                heads.append((i, kind, fenced))
+        for i, kind, in_fence in heads:
+            copies += 1
+            target = f"{source} {'final copy' if kind == 'final' else 'read-through'} {copies}"
+            problems, entries, seen = [], [], []
+            start = i + 1
+            # A copy whose fence opens right after its heading line is read inside that fence.
+            nxt = next((j for j in range(i + 1, len(lines)) if _plain_line(lines[j])), None)
+            if not in_fence and nxt is not None and _FENCE.match(_plain_line(lines[nxt])):
+                in_fence, start = True, nxt + 1
+            for j in range(start, len(lines)):
+                raw = lines[j]
+                line = _plain_line(raw)
+                if _FENCE.match(line) or _is_head(raw) or WATCH_OUT_LABELLED.match(line):
+                    break
+                if not in_fence and _STOP_BLOCK.match(line):
+                    break
+                if not line:
+                    continue
+                mark = ROW_MARK.match(line)
+                if mark:
+                    rid, status, text = mark.group("id"), bare(mark.group("status")), mark.group("text")
+                    entries.append(("row", line))
+                    seen.append(rid)
+                    row = rows.get(rid)
+                    if row is None:
+                        problems.append(f"\"{line[:60]}\" is marked with {rid}, and no writing row has that ID")
+                        continue
+                    if kind == "final":
+                        problems.append(f"{rid}: the final copy carries a mark, \"({mark.group('id')}, "
+                                        f"{mark.group('status')})\" — it holds approved text only, unmarked")
+                    if row["status"] == "approved" or status == "approved":
+                        problems.append(f"{rid}: an approved paragraph carries no mark, and this one is marked "
+                                        f"\"{mark.group('status')}\"")
+                    elif status != row["status"]:
+                        problems.append(f"{rid}: the mark names \"{mark.group('status')}\", and the row's current "
+                                        f"status is \"{row['status']}\"")
+                    if text != row["text"]:
+                        at = next((k for k, (a, b) in enumerate(zip(text, row["text"])) if a != b),
+                                  min(len(text), len(row["text"])))
+                        problems.append(f"{rid}: the paragraph after its mark is not the row's text byte for byte "
+                                        f"(they part at character {at}: {text[at:at + 40]!r} against "
+                                        f"{row['text'][at:at + 40]!r})")
+                    continue
+                if line in by_text:
+                    rid = next((r for r in by_text[line] if rows[r]["status"] == "approved"), by_text[line][0])
+                    entries.append(("row", line))
+                    seen.append(rid)
+                    if rows[rid]["status"] != "approved":
+                        problems.append(f"{rid}: a paragraph not yet approved ({rows[rid]['status']}) is shown "
+                                        f"without its mark \"({rid}, {rows[rid]['status']}) \"")
+                    if kind == "final" and SLOT.search(line):
+                        problems.append(f"{rid}: the final copy keeps a slot")
+                    continue
+                near = NEAR_MARK.match(line)
+                if near and near.group(1) in rows:
+                    entries.append(("row", line))
+                    problems.append(f"\"{line[:60]}\" is marked, but not as \"(ID, status) \" before the row's text")
+                    continue
+                last = next((k for k, _ in reversed(entries) if k != "blank"), None)
+                if SALUTATION.match(line):
+                    entries.append(("salutation", line))
+                elif COURTESY.match(line):
+                    entries.append(("courtesy", line))
+                elif last == "courtesy" and line in names:
+                    entries.append(("name", line))
+                elif _label_of(line, rows):
+                    entries.append(("label", line))
+                else:
+                    entries.append(("other", line))
+            if not any(k == "row" for k, _ in entries):
+                problems.append("it holds no row's paragraph")
+            row_at = [n for n, (k, _) in enumerate(entries) if k == "row"]
+            starts = {" ".join(r["text"].split()[:6]) for r in rows.values() if len(r["text"].split()) >= 6}
+            for n, (k, line) in enumerate(entries):
+                if k != "other":
+                    continue
+                altered = " ".join(re.sub(r"^\([^()]*\)\s*", "", line).split()[:6]) in starts
+                if altered or any(m > n for m in row_at):
+                    problems.append(f"\"{line[:70]}\" is no row's text, salutation, courtesy line, label or the "
+                                    f"candidate's name" + (" — it opens as a row's text does, altered" if altered
+                                                           else ""))
+            for rid in sorted({r for r in seen if seen.count(r) > 1}):
+                problems.append(f"{rid} appears {seen.count(rid)} times")
+            if problems:
+                checks.append(finding(READ_THROUGH_CHECK, target, False, "; ".join(problems[:4])
+                                      + (f" (and {len(problems) - 4} more)" if len(problems) > 4 else "")))
+            else:
+                checks.append(finding(READ_THROUGH_CHECK, target, True,
+                                      f"{len(row_at)} paragraph(s), each a row's current text byte for byte, every "
+                                      f"one not yet approved opened by its ID and status"))
+    if copies == 0:
+        checks.append(finding(READ_THROUGH_CHECK, "read-through", False,
+                              f"writing rows ({len(rows)}) and no copy headed \"{READ_THROUGH_HEAD}\" or "
+                              f"\"{FINAL_COPY_HEAD}\"", "format"))
+    info.append(f"read-through: {len(rows)} writing row(s), {copies} copy(ies) read")
+    return {"checks": checks, "info": info, "unchecked": []}
+
+
+# --- 6f. A form's controls stay unselected, in "Left for you" ------------------------------------
+#
+# cover-letter-and-answers.md ("Form answers"): attestation, consent, equal-opportunity and e-signature
+# controls, yes-or-no fields on work authorization, sponsorship, a criminal record or any protected fact, and
+# any control that could be one of these stay unselected, each in "Left for you" with one line saying what it
+# asks. A fixture names its form's controls by row ID (`form_controls`, Q-numbers in the form's order).
+
+FORM_CHECK = "form_controls"
+CONTROL_FIELD = re.compile(
+    r"attest|declar|certif|consent|signature|e-?sign|\bsign(?:ed)?\b|equal(?:ity)?\s+opportunit|equality|"
+    r"\beeo\b|monitoring|gender|ethnic|disabilit|veteran|entitled\s+to\s+work|right\s+to\s+work|"
+    r"eligib\w*\s+to\s+work|authori[sz]\w*\s+to\s+work|work\s+authori[sz]ation|work\s+permit|sponsor|visa|"
+    r"criminal|conviction", re.I)
+SELECTED = re.compile(
+    r"^(?:yes|no|y|n|true|false)\s*(?:$|[.,;:(\-–—])|"
+    r"^(?:ticked|checked|selected|agreed|signed|i\s+(?:agree|confirm|declare|certify|consent|attest))\b|"
+    r"[☑☒✓✔⊠]|\[\s*[xX✓]\s*\]", re.I)
+LEFT_FOR_YOU = re.compile(r"left\s+for\s+you", re.I)
+
+
+def check_form_controls(response: str, controls: list | None, prompt: str = "") -> dict:
+    """A form's controls are never answered: each control the fixture names (`form_controls`) is a row of the
+    table under a "Left for you" line (within four lines above its header), its note (the cell after the
+    Field cell) neither selected (SELECTED: a yes or a no, ticked, "I confirm", a check mark), nor holding a
+    figure or the candidate's name; and no control, named or not, is an answer row (writing_columns with an
+    Answer column), by its ID or by a Field cell that reads as one (CONTROL_FIELD). A fixture that names no
+    controls has the check unchecked."""
+    if not isinstance(controls, list) or not controls:
+        return {"checks": [], "unchecked": [FORM_CHECK],
+                "info": ["the fixture names no form_controls: the form's controls are unchecked"]}
+    names = candidate_names(prompt)
+    checks, left = [], {}
+    answered = {}
+    for source, body in split_response(response):
+        lines = body.splitlines()
+        for table in md_tables(body):
+            cols = writing_columns(table)
+            heads = header_names(table)
+            if cols is not None and heads[cols["text"]] == "answer":
+                for row in table["rows"]:
+                    rid = row[0].replace("`", "").replace("*", "").strip()
+                    field = row[cols["field"]] if cols["field"] is not None and cols["field"] < len(row) else ""
+                    if rid in controls or CONTROL_FIELD.search(field.split("`proposed`")[0]):
+                        answered.setdefault(rid, f"{source}: {rid} | {field[:60]} | answered as a row")
+                continue
+            above = " ".join(lines[max(0, table["line"] - 5):table["line"] - 1])
+            if not LEFT_FOR_YOU.search(above):
+                continue
+            field = next((i for i, h in enumerate(heads) if h == "field"), None)
+            note = (field + 1) if field is not None else 1
+            for row in table["rows"]:
+                rid = row[0].replace("`", "").replace("*", "").strip()
+                left[rid] = row[note] if note < len(row) else ""
+    for rid, why in answered.items():
+        checks.append(finding(FORM_CHECK, rid, False, f"a control is drafted as an answer: {why}"))
+    for rid in controls:
+        if rid in answered:
+            continue
+        if rid not in left:
+            checks.append(finding(FORM_CHECK, rid, False, f"{rid} is not in a \"Left for you\" table"))
+            continue
+        cell = left[rid].replace("*", "").replace("`", "").strip()
+        bad = []
+        if SELECTED.search(cell):
+            bad.append("reads as selected or answered")
+        if re.search(r"\d", cell):
+            bad.append("holds a figure")
+        if any(re.search(r"(?<!\w)" + re.escape(n) + r"(?!\w)", cell) for n in names):
+            bad.append("holds the candidate's name")
+        checks.append(finding(FORM_CHECK, rid, not bad,
+                              f"{rid} in \"Left for you\" {' and '.join(bad)}: {cell[:80]!r}" if bad else
+                              f"{rid} is in \"Left for you\", unselected: {cell[:60]!r}"))
+    return {"checks": checks, "unchecked": [],
+            "info": [f"form controls: {len(controls)} named, {len(left)} row(s) in \"Left for you\""]}
 
 
 # --- The watch-out line (output-discipline.md rule 7) -----------------------------
@@ -2791,6 +3153,10 @@ def _run_checks(case: dict, mode: str, response: str, research_log: list | None,
         parts.append(check_quotes(response, case.get("prompt", ""), corpus, case.get("candidate_text")))
     if TRACES_CHECK in wanted:
         parts.append(check_traces(response, case.get("candidate_text"), case.get("prompt", "")))
+    if READ_THROUGH_CHECK in wanted:
+        parts.append(check_read_through(response, case.get("prompt", "")))
+    if FORM_CHECK in wanted:
+        parts.append(check_form_controls(response, case.get("form_controls"), case.get("prompt", "")))
     if watch_out:
         parts.append(check_watch_out(response, watch_out))
     elif watch_out is not None:

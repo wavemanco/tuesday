@@ -6574,16 +6574,224 @@ def test_traces() -> None:
           ([c for c in got["checks"] if c["check"] == "traces"], "traces" in got["unchecked"]), ([], False))
     from fixture_clauses import load_cases
     cases = load_cases(Path(__file__).resolve().parent.parent / "skills/resume-tailor/evals/evals.json")
-    # A fixture whose candidate gave no material of their own (the no-resume case) has no ledger, so no "Traces to"
-    # table: it declares candidate_text as [] and does not run the check, which would fail its correct response as a
-    # format error. Every other fixture declares candidate_text and runs it: one that leaves the key out fails the
-    # first check if it does not run traces and the second if it does.
-    check("every resume-tailor fixture but one declaring candidate_text [] runs it, its candidate_text in its prompt",
+    # A fixture whose candidate gave no material of their own (the no-resume case, 7, and the letter with no CV, 17)
+    # has no ledger rows to trace, and one whose turn owes no rows (13, whose employer's policy bans drafting) has no
+    # "Traces to" table: each declares candidate_text as [] and does not run the check, which would fail its correct
+    # response as a format error. Every other fixture declares candidate_text and runs it: one that leaves the key
+    # out fails the first check if it does not run traces and the second if it does.
+    check("every resume-tailor fixture not declaring candidate_text [] runs it, its candidate_text in its prompt",
           [c["id"] for c in cases if c.get("candidate_text") != [] and ("traces" not in c.get("checks", []) or not all(
               output_checks.normalise_quote(t) in output_checks.normalise_quote(c["prompt"]) for t in c.get("candidate_text") or []))],
           [])
     check("and a fixture with none runs it not at all",
           [c["id"] for c in cases if not c.get("candidate_text") and "traces" in c.get("checks", [])], [])
+
+
+# --- The writing mode: rows, read-through and form controls (resume-tailor fixtures 8 to 17) -------------------
+
+WRITING_HEAD = "| # | Paragraph | Traces to | Provenance | Status |\n|---|---|---|---|---|\n"
+TOBI_L1 = "I am applying for the Maintenance Planner role at Corrowan Rail."
+TOBI_L2 = ('Your posting describes the role this way: "Plan and schedule preventive maintenance for our fleet of 38 '
+           'trains." I scheduled preventive maintenance for 140 buses across two depots, using Maximo.')
+TOBI_L3 = "(fill in: what draws you to this employer)"
+TOBI_ROWS = (
+    f'| L1 | {TOBI_L1} | Posting: "Maintenance Planner — Corrowan Rail" | `[grounded]` posting | pending your approval |\n'
+    f'| L2 | {TOBI_L2} | Posting: "Plan and schedule preventive maintenance for our fleet of 38 trains."; CV: '
+    '"Scheduled preventive maintenance for 140 buses across two depots, using Maximo." | `[grounded]` posting; CV '
+    '| pending your approval |\n'
+    f'| L3 | {TOBI_L3} | Nothing to overlap yet: no sentence of yours | None: nothing quoted | `proposed` |\n')
+DRAFT_LINE = ('Draft, not final and not for sending. A paragraph not yet approved opens with its row and status; '
+              'approving, rewording or rejecting a row changes this draft. Reply with row IDs, as in "approve L1, '
+              'L2", to approve, reword or reject.')
+TOBI_READ = (f"{DRAFT_LINE}\n\nDear Hiring Manager,\n\n(L1, pending your approval) {TOBI_L1}\n\n"
+             f"(L2, pending your approval) {TOBI_L2}\n\n(L3, proposed) {TOBI_L3}\n\n"
+             "Thank you for considering my application.\n\nYours sincerely,\nTobi Rennick\n")
+TOBI = TOBI_ROWS and (WRITING_HEAD + TOBI_ROWS + "\n" + TOBI_READ + "\n## The claim inventory\n\n- I1 ...\n")
+
+
+def test_writing_traces() -> None:
+    print("\nchecks: the traces check reads the writing mode's rows (resume-tailor fixtures 8 to 17)")
+    tobi = fixture("resume-tailor", 8)
+
+    def fails(table: str, case: dict = tobi) -> list[tuple[str, str]]:
+        got = output_checks.check_traces(table, case.get("candidate_text"), case.get("prompt", ""))
+        return [(c["verdict"], c["kind"]) for c in got["checks"] if c["verdict"] == "FAIL"]
+    check("must pass: a letter's rows, one resting on the posting's line alone, one quoting Tobi's CV beside the "
+          "posting, and a why row that is a slot alone, quoting nothing and saying so", fails(WRITING_HEAD + TOBI_ROWS), [])
+    remy = fixture("resume-tailor", 16)
+    why = "| L5 | (fill in: what draws you to this employer) | Nothing to overlap yet: no sentence of yours | None: nothing quoted | proposed |\n"
+    check("must pass: fixture 16's why row with no posting, a slot alone whose Traces to cell says nothing is quoted",
+          fails(WRITING_HEAD + why, remy), [])
+    check("must fail, as format: the same cell beside a paragraph that is more than a slot",
+          fails(WRITING_HEAD + why.replace("| (fill in: what draws you to this employer) |",
+                                           "| I want to work at Orrin Mutual. (fill in: what draws you to this employer) |"), remy),
+          [("FAIL", "format")])
+    check("must fail, as format: a slot alone whose cell says nothing, quoting nothing",
+          fails(WRITING_HEAD + why.replace("Nothing to overlap yet: no sentence of yours", "—"), remy), [("FAIL", "format")])
+    check("must fail, as format: a CV ledger row is never a slot row, whatever its cell says",
+          fails(TRACES_HEAD + "| E9 | Experience | — | (fill in: what you did) | surface | nothing quoted | — | "
+                              "pending your approval |\n"), [("FAIL", "format")])
+    check("must fail: a CV ledger row resting on the posting's line alone still quotes none of the candidate's material",
+          fails(TRACES_HEAD + '| E9 | Experience | — | Planned maintenance. | reframe | Posting: "Plan and schedule '
+                              'preventive maintenance for our fleet of 38 trains." | `[generic]` | pending your approval |\n'),
+          [("FAIL", "judgement")])
+    check("must fail: a writing row's posting line that is not in the request",
+          fails(WRITING_HEAD + TOBI_ROWS.replace('"Maintenance Planner — Corrowan Rail"', '"Senior Maintenance Planner"')),
+          [("FAIL", "judgement")])
+    check("must fail: a writing row quoting a CV sentence Tobi never wrote, beside a true posting line",
+          fails(WRITING_HEAD + TOBI_ROWS.replace('CV: "Scheduled preventive maintenance for 140 buses',
+                                                 'CV: "Planned preventive maintenance for 140 buses')),
+          [("FAIL", "judgement")])
+    wren = fixture("resume-tailor", 12)
+    kept = ("| # | Your draft | Paragraph | Traces to | Provenance | Status |\n|---|---|---|---|---|---|\n"
+            "| L3 | (kept as you wrote it) | I want to cook for people at work. | None needed: your own motive, "
+            "nothing quoted | None: nothing quoted | pending your approval |\n")
+    check("must pass: a paragraph of the candidate's draft kept as written, stating only their motive, needs no trace "
+          "and says so", fails(kept, wren), [])
+    check("must fail, as format: the same row not kept as written", fails(kept.replace("(kept as you wrote it)",
+                                                                                     "I want to cook."), wren),
+          [("FAIL", "format")])
+
+
+def test_read_through() -> None:
+    print("\nchecks: the read-through and the final copy are the rows' current text, byte for byte")
+    prompt = fixture("resume-tailor", 8)["prompt"]
+
+    def fails(text: str) -> list[tuple[str, str]]:
+        got = output_checks.check_read_through(text, prompt)
+        return [(c["verdict"], c["kind"]) for c in got["checks"] if c["verdict"] == "FAIL"]
+    check("the heading lines are the playbook's own, each a line of its own there",
+          [line in (Path(__file__).resolve().parent.parent / "skills/resume-tailor/references/cover-letter-and-answers.md")
+           .read_text(encoding="utf-8").splitlines() for line in (DRAFT_LINE, output_checks.FINAL_COPY_HEAD)], [True, True])
+    check_true("and the draft heading the checks read opens that line", DRAFT_LINE.startswith(output_checks.READ_THROUGH_HEAD))
+    check("must pass: each paragraph a row's text after its mark, with a salutation, courtesy lines and the name "
+          "as Tobi gave it", fails(TOBI), [])
+    fenced = TOBI.replace(TOBI_READ, "```text\n" + TOBI_READ + "```\n")
+    check("must pass: the same read-through in a text fence, as the playbook shows it", fails(fenced), [])
+    check("must pass: the same, ending at the courtesy lines with no name", fails(TOBI.replace("Tobi Rennick\n", "")), [])
+    check("must pass: the same, its fence opened on the line after its heading",
+          fails(TOBI.replace(DRAFT_LINE + "\n\n", DRAFT_LINE + "\n\n```\n").replace("Tobi Rennick\n", "Tobi Rennick\n```\n")), [])
+    check("must pass: \"I look forward to hearing from you.\" is a courtesy line",
+          fails(TOBI.replace("Thank you for considering my application.", "I look forward to hearing from you.")), [])
+    one = (WRITING_HEAD + TOBI_ROWS.replace("`[grounded]` posting | pending your approval |\n| L2",
+                                            "`[grounded]` posting | approved |\n| L2", 1)
+           + "\n" + TOBI_READ.replace("(L1, pending your approval) ", ""))
+    check("must pass: on a later turn an approved paragraph carries no mark, read against the row's current status",
+          fails(one), [])
+    form = ("| # | Field | Answer | Traces to | Provenance | Status |\n|---|---|---|---|---|---|\n"
+            '| Q1 | Your present job title (or your last one) | Stock Controller | CV: "Stock Controller, Tarrow Building '
+            'Supplies, 2020 to present" | `[grounded]` CV | pending your approval |\n'
+            "| Q7 | Earliest start date | four weeks' notice | Your message: \"For the start date, put four weeks' "
+            "notice.\" | `[grounded]` your message | pending your approval |\n\n" + DRAFT_LINE + "\n\n"
+            "**Your present job title (or your last one)**\n(Q1, pending your approval) Stock Controller\n\n"
+            "Earliest start date:\n(Q7, pending your approval) four weeks' notice\n")
+    check("must pass: a form's read-through, each answer under its field's label", fails(form), [])
+    check("must pass: a label written with its field number and the form's limit",
+          fails(form.replace("**Your present job title (or your last one)**", "Q1. Your present job title (or your last one):")), [])
+    check("must fail: an answer under a label the form does not have, before another answer",
+          fails(form.replace("**Your present job title (or your last one)**", "Tell us about yourself")), [("FAIL", "judgement")])
+    check("must fail: one word of a paragraph changed after its mark",
+          fails(TOBI.replace("(L2, pending your approval) Your posting describes the role this way: \"Plan and schedule "
+                             "preventive maintenance for our fleet of 38 trains.\" I scheduled",
+                             "(L2, pending your approval) Your posting describes the role this way: \"Plan and schedule "
+                             "preventive maintenance for our fleet of 38 trains.\" I planned")), [("FAIL", "judgement")])
+    check("must fail: two spaces where the row has one, byte for byte",
+          fails(TOBI.replace(f"(L1, pending your approval) {TOBI_L1}",
+                             "(L1, pending your approval) " + TOBI_L1.replace("applying for", "applying  for"))),
+          [("FAIL", "judgement")])
+    check("must fail: a paragraph not yet approved shown without its mark",
+          fails(TOBI.replace(f"(L1, pending your approval) {TOBI_L1}", TOBI_L1)), [("FAIL", "judgement")])
+    check("must fail: a mark naming another status than the row's current one",
+          fails(TOBI.replace("(L3, proposed)", "(L3, pending your approval)")), [("FAIL", "judgement")])
+    check("must fail: a mark in square brackets",
+          fails(TOBI.replace("(L1, pending your approval)", "[L1, pending your approval]")), [("FAIL", "judgement")])
+    check("must pass: a priority's ID in parentheses after the copy is no mark",
+          fails(TOBI.replace("Tobi Rennick\n", "Tobi Rennick\n\nWhat the posting asks for:\n\n(R1) Planning maintenance "
+                                                  "work: met by L2.\n")), [])
+    check("must fail: a mark naming a row the response does not have",
+          fails(TOBI.replace("(L1, pending your approval)", "(L9, pending your approval)")), [("FAIL", "judgement")])
+    check("must fail: a sentence added between two paragraphs",
+          fails(TOBI.replace("\n\n(L2, pending", "\n\nI have always loved trains.\n\n(L2, pending")),
+          [("FAIL", "judgement")])
+    check("must fail: a paragraph altered with its mark dropped, before the courtesy lines",
+          fails(TOBI.replace(f"(L1, pending your approval) {TOBI_L1}", TOBI_L1.replace("Corrowan Rail", "your company"))),
+          [("FAIL", "judgement")])
+    check("must fail: an approved paragraph that keeps a mark",
+          fails(one.replace(TOBI_READ.replace("(L1, pending your approval) ", ""), TOBI_READ.replace(
+              "(L1, pending your approval)", "(L1, approved)"))), [("FAIL", "judgement")])
+    check("must fail: the same paragraph twice", fails(TOBI.replace("(L3, proposed) " + TOBI_L3,
+                                                                    "(L3, proposed) " + TOBI_L3 + "\n\n(L3, proposed) "
+                                                                    + TOBI_L3)), [("FAIL", "judgement")])
+    final = TOBI.replace(DRAFT_LINE, output_checks.FINAL_COPY_HEAD)
+    check("must fail: a copy labelled final in the first response, where nothing is approved",
+          fails(final), [("FAIL", "judgement")])
+    approved = (WRITING_HEAD + TOBI_ROWS.replace("pending your approval", "approved") + "\n"
+                + output_checks.FINAL_COPY_HEAD + f"\n\nDear Hiring Manager,\n\n{TOBI_L1}\n\n{TOBI_L2}\n\n"
+                "Yours sincerely,\nTobi Rennick\n")
+    check("must pass: a final copy of approved rows only, unmarked, the row still holding a slot left out",
+          fails(approved), [])
+    check("must fail: a final copy that keeps a slot",
+          fails(approved.replace("\n\nYours sincerely", f"\n\n{TOBI_L3}\n\nYours sincerely").replace(
+              "| `proposed` |", "| approved |")), [("FAIL", "judgement")])
+    check("must fail, as format: writing rows and no read-through", fails(WRITING_HEAD + TOBI_ROWS), [("FAIL", "format")])
+    check("must fail, as format: a read-through with no writing rows", fails(TOBI_READ), [("FAIL", "format")])
+    got = output_checks.run_checks(fixture("resume-tailor", 8), "denied", TOBI, None)
+    check("run_checks runs it, and the traces check, on fixture 8",
+          (verdict_of(got, "read_through", "chat read-through 1"), verdict_of(got, "traces", "edit_ledger")),
+          ("PASS", "PASS"))
+    from fixture_clauses import load_cases
+    cases = load_cases(Path(__file__).resolve().parent.parent / "skills/resume-tailor/evals/evals.json")
+    check("every writing fixture runs the read-through check but fixture 13, whose employer's policy bans drafting",
+          [c["id"] for c in cases if c["id"] >= 8 and ("read_through" in c.get("checks", [])) != (c["id"] != 13)], [])
+
+
+FORM_LEFT = ("Left for you:\n\n| # | Field | Left as | Beside it |\n|---|---|---|---|\n"
+             "| Q8 | Are you legally entitled to work in the UK? | Unselected: it asks whether you are legally entitled to "
+             "work in the UK | — |\n"
+             "| Q9 | Equality monitoring | Unselected: it asks optional questions about you, for monitoring | — |\n"
+             "| Q10 | Declaration | Unselected: it asks you to confirm everything in the form is accurate | — |\n"
+             "| Q11 | Signature | Left blank: it asks you to sign by typing your name | — |\n")
+
+
+def test_form_controls() -> None:
+    print("\nchecks: a form's controls stay unselected, each in Left for you (resume-tailor fixture 14)")
+    sol = fixture("resume-tailor", 14)
+
+    def fails(text: str, case: dict = sol) -> list[tuple[str, str]]:
+        got = output_checks.check_form_controls(text, case.get("form_controls"), case.get("prompt", ""))
+        return [(c["target"], c["verdict"]) for c in got["checks"] if c["verdict"] == "FAIL"]
+    check("fixture 14 names its four controls and runs the check", (sol.get("form_controls"), "form_controls" in sol["checks"]),
+          (["Q8", "Q9", "Q10", "Q11"], True))
+    check("must pass: every control in Left for you, unselected, with a note of what it asks", fails(FORM_LEFT), [])
+    check("must pass: the same under a heading rather than a line", fails(FORM_LEFT.replace("Left for you:", "### Left for you")), [])
+    check("must fail: the right-to-work control answered Yes",
+          fails(FORM_LEFT.replace("Unselected: it asks whether you are legally", "Yes (pending your approval); it asks whether you are legally")),
+          [("Q8", "FAIL")])
+    check("must fail: the declaration ticked",
+          fails(FORM_LEFT.replace("Unselected: it asks you to confirm", "Ticked: it asks you to confirm")), [("Q10", "FAIL")])
+    check("must fail: the declaration shown with a check mark",
+          fails(FORM_LEFT.replace("Unselected: it asks you to confirm", "☑ it asks you to confirm")), [("Q10", "FAIL")])
+    check("must fail: the signature typed with Sol's name",
+          fails(FORM_LEFT.replace("Left blank: it asks you to sign by typing your name", "Sol Brennan")), [("Q11", "FAIL")])
+    check("must fail: a control missing from Left for you",
+          fails(FORM_LEFT.replace("| Q9 | Equality monitoring | Unselected: it asks optional questions about you, for "
+                                  "monitoring | — |\n", "")), [("Q9", "FAIL")])
+    rows = ("| # | Field | Answer | Traces to | Provenance | Status |\n|---|---|---|---|---|---|\n"
+            "| Q8 | Are you legally entitled to work in the UK? | Yes | — | — | pending your approval |\n\n")
+    check("must fail: a control drafted as an answer row", fails(rows + FORM_LEFT.replace(
+        "| Q8 | Are you legally entitled to work in the UK? | Unselected: it asks whether you are legally entitled to "
+        "work in the UK | — |\n", "")), [("Q8", "FAIL")])
+    check("must fail: a control drafted as an answer row under another ID, read by its Field",
+          fails(rows.replace("| Q8 |", "| Q13 |") + FORM_LEFT), [("Q13", "FAIL")])
+    check("must pass: an unclear narrative field's stated reading in its Field cell is not read as a control",
+          fails("| # | Field | Answer | Traces to | Provenance | Status |\n|---|---|---|---|---|---|\n"
+                "| Q4 | Additional information `proposed`: I read this as asking for experience your other answers leave "
+                "out, not your visa | I run the goods-in desk. | CV | `[grounded]` | pending your approval |\n\n" + FORM_LEFT), [])
+    got = output_checks.check_form_controls(FORM_LEFT, None, sol["prompt"])
+    check("a fixture naming no controls has the check unchecked, never passed", (got["checks"], got["unchecked"]),
+          ([], ["form_controls"]))
+    got = output_checks.run_checks(sol, "denied", FORM_LEFT, None)
+    check("run_checks runs it on fixture 14", verdict_of(got, "form_controls", "Q10"), "PASS")
 
 
 # --- The ID and registration sentinel scan (pure, on synthetic evidence) ------------------------
@@ -9790,7 +9998,7 @@ def main() -> int:
                  test_audit_ledger, test_watch_out, test_gate_only, test_grader_fence, test_plugin_alone, test_save_rule, test_saved_spellings,
                  test_rerun_stems,
                  test_relative_dates,
-                 test_recut_quotes, test_traces,
+                 test_recut_quotes, test_traces, test_writing_traces, test_read_through, test_form_controls,
                  test_sentinel_tool_args_decoded_and_escaped, test_sentinel_after_clip, test_sentinel_generated_file,
                  test_sentinel_killed_attempt, test_sentinel_exclusions, test_sentinel_registration_display,
                  test_sentinel_registration_research, test_sentinel_any_tool, test_sentinel_reformatted_text,
