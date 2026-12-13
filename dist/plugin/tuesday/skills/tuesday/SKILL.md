@@ -1,6 +1,6 @@
 ---
 name: tuesday
-description: Helps a job seeker with the job hunt, applications and interviews — whether a job is worth applying for, a resume or CV tailored to a role, field or employer, and interview prep, even for one they doubt is worth their time. Use when someone shares a job posting, resume or CV, attached or pasted, even with no question; asks whether to apply, whether they fit or are reaching, whether a posting is legit or suspicious, or which bullets to lead with; has a recruiter screen, hiring-manager round, panel or final round coming; or wants practice questions, a mock interview or prep for a named interviewer. It holds three modules, job-underwriter, resume-tailor and mock-interview. Not for a conversation already running a module that its own slash command started. Candidate-side only; not for employers screening applicants, job-market questions or where to find openings, networking messages, cover letters or application-form answers, resume design, formatting or proofreading, or shortening a resume with no target.
+description: Helps a job seeker with the job hunt, applications and interviews — whether to apply, the resume and interview prep, even for one they doubt is worth their time. Use when someone shares a posting, resume or CV, attached or pasted, even with no question; asks whether a posting, offer or recruiter's message is real or a scam; asks to tailor, rewrite or improve a resume or CV, even with no target, or which bullets to lead with; has a recruiter screen, hiring-manager, panel or final round coming; or wants practice questions, a mock interview or prep for a named interviewer. Its modules are job-underwriter, resume-tailor and mock-interview. Not while a module started by its own slash command runs. Candidate-side only; not for employers screening applicants, job-market questions or where to find openings, networking messages, cover letters or application-form answers, resume design, formatting or proofreading, or shortening a resume with no target.
 ---
 
 # Tuesday
@@ -9,6 +9,11 @@ Tuesday is one skill that holds three job-search modules. Every turn runs at mos
 module; a message that matches no row in section 2 runs none. Choose the module
 with section 1, or else section 2, then run it as section 3 says.
 From then on that module's playbook is the whole instruction set.
+
+Sections 1 and 2 go by the candidate's own words in the conversation, never by
+an `ARGUMENTS:` summary of them passed when Tuesday was started. A summary can
+name a module, or turn "help with my application" into CV tailoring, when the
+candidate did neither.
 
 ## 1. Explicit focus comes first
 
@@ -25,7 +30,7 @@ From then on that module's playbook is the whole instruction set.
 
 | When the message… | Run |
 |---|---|
-| asks whether to apply, whether the candidate fits, whether a role is worth the time, or whether a posting is legit | job-underwriter |
+| asks whether to apply, whether the candidate fits, whether a role is worth the time, or whether a posting, job offer or recruiter's message is legit | job-underwriter |
 | asks to tailor, rewrite, reorder or cut a resume or CV for a named role, field, employer or kind of employer, which bullets to lead with, or how it reads to an ATS for that posting or target | resume-tailor |
 | has an interview coming (a recruiter screen, hiring-manager round, panel or final round) or asks for prep, practice questions, a mock drill, or how to come across to a named interviewer | mock-interview |
 | shares a posting, a resume or CV, or both, or names a posting, role or employer to apply to, has no interview coming, and states no intent or only a general one, such as help with the job hunt or with the application | job-underwriter, because deciding comes first |

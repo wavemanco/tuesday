@@ -127,7 +127,7 @@ The fenced JSON envelope of the worked `tuesday-dossier.md` whose report is `ref
         "verified": true,
         "confidence": "medium",
         "gap_type": "transferability",
-        "reasoning": "Credible adjacency: she 'funded insulation and heat-pump retrofits on village halls across two capital rounds'. Limit: exercised none of community generation's grid-connection or share-offer model - named wherever the bridge is used.",
+        "reasoning": "Credible adjacency: she 'funded insulation and heat-pump retrofits on village halls across two capital rounds'. Limit: the candidate's material shows none of community generation's grid-connection or share-offer model - named wherever the bridge is used.",
         "provenance": "[inferred] adjacency derived from the insulation and heat-pump retrofits on village halls she funded, not from a community-energy claim",
         "next_action": "Gap queue G1: probe for any generation, heat-network, or share-offer contact"
       },

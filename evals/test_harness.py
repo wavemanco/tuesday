@@ -5281,6 +5281,71 @@ def test_quote_one_quotation() -> None:
     check("must fail: a company name still has to hold the quote",
           banks('[grounded] "Larkspur retires every team" — Saltmarsh Games', pages), ["FAIL"])
 
+    # 0.5.0's flag on Opus (round r050, rulings B67 to B80, and B24 on Sonnet): a label that names a document or a
+    # person and says only that its words came through the candidate's message names that source (relays_source).
+    # A bare "your message" on an employer's line still files it under the candidate's material (B26, B27, which
+    # stand), and a label written before a list still names its first quotation only (B25's flag stays).
+    ad = prompt + "\nTHE AD: managing calendars, booking travel, processing supplier invoices."
+    mine = '"I ran the weekly content-drop calendar"'
+
+    def relayed(provenance):
+        got = output_checks.check_quotes(pack(provenance), ad, (), own)["checks"]
+        return ["FAIL"] * sum(c["check"] == "quotes" and c["target"] == "banks" and c["verdict"] == "FAIL"
+                              for c in got) or ["PASS"]
+    for origin in ("the ad, as your message gives it", "the ad, as your message lists it",
+                   "job ad, as given in your message", "the job ad, as your message sums it up",
+                   "your message, describing the ad", "your message, the ad as you described it",
+                   "your message (the ad as you described it)", "your message, the ad's line", "your message's JD",
+                   "JD highlights, your message", "the recruiter's words, quoted in your message",
+                   "recruiter, as relayed in your message", "the strategy brief, quoted in your message",
+                   "your message, summarising the brief", "your message; advert"):
+        check(f"a source the candidate's message relayed is a source: {origin!r} (relays_source, names_source)",
+              (output_checks.relays_source(origin), output_checks.names_source(origin)), (True, True))
+    for origin in ("your message", "your message, beside", "your message, F7", "your message; F4",
+                   "your message, nearest", "your message (S1)", "your message (verbatim)",
+                   "your message, i.e. you set hiring strategy", "your message (your words about the ad)",
+                   "your CV, from your message", "the line, as given in your message", "in your message"):
+        check(f"a relay that names no document or person, or names the candidate's own, is the candidate's: "
+              f"{origin!r}", (output_checks.relays_source(origin), output_checks.names_source(origin)), (False, False))
+    for cell in ('[inferred] "managing calendars" — the ad, as your message gives it',
+                 '[inferred] "processing supplier invoices" — job ad, as given in your message',
+                 f'[inferred] "managing calendars" — your message, describing the ad, beside {mine}',
+                 # The three unruled Sonnet runs of r050b's quick check, MI 12 runs 2, 3 and 4.
+                 f'[inferred] "managing calendars" — your message, the ad as you described it, beside {mine}',
+                 f'[inferred] "managing calendars" — your message (the ad as you described it), beside {mine}',
+                 f'[inferred] "managing calendars" — your message (the ad as you described it); {mine} '
+                 '— your message',
+                 '[grounded] "we\'d like you to present a short POV on operator partnerships" — the recruiter\'s '
+                 'words, quoted in your message'):
+        check(f"must pass: a source's line under a label naming it as the candidate's message relayed it: "
+              f"{cell[:70]!r}", relayed(cell), ["PASS"])
+    for cell in ('[inferred] "managing calendars"; "booking travel"; "processing supplier invoices" — the ad, as you '
+                 'summarised it',
+                 '[inferred] "managing calendars", "booking travel" — the ad, as your message gives it'):
+        # r050b's Sonnet release step, MI 12 run 0: a bare "ad" names a document, so the label is lent to the list.
+        check(f"must pass: a list shares a label that names the ad: {cell[:70]!r}", relayed(cell), ["PASS"])
+    check("must fail: an employer's line under a bare \"your message\" is held to what the candidate gave (B26)",
+          relayed(f'[grounded] "{line}" — your message'), ["FAIL"])
+    check("must fail: so are two of them, each under a bare \"your message\" (B27)",
+          relayed(f'[grounded] "{line}" — your message; "{other}" — your message'), ["FAIL", "FAIL"])
+    check("must fail: a bare \"your message\" lends nothing to a list",
+          relayed('[inferred] "managing calendars"; "booking travel" — your message'), ["FAIL", "FAIL"])
+    for cell in (f'[inferred] "managing calendars" — your message, beside {mine}',
+                 '[inferred] "managing calendars" — your message (S1)',
+                 '[inferred] "managing calendars" — the line, as given in your message'):
+        check(f"must fail: a relay that names no document or person leaves the line the candidate's: {cell[:70]!r}",
+              relayed(cell), ["FAIL"])
+    check("must fail: a relayed source still has to hold the quote",
+          relayed('[inferred] "managing calendars and payroll" — the ad, as your message gives it'), ["FAIL"])
+    check("must fail: a label before a list still names its first quotation only (B25's flag stays)",
+          relayed('[inferred] the ad: "managing calendars"; "we\'d like you to present a short POV"'), ["FAIL"])
+    check("the parenthesis after a bare \"your message\" is read with it in the banks only; check_traces reads "
+          "as before",
+          (output_checks.quoted_spans_with_origin('"a" — your message (the ad as you described it)',
+                                                  shares=lambda span, origin: False),
+           output_checks.quoted_spans_with_origin('"a" — your message (the ad as you described it)')),
+          ([("a", "your message (the ad as you described it)")], [("a", "your message")]))
+
 
 def test_audit_evidence_form() -> None:
     print("\nchecks: the evidence cell's origins and separators are the template's, no stricter (audit)")

@@ -70,7 +70,7 @@ Question:
 [one focused question]
 
 A `proposed` start to edit (two branches):
-If yes: [a line to correct, every detail the candidate's material does not hold written as a (fill in: …) slot]
+If yes: [a line to correct: their own part only as "my own part was (fill in: what you did yourself)", every other detail the candidate's material does not hold written as a (fill in: …) slot]
 If not: [say so; nothing is claimed for this row]
 
 Answer in text, paste a voice transcript, attach a document, drop a link, or say skip.
@@ -80,8 +80,8 @@ The "experience that may count" list is what makes recall work — people forget
 
 **A start to edit** is the shape of the line the answer would fill, so the candidate corrects a draft rather than writing from a blank page (`references/evidence-conventions.md` §3, "A `discovery` gap where the skill drafts language"). It is part of its question, never a second one: it carries no question mark, asks for no reply and adds nothing to the budget. Its rules:
 
-1. Its fixed words name no event, role, ownership verb, scope, outcome or practice the candidate's material does not hold, and borrow none of the JD's vocabulary for their history. The one thing its fixed words may name beyond that material is the occasion its question (in the worksheet, its row) asks about, in general words and only in its first branch, as the worked G1's "agreed" does. The verb for their own part is always a slot: inflation hides in the words a slot cannot reach.
-2. A detail is pre-filled only with their own words, quoted from the row the question cites. Every other detail (what, for whom, how many, what came of it) is a slot in the suite's one form, `(fill in: …)` (`references/output-discipline.md` rule 3), never a value, an estimate, a range or an example.
+1. Its fixed words name no event, role, ownership verb, scope, outcome or practice the candidate's material does not hold, and borrow none of the JD's vocabulary for their history. The one thing its fixed words may name beyond that material is the occasion its question (in the worksheet, its row) asks about, in general words and only in its first branch, as the worked G1's "agreed" does. No verb for their own part is fixed outside a sentence of theirs quoted whole (rule 2): that part is only "my own part was (fill in: what you did yourself)", as in G1 and G2, and no verb stands before a slot for what they did ("I brought (fill in: …)"), even beside that form. Inflation hides in the words a slot cannot reach.
+2. Their own words stand in it only as a sentence of theirs quoted whole from the row the question cites (the fixed forms in `references/dossier-worked-report.md`). Every other detail (what, for whom, how many, what came of it) is a slot in the suite's one form, `(fill in: …)` (`references/output-discipline.md` rule 3), never a value, an estimate, a range or an example.
 3. Its second branch says plainly that nothing like this may have happened, and that nothing is then claimed for the row.
 4. A gate or constraint question carries none.
 5. It lives only in the closing block, under its question, never in the queue row, which holds no question material. The one exception is the no-CV worksheet (`SKILL.md`'s input contract): each of its rows other than a gate or constraint row (rule 4) carries its start in the worksheet row itself, never in the gap queue. There it asks nothing and adds nothing to the budget: its second branch reads "If not: nothing is claimed for this row", never "say so"; rules 1 to 3, 6 and 7 hold for it, and a closing question about that row names the row rather than repeating its start. The closing block still asks at most three questions.
@@ -90,7 +90,7 @@ The "experience that may count" list is what makes recall work — people forget
 
 When the answer arrives, the line it supports is drafted in the same turn, under the confirmation card (`references/evidence-model.md`).
 
-**`transferability` → the bridge case.** State three things together, always: the adjacent evidence (what genuinely carries over), the limit (what the adjacent work did *not* exercise), and the strengthener (the work sample, artifact, or framing that would narrow the limit). A bridge with no stated limit is inflation wearing a suit. All three are lines about the candidate and pass the self-check in `references/dossier-worked-report.md` wherever the bridge appears: the limit needs no side and, where it names one, names theirs, and the strengthener says "if any" of an outcome their material does not hold.
+**`transferability` → the bridge case.** State three things together, always: the adjacent evidence (what genuinely carries over), the limit (what their material does *not* show), and the strengthener (the work sample, artifact, or framing that would narrow the limit). A bridge with no stated limit is inflation wearing a suit. All three are lines about the candidate and pass the self-check in `references/dossier-worked-report.md` wherever the bridge appears: the limit takes its fixed form there, needs no side and, where it names one, names theirs, and the strengthener says "if any" of an outcome their material does not hold.
 
 **`capability` → the closure path.** Say it plainly, without cushioning it into vagueness: no credible direct or adjacent evidence exists. Then either name a realistic closure path (a course, a project, a scoped-down target role) or carry it as a material risk in the decision. No question, unless the user signals the classification might be wrong — then it's `discovery` again.
 

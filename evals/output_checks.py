@@ -1520,11 +1520,11 @@ _IN_ORIGIN = re.compile(r'^\s*(?:-{1,2}|[–—])\s*([^;"\n]*[^;"\n\s])\s*$')
 # optionally followed by `and` or `or`; `and` or `or` alone; or a space, or nothing.
 _LIST_SEP = re.compile(r"\s*(?:[;,/&]\s*(?:(?:and|or)\b)?|(?:and|or)\b)?\s*", re.I)
 # A label that names a document or a person a line came from, as the raising sources of
-# mock-interview's question-rubric.md do (the JD, a role profile, published values, the
+# mock-interview's question-rubric.md do (the JD or the ad, a role profile, published values, the
 # recruiter's or interviewer's words) and as a research note or brief does. Only such a label
 # is lent to a list: a row ID ("S1"), a confidence or a comment ("verbatim", "you said") names
 # no source, whatever other_source reads into it.
-_SOURCE_WORD = (r"(?:jd|job\s+(?:description|ad|advert|posting|listing)|posting|advert|listing|role[\s_-]?profile|"
+_SOURCE_WORD = (r"(?:jd|job\s+(?:description|ad|advert|posting|listing)|ad|posting|advert|listing|role[\s_-]?profile|"
                 r"values?|principles?|recruiter|interviewer|hiring\s+manager|research|note|brief|e-?mail|page|site|"
                 r"website|careers|announcement|article|news|press|report|blog)(?![a-z])")
 _SOURCE_LABEL = re.compile(r"(?<![a-z])" + _SOURCE_WORD, re.I)
@@ -1596,15 +1596,42 @@ _NO_SOURCE_LABEL = re.compile(
     r"\s*(?=[\w#])(?:(?:" + _NO_SOURCE_ITEMS + _NO_SOURCE_SEP + r"?)?" + _NO_SOURCE_COMMENT
     + r"|" + _NO_SOURCE_ITEMS
     + r"|" + _NO_SOURCE_KEYED_ITEMS + _NO_SOURCE_SEP + _NO_SOURCE_TRAIL + r")[\s,.;:()]*")
+# A label that names a document or a person (_SOURCE_LABEL) and says only that its words came through the
+# candidate's message names that source, not the candidate's material (0.5.0's flag on Opus, rulings B67 to
+# B80 and B24 of round r050): "the ad, as your message gives it", "job ad, as given in your message", "the
+# recruiter's words, quoted in your message", "JD highlights, your message", "your message, describing the
+# ad", "your message, the ad as you described it", "your message (the ad as you described it)". With the
+# relay taken out, what is left must name such a source, nothing of the candidate's (CANDIDATE_ORIGIN), and
+# be more than a row ID, a confidence or a comment (_NO_SOURCE_LABEL). A bare "your message" stays the
+# candidate's material, so an employer's line under it is held to what the candidate gave (B26, B27).
+_RELAY = re.compile(
+    r",?\s*(?:(?:as\s+)?(?:given|quoted|relayed|pasted|listed|described|summari[sz]ed)\s+in\s+|in\s+|from\s+|"
+    r"via\s+|through\s+)your\s+message"
+    r"|,?\s*as\s+your\s+message\s+(?:gives|quotes|lists|relays|describes|puts|sums|summari[sz]es)"
+    r"(?:\s+(?:it|them))?(?:\s+up)?"
+    r"|,\s*your\s+message\s*$", re.I)
+_RELAY_LEAD = re.compile(r"^\s*your\s+message(?:['’]s\s+|\s*[,;(]\s*)"
+                         r"(?:(?:describing|quoting|giving|listing|relaying|summari[sz]ing)\s+)?", re.I)
+_MESSAGE_ONLY = re.compile(r"your\s+message", re.I)
+
+
+def relays_source(origin: str | None) -> bool:
+    """Whether a label naming the candidate's message names, through it, a document or a person (_RELAY)."""
+    if not origin:
+        return False
+    rest = _RELAY_LEAD.sub("", _RELAY.sub("", origin))
+    return (rest != origin and bool(_SOURCE_LABEL.search(rest)) and not CANDIDATE_ORIGIN.search(rest)
+            and not _NO_SOURCE_LABEL.fullmatch(rest))
 
 
 def names_source(origin: str | None) -> bool:
     """Whether a single quotation's own label makes it another source's line: the origin names a source
-    other than the candidate's material (other_source) and is not, whole, only row IDs, a confidence or a
+    other than the candidate's material (other_source), or one the candidate's message relayed
+    (relays_source), and is not, whole, only row IDs, a confidence or a
     comment (_NO_SOURCE_LABEL, whose rescues for a comment that names a source are inside it). The
     `titled` reading, a title quoted inside the previous quotation's origin (_IN_ORIGIN), is held to the
     same test: in '"…" — S1, "…"' the title's origin is "S1", which names no source."""
-    return other_source(origin) and not _NO_SOURCE_LABEL.fullmatch(origin)
+    return (other_source(origin) or relays_source(origin)) and not _NO_SOURCE_LABEL.fullmatch(origin)
 
 
 def quoted_spans_with_origin(cell: str, bare_lead: re.Pattern | None = None,
@@ -1619,8 +1646,10 @@ def quoted_spans_with_origin(cell: str, bare_lead: re.Pattern | None = None,
     question banks, so '"a"; "b" (your research note)' names the note for both, as a reader
     takes it (the owner's decision of 16 November 2026, which replaces October's audit reading
     that the label named "b" alone). A quotation with an origin of its own keeps it, and an
-    origin written before a list names its first quotation only. Without `shares` (check_traces)
-    each quotation has only its own origin."""
+    origin written before a list names its first quotation only. With `shares`, a parenthesis
+    written right after the origin "your message" alone is read with it, so '"a" — your message
+    (the ad as you described it)' keeps the words that say what the message relayed (relays_source).
+    Without `shares` (check_traces) each quotation has only its own origin, read as before."""
     plain = cell.translate(DQUOTES).replace("`", "")
     hits = list(re.finditer(r'"([^"\n]+)"', plain))
     out = []
@@ -1634,6 +1663,8 @@ def quoted_spans_with_origin(cell: str, bare_lead: re.Pattern | None = None,
         if m := (_DASH_ORIGIN.match(after) or _PAREN_ORIGIN.match(after)):
             origin = m.group(1)
             trailing[i] = True
+            if shares is not None and _MESSAGE_ONLY.fullmatch(origin) and (p := _PAREN_ORIGIN.match(after, m.end())):
+                origin = f"{origin} ({p.group(1)})"
         elif m := _LEAD_ORIGIN.search(before):
             origin = m.group(1)
             if _LEAD_AS.match(origin) and (head := _LEAD_BEFORE_AS.search(before[:m.start()])):
@@ -1793,7 +1824,8 @@ def check_quotes(response: str, prompt: str, corpus_texts: list[str] | tuple = (
     quotations are not the candidate's: one whole item of a dossier field its cell
     names (fields_named); a raising source's line — not in what the candidate gave,
     with an origin of its own, or one its list shares (lends_origin), naming a source other
-    than the candidate's material (quoted_spans_with_origin, other_source) — checked only for existence in the
+    than the candidate's material (quoted_spans_with_origin, other_source), or one the candidate's
+    message relayed (relays_source) — checked only for existence in the
     request or the room's pages; and the template's token "none given". A single quotation's own label
     must not be only a row ID, a confidence or a comment ("(S1)", "(verbatim)", "— shows ownership":
     names_source, _NO_SOURCE_LABEL), and a list's shared label must name a document or a person
@@ -1810,10 +1842,12 @@ def check_quotes(response: str, prompt: str, corpus_texts: list[str] | tuple = (
 
     def lends_origin(span: str, origin: str) -> bool:
         """Whether the origin written after a list's last quotation is shared with the list: it
-        names another source by a document or a person (_SOURCE_LABEL). A row ID, a confidence or
+        names another source by a document or a person (_SOURCE_LABEL), itself or as the candidate's
+        message relayed it (relays_source). A row ID, a confidence or
         a comment ("(S1)", "(verbatim)", "(you said)") names no source, so the list before it stays
         held to what the candidate gave. A fixture with no candidate_text shares nothing."""
-        return own is not None and other_source(origin) and bool(_SOURCE_LABEL.search(origin))
+        return (own is not None and (other_source(origin) or relays_source(origin))
+                and bool(_SOURCE_LABEL.search(origin)))
 
     dossier = dossier_items(prompt)
     checks, info, unchecked = [], [], []

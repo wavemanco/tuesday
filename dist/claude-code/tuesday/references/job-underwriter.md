@@ -35,7 +35,7 @@ Copy this list and check the response against it. Each item points to its rule a
 6. The closing run in closing_order, nothing between its parts (Step 2)
 7. Watch-out line last, exact, never in tuesday-dossier.md (rule 7)
 8. Sibling named at most sibling_mentions times (rule 5)
-9. Every line about the candidate passes dossier-worked-report.md's self-check
+9. Drafts, starts, questions, limits: fixed forms; self-check (dossier-worked-report.md)
 ```
 
 ## Guardrails
