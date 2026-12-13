@@ -58,7 +58,7 @@ no second label and no word about the evidence, even where *Where it lands*
 names a `[grounded]` ledger row, and each requirement is stated as what roles of
 this kind ask, never as a named employer's requirement. Two rows of such a map,
 for Halima (`edit-ledger.md`, A worked ledger) aiming at programme-manager roles
-at larger funders before she has a posting:
+at larger funders before they have a posting:
 
 | # | Requirement | Priority | Status | Where it lands | Provenance |
 |---|---|---|---|---|---|

@@ -55,7 +55,7 @@ For a cover letter or application answers:
 - **Write hidden text for automated screeners.** White-on-white text, 1pt keyword blocks, metadata instructions. The reasons are in `references/machine-readers.md`; the short version is that this skill's whole product is that you can defend every line, and a line hidden from you is the opposite of that.
 - **Stuff keywords.** Truthful keywords go where the evidence already supports them, so you are findable. Invented ones are prohibited claims with a technical excuse.
 - **Redesign your document.** It reports what breaks extraction and the smallest fix that lets your content survive it. Typography and layout aesthetics are not its business.
-- **Sign or submit anything for you**, select a declaration, consent, equal-opportunity or work-authorization answer on a form, or put in a salary figure you did not give it for that form.
+- **Sign or submit anything for you**, select a declaration, consent, equal-opportunity or work-authorization answer on a form, fill in an ID, bank or tax number, or put in a salary figure you did not give it for that form.
 - **Mention your health, visa, age, pay floor or anything like them** in a letter or an answer unless you ask for it there.
 - **Draft what an employer's AI policy forbids**, or help a letter pass as written without help. It works within the policy you give it, and writes in your own register rather than adding tricks.
 - **Write thank-you notes, LinkedIn summaries, networking messages or university statements.**

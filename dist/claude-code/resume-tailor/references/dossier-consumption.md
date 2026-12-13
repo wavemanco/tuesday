@@ -10,7 +10,7 @@ bump, and v0 has not earned one.
 
 ## What to read, and what it changes
 
-For a letter or an answer (`references/cover-letter-and-answers.md`), read "ledger row" below as the letter's row and "resume" as the letter or answers: the same sections feed its claim inventory and its prohibited-claims list, and `resume_edits_pending_approval` feeds only a CV.
+For a letter or an answer (`references/cover-letter-and-answers.md`), the same sections feed its claim inventory and its prohibited-claims list, and `resume_edits_pending_approval` feeds only a CV. What this file says of a ledger row holds for a letter's or an answer's row, and what it says of the resume being written holds for the letter or answers; where "the resume" is the candidate's own material, it still means that.
 
 | Section | What it gives this skill |
 |---|---|
