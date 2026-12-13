@@ -5543,7 +5543,8 @@ def test_watch_out() -> None:
     para = body + "\n**Watch-out:** Check each quote and each new line against your original resume.\n"
     check("must fail: a paraphrased line", verdicts(para), {"chat": "FAIL"})
     check_true("and says it is not word for word", "not the skill's sentence word for word" in why(para))
-    curly = body + "\n" + line.replace("you wrote", "you’d written") + "\n"
+    curly = body + "\n" + line.replace("you actually wrote", "you’d actually written") + "\n"
+    check_true("the swap changes the declared line", curly != body + "\n" + line + "\n")
     check("must fail: one word changed", verdicts(curly), {"chat": "FAIL"})
     ju = lines["job-underwriter"]
     ju_body = body + "\n" + ju
