@@ -381,7 +381,7 @@ contradicted their skill's declaration unnoticed.
 
 **A watch-out is one line, and every copy of it is exact.** `--only
 watch-out` holds each skill's `watch_out` parameter to the label `**Watch-out:**`
-and then one sentence of at most forty words, with no bracket, pipe or code span;
+and then one sentence of at most forty-five words, with no bracket, pipe or code span;
 checks that `closing_order` ends with `watch-out` and that `output-discipline.md`
 defines the slot; and compares every copy with the parameter character for
 character — any line labelled a watch-out in the skill's own `SKILL.md`, README

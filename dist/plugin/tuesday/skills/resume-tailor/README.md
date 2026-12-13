@@ -2,6 +2,8 @@
 
 A Claude skill that tailors an existing resume to a specific job, or to a role, field or employer you name, under one constraint that changes the product: **it cannot add a claim.** It reorganizes, re-emphasizes, retitles, compresses, cuts, and reframes within what your own words support — and where the posting wants something your evidence does not hold, it says so and offers to go looking, rather than writing around the gap. Every proposed change arrives as a row in an edit ledger showing the current line, the proposed line, what operation was performed, and the sentence of yours it traces to. The first response also gives a draft resume assembled only from your own lines and the ledger's proposed lines, each changed line tagged with its row. Nothing is approved on your behalf: the final copy comes only from the rows you approve.
 
+It also writes a cover letter, answers for an application form, or a short statement a posting asks for, for a named job, under the same constraint. Each paragraph or answer is a row resting on sentences of yours, quoted; the letter is shown read through as a draft, every paragraph you have not approved marked; and the final copy comes in chat once you have approved every paragraph in it.
+
 Part of [Tuesday](../../README.md), job-hunt support from applications to interviews: Tuesday runs this module when a request needs it. It needs nothing else to give a complete result — Tuesday's shared artifacts (like the dossier) enhance it; they never gate it.
 
 ## Install
@@ -18,6 +20,14 @@ Tailor my resume for this role. [JD pasted or attached]
 [Optional: portfolio links, a tuesday-dossier.md, prior resume versions.]
 ```
 
+For a cover letter or application answers, name the job and give what you have:
+
+```
+Write a cover letter for this role. [JD pasted or attached]
+[Resume pasted or attached, or a few lines about your work.]
+[Optional: your own draft of the letter, the form's questions and limits, the employer's policy on AI help.]
+```
+
 A target JD and a resume give the full result, and everything else is a bonus. Neither is a gate. With a named target but no posting (a title, a field, an employer or a kind of employer), it tailors toward that, stating the assumption, with the requirements marked `[generic]`. With no resume, it ranks what the role asks for, drafts only from what you have told it, and asks for the resume. Only a request with neither a posting nor a named target gets a question and nothing else.
 
 ## What you get back
@@ -30,12 +40,25 @@ A target JD and a resume give the full result, and everything else is a bonus. N
 - **A draft resume** — after the ledger, holding only your own lines and the ledger's proposed lines, each changed line followed by its row's ID. It is headed as a draft, not for sending.
 - **The final resume** — when you ask for it, or once no row is left pending or proposed, and only from the rows you approved.
 
+For a cover letter or application answers:
+
+- **The letter, paragraph by paragraph** — each paragraph a row with the sentences of yours it rests on, quoted, and its status: *pending your approval*, or *proposed* for what only you can settle, such as your reason for wanting this employer, which is offered from what the posting and your own lines share and never invented.
+- **A read-through** — the letter as you would read it, labelled a draft, each paragraph you have not approved opened by its row and status, and each missing detail left as a "(fill in: …)" for you to supply.
+- **What the letter rests on** — the claims your material supports, what the posting asks for and which of it the letter can meet, what it did not write and why, where it is weak, and what was cut.
+- **Form answers** — answers within each question's limit, factual fields filled only where your resume states them, and every declaration, consent, equal-opportunity, signature or right-to-work control left for you, with a note of what it asks.
+- **Your own draft, audited** — if you bring one, what holds up stays in your words, and each line your record does not support is shown with what failed and the fix.
+- **The final copy** — in chat, once you have approved every paragraph in it, with no marks left.
+
 ## What it will not do
 
 - **Add a claim your material does not support**, in any form — including a "technically true" phrasing that gestures at a requirement without meeting it.
 - **Write hidden text for automated screeners.** White-on-white text, 1pt keyword blocks, metadata instructions. The reasons are in `references/machine-readers.md`; the short version is that this skill's whole product is that you can defend every line, and a line hidden from you is the opposite of that.
 - **Stuff keywords.** Truthful keywords go where the evidence already supports them, so you are findable. Invented ones are prohibited claims with a technical excuse.
 - **Redesign your document.** It reports what breaks extraction and the smallest fix that lets your content survive it. Typography and layout aesthetics are not its business.
+- **Sign or submit anything for you**, select a declaration, consent, equal-opportunity or work-authorization answer on a form, or put in a salary figure you did not give it for that form.
+- **Mention your health, visa, age, pay floor or anything like them** in a letter or an answer unless you ask for it there.
+- **Draft what an employer's AI policy forbids**, or help a letter pass as written without help. It works within the policy you give it, and writes in your own register rather than adding tricks.
+- **Write thank-you notes, LinkedIn summaries, networking messages or university statements.**
 - **Decide whether to apply** — that is [job-underwriter](../job-underwriter/) — **or prepare you for the interview** — that is [mock-interview](../mock-interview/).
 
 ## Package layout
@@ -46,6 +69,7 @@ resume-tailor/
 ├── README.md
 ├── LICENSE
 ├── references/
+│   ├── cover-letter-and-answers.md     # the writing mode: letters, form answers, worked examples
 │   ├── edit-ledger.md                  # the row shape, the operations, a worked ledger
 │   ├── coverage-and-gaps.md            # coverage map, recall prompts, prohibited claims
 │   ├── machine-readers.md              # parse safety, keywords, the hidden-text refusal

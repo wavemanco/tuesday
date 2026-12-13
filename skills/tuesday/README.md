@@ -58,7 +58,8 @@ tuesday/
     ├── output-template.md
     ├── dossier-handoff.md
     ├── mock-interview-rationale.md
-    ├── edit-ledger.md                  # resume-tailor's files
+    ├── cover-letter-and-answers.md     # resume-tailor's files
+    ├── edit-ledger.md
     ├── coverage-and-gaps.md
     ├── machine-readers.md
     ├── dossier-consumption.md

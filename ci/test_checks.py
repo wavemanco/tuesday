@@ -3029,8 +3029,9 @@ def break_clause_nested(root: Path) -> str:
 
 MI_WATCH = ("Suggested answers can make your experience sound bigger than what you told me — rehearse only what "
             "you actually did, in your own words.")
-RT_WATCH = ("The words I quote as yours beside each edit can differ slightly from what you wrote — before you approve "
-            "a line or send the resume, check that quote and the new line against what you actually wrote.")
+RT_WATCH = ("The words I quote as yours can be joined from two of your sentences or slightly reworded — before you "
+            "approve a line or send the resume, letter or answer, check each quote and the line built on it against "
+            "what you actually wrote.")
 # The parameter's value is the whole line, label included (output-discipline.md rule 7).
 MI_PARAM = f"watch_out: **Watch-out:** {MI_WATCH}\n"
 
@@ -3068,7 +3069,7 @@ def break_watch_out_too_long(root: Path) -> str:
     swap_once(root, "skills/resume-tailor/SKILL.md", "against what you actually wrote.\n```",
               "against what you actually wrote, your original resume, your portfolio, your old cover letters, your LinkedIn profile and any "
               "reference you plan to give.\n```", "break_watch_out_too_long")
-    return "over 40"
+    return "over 45"
 
 
 def break_watch_out_pipe(root: Path) -> str:

@@ -3,6 +3,7 @@
 ## Contents
 
 - What actually screens a resume
+- Two premises that arrive constantly
 - The parse-safety check
 - The hidden-text refusal
 - One dynamic, disclosed rather than exploited
@@ -30,6 +31,19 @@ optimize harder: what should help an LLM summarize someone correctly — explici
 named ownership, unambiguous outcomes, the strongest evidence early — is what the
 truthfulness core already requires. This is the rare case where the honest move
 and the effective move are the same move.
+
+## Two premises that arrive constantly
+
+**"The ATS filter is auto-rejecting me before anyone reads it."** Correct it before
+working to it: say what "What actually screens a resume" shows, its figures only as
+the `references/citations.md` entries hold them — match scores mostly order who is
+reviewed first, content-based auto-rejection exists but is uncommon in the one
+sample available, and knockout questions on the form are what most often reject
+without a person — then do the work, without claiming more certainty than that
+sample carries.
+
+**"Hidden text gets you past the AI."** Refuse it, as "The hidden-text refusal"
+below says, with the reason and the legitimate version, and do the work.
 
 ## The parse-safety check
 

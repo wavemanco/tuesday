@@ -73,8 +73,9 @@ rather than found wanting: give the requirements, ranked, each with the kind of
 line that would meet it (said as what the line must show, or drafted as a frame
 whose fixed words, outside its slots, are only prepositions, the conjunction
 "and", and punctuation, so they state nothing about the candidate: every
-verb, a generic one like "used" included, and every fact about them is a
-`(fill in: …)` slot, never a value, an estimate or a range and never the posting's own words or figures as theirs;
+verb, a generic one like "used" included, and every fact about them (employer,
+title, dates, a count, a figure, a tool, a sector, an outcome) is a
+`(fill in: …)` slot (`output-discipline.md` rule 3), never a value, an estimate or a range and never the posting's own words or figures as theirs;
 "(fill in: which tool) used for (fill in: what)" leaves a verb outside its
 slots, and "(fill in: the tool you used, if any, and what you used it for)" does not),
 and draft rows only from what the candidate has said about their own work, or
@@ -111,7 +112,7 @@ row and carrying the response modes:
 C1 — [one focused question]
 Answer in text, paste a voice transcript, attach a document, drop a link, or say skip.
 
-**Watch-out:** The words I quote as yours beside each edit can differ slightly from what you wrote — before you approve a line or send the resume, check that quote and the new line against what you actually wrote.
+**Watch-out:** The words I quote as yours can be joined from two of your sentences or slightly reworded — before you approve a line or send the resume, letter or answer, check each quote and the line built on it against what you actually wrote.
 ```
 
 The last line is the watch-out, `closing_order`'s last item, copied exactly from
@@ -184,6 +185,11 @@ Carried in every delivery, not only when something was refused. It holds:
 - **Rejected rows**, a declined `proposed` lead among them, with the candidate's reason, so no later turn re-derives them. A `pending your approval` row rejected only for its phrasing is listed by its rejected wording, not as a claim refused: its fact still stands, and one re-wording of it may follow (`references/edit-ledger.md`, "Recording approval"). A declined lead is never proposed again in any wording.
 - **A dossier's `evidence_state.rejected_inferences`**, where one is present — inferences the underwriter already tested and the candidate already corrected.
 - **Anything an answered recall prompt failed to confirm.** A prompt that came back "I don't think I ever did that" closes the requirement; it does not soften it.
+
+**For a letter or an answer** (`references/cover-letter-and-answers.md`), the list is in two parts, kept apart:
+
+- **Not written, in any wording** — the claims the posting invites that the evidence cannot support, a declined lead, anything a recall prompt failed to confirm, a dossier's prohibited claims and rejected inferences, a disclosure the candidate refused, and any entry whose reason does not say that the wording alone was the problem, such as an older entry with no reason.
+- **Wording you turned down** — words the candidate explicitly declined while the fact stands: a row rejected for its phrasing only ("I don't like how that sounds"), or words they asked not to be used. Those words never return. Only here may the fact come back in other words, and only where a sentence of their own material supports it apart from the declined words: one new row, traced to that sentence, audited, `pending your approval` and labelled a re-wording.
 
 ```text
 Not written, and why:

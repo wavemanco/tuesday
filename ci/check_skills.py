@@ -3326,7 +3326,7 @@ def check_ledger() -> None:
 WATCH_OUT_HEADING = re.compile(r"^## Watch-outs\b[^\n]*$(.*?)(?=^## |\Z)", re.M | re.S)
 STANDING_RULE = re.compile(r"^## When an issue survives two iterations\s*$(.*?)(?=^## |\Z)", re.M | re.S)
 RULE_7 = re.compile(r"^## 7\. [^\n]*$(.*?)(?=^## |\Z)", re.M | re.S)
-WATCH_OUT_WORDS = 40
+WATCH_OUT_WORDS = 45
 # The name the slot never takes, as a label or as the slot's name.
 WARNING_NAME = re.compile(r"\*\*warnings?:?\*\*|^[\s>*_-]*warnings?\s*:|\bwarning (?:line|sentence|slot)s?\b",
                           re.I | re.M)

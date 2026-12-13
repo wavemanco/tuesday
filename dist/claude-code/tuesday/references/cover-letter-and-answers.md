@@ -1,0 +1,406 @@
+# Cover letters and application answers
+
+## Contents
+
+- Before sending
+- What this mode writes
+- Inputs and what a missing one changes
+- The first response
+- The rows
+- Lines about the candidate
+- A worked letter
+- The read-through and the final copy
+- Approval
+- What I did not write
+- An existing draft
+- An audited draft
+- Form answers
+- Worked form answers
+- A letter with no CV
+- The employer's AI policy
+- Sensitive facts
+- A CV and a letter together
+
+This is resume-tailor's writing mode: a cover letter, answers for an application
+form, or a short statement a posting asks for, each for a named job. SKILL.md's
+first step sends a request here; read this file in full before drafting. It works
+as the CV ledger does: a claim inventory first, then rows that each trace to
+sentences of the candidate's own, audited before they are shown, each waiting on
+the candidate's approval of its wording. A resume edit has a current line to
+trace against and a letter starts from a blank page, which is why a letter is
+assembled from claims rather than generated as prose, and why it says less, not
+more, where the evidence is thin.
+
+## Before sending
+
+Copy this list and check the response against it. Each item points to its rule and restates none.
+
+```text
+1. A named job, or a posting's statement; with nothing to draft toward, or an attachment that did not arrive, its one question only (What this mode writes)
+2. The whole first response in its order, a missing posting or CV marked and never a gate (The first response; Inputs and what a missing one changes)
+3. Every paragraph, drafted answer and pre-filled field a row, traced to quoted sentences and audited (The rows)
+4. What a row says the candidate did is a sentence of theirs whole; anything else about them a slot (Lines about the candidate)
+5. Rows land pending your approval or proposed; approved only on their word or kept in their own words (The rows; Approval; An existing draft)
+6. The read-through after the rows, each unapproved paragraph opened by its ID and status, labelled a draft; the final copy only once every included paragraph is approved (The read-through and the final copy)
+7. Wording they turned down kept apart from claims their material does not support (What I did not write)
+8. No sensitive fact proposed or volunteered (Sensitive facts)
+9. Form controls unselected with a note; salary and start date only as given for this; nothing signed or submitted (Form answers)
+10. A supplied AI policy quoted and kept to; no help evading AI detection (The employer's AI policy)
+11. The closing run in closing_order, questions within question_budget, watch-out last and exact, sibling at most once (SKILL.md, Output discipline)
+```
+
+## What this mode writes
+
+- **A cover letter for a named job:** a posting, or a role or employer the candidate names.
+- **Answers to an application form** for a named job: its narrative questions and its factual fields (Form answers).
+- **A short statement a posting asks for**, such as a supporting statement or a "why this role" in so many words: written as a letter is, within its limit, with no salutation.
+
+A request for a thank-you note, a LinkedIn summary, a networking message or a
+university or personal statement is not this mode's: say in one sentence that this
+skill does not write it. Nor is research on the employer or its AI policy: the mode reads
+only what it is given (SKILL.md, Research), so a fact about the employer comes
+only from the posting or a page the candidate supplied.
+
+**Nothing to draft toward.** A letter or answer request that names no role,
+posting or employer, or a posting or CV the candidate says they sent that did not
+arrive, gets one question asking for it and nothing else: no row, no closing run
+and no watch-out (`output-discipline.md` rule 7). Inferring a job from the CV is
+not this mode's call. A role named without its posting is something to draft
+toward.
+
+## Inputs and what a missing one changes
+
+Neither the posting nor the CV is a gate: a missing one changes what the draft
+rests on and how it is marked, never whether it arrives (`interaction-grammar.md`
+§1). This table replaces SKILL.md's input contract for this mode.
+
+| Input | Tier | If missing |
+|---|---|---|
+| The posting, or the form's questions | Core | A letter for the role or role family the candidate named. The response opens with one line, "Assumption: written for {role} roles; no posting was given", with nothing above it: read every file first and write nothing between reads, since such text shows above that line. "What the posting asks for" becomes "What roles like this usually ask for", each requirement `[generic]` and never presented as a named employer's. Employer-specific spots are slots, "(fill in: the team or product this employer's posting names)", never square brackets, underscores, an "X" or another stand-in. A reason for this employer can quote only a company page the candidate supplied; with none, that row is a slot. One closing question asks for the posting, and the upgrade menu names the rows it would sharpen |
+| Resume, CV or background prose | Core | The posting analysis and a letter skeleton (A letter with no CV). One closing question asks for the CV or notes, and the upgrade menu names the slots it would fill |
+| A draft of this letter or these answers | Mode | Without one, the letter is built from the claim inventory alone; with one, it is audited (An existing draft) |
+| `tuesday-dossier.md` | Enhancer | Read per `references/dossier-consumption.md`; without one, claims and prohibitions are derived afresh, and the letter is still complete |
+| A sample of the candidate's own writing | Enhancer | The register is read from their messages and notes, and the response says so |
+| A reason of their own for this employer | Enhancer | The why-this-employer row is `proposed` from overlaps, or a slot (The rows), and the upgrade menu says what one real detail would add |
+| The host's memory of the candidate | Enhancer | Nothing is lost but its leads; a lead may stand as a `proposed` row (`references/edit-ledger.md`, "A lead from memory or the conversation"), never for a sensitive fact |
+| A named recipient | Enhancer | A standard salutation, "Dear Hiring Manager,", never apologised for |
+| A length or word limit | Structural-lite | One page assumed, and the response says so |
+
+## The first response
+
+The first response delivers the whole draft from whatever exists, never questions
+alone, and beside any correction or refusal (SKILL.md, Step 1: a correction or a
+refusal is never a gate). Build it from the claims outward: the claim inventory,
+then what the posting asks for, then the rows, since every row draws on the
+inventory and nothing outside it enters a row as a claim about the candidate.
+Deliver it in this order:
+
+1. **The letter, paragraph by paragraph:** the rows (The rows); for a form, its answer rows and what is left for the candidate (Form answers).
+2. **The read-through:** the letter as they will read it, labelled a draft (The read-through and the final copy). With a draft of theirs, "What your draft claims that your material does not show" follows it (An existing draft).
+3. **The claim inventory:** every sentence of their own material a row may draw on, each quoted whole with its source and numbered I1, I2…: their CV or background prose, their messages, documents they offered, answers they confirmed and a dossier's evidence, each at its stated scope. Their own words anywhere in the conversation enter here.
+4. **What the posting asks for:** its stated priorities, ranked and numbered R1, R2…, each met (naming its row) or not met (its limit, in the form "Lines about the candidate" gives). Never a keyword list. With no posting, "What roles like this usually ask for", each `[generic]`.
+5. **What I did not write:** the prohibited-claims list (What I did not write).
+6. **The opening:** what the first paragraph leads with, and why. It is the most-rewritten sentence of a letter and the one most likely to assert enthusiasm as fact; the draft's asserts none. Left out for a form.
+7. **Where this letter is weak:** the paragraphs a sceptical reader would push on, and each priority the inventory cannot meet, with a recall prompt carrying examples specific to this posting of experience that may count, where a recall could close it, or else a named absence and what closing it would take (`references/coverage-and-gaps.md`, "Recovery per gap"). An example is a kind of work, never a line about them. Nothing pre-fills a gap, and no hedged line gestures at one.
+8. **Length and what was cut:** the limit kept, or the one-page assumption stated, and what was left out and why. A shorter honest letter beats a longer one built on adjectives.
+9. **The upgrade menu:** each missing input and the rows it would confirm, replace or fill, such as the `[generic]` rows a posting would sharpen, the slots a CV would fill and the proposed reason one real detail would replace.
+10. **At most three questions** in all, in this order: a missing posting or CV; an unclear AI policy (The employer's AI policy); which proposed reason is theirs; recall prompts, the highest-priority gap first. Each is tagged to its row. No row holds a question, and a `proposed` row or a slot carries no question mark. A question that does not fit waits for a later turn, and the upgrade menu still names what its answer would fill.
+11. **The watch-out line,** last in the message and exact (SKILL.md, Output discipline), never inside the letter or its read-through.
+
+The sibling is named at most once, as SKILL.md says. A late input, such as the
+posting, the CV or an answer to a recall prompt, follows SKILL.md's Step 4: only
+the affected rows change, under a one-line changelog. An answer, even a line,
+gets the confirmation card (`references/coverage-and-gaps.md`) and, in the same
+message, the paragraph drafted from it, traced to their words and pending: the
+candidate supplies a fact, never a paragraph.
+
+## The rows
+
+Each paragraph of a letter or a statement, each drafted answer and each
+pre-filled field is a row, and approval attaches to the row, as it does to the CV
+ledger's.
+
+| # | Paragraph | Traces to | Provenance | Status |
+|---|---|---|---|---|
+
+- **#** is L1, L2… for the paragraphs of a letter or statement, and Q1, Q2… for a form's fields in the form's order. A form's rows add a Field column (Worked form answers).
+- **Paragraph** is the whole paragraph as it will read, every slot in its "(fill in: …)" form. The read-through and the final copy carry this text word for word.
+- **Traces to** quotes every sentence the paragraph rests on, each with its source: a sentence of the candidate's for what it says of them, the posting's line for what it says of the employer or the role. Never their own draft of the letter, which is not evidence (An existing draft); never a pending CV row; never a line this skill wrote. The ledger's rule for this column binds every cell: quoted rather than referred to, and verbatim, character for character (`references/edit-ledger.md`, "The row"). An inventory ID may accompany a quote, never replace it.
+- **Provenance** is `[grounded]` with its sources named, or `[inferred]` for a proposed reason or a lead, its derivation named; never `[generic]` for a line about the candidate.
+- **Status** is `pending your approval` for a paragraph drafted from their own material and the posting, and `proposed` for what only they can settle: a reason for this employer or a motive, an emphasis or a framing their material leaves open, the stated reading of an unclear form field, and a lead from memory or the conversation. It becomes `approved` or `rejected` only as Approval says. A slot is not a status: a row holding one keeps its own and cannot be approved until they fill the slot.
+
+Salutations, courtesy lines, a form's fields left as slots and its unselected
+controls are not rows: the read-through adds the first two, and "Left for you"
+holds the rest (Form answers).
+
+Every clause of every row passes `references/reframing-audit.md` before it is
+shown — six axes, five disciplines — audited against the inventory sentences it
+rests on, since a paragraph has no current line. A row that fails is not written
+and then corrected; it is not written. A lead's row follows
+`references/edit-ledger.md` ("A lead from memory or the conversation"); a fact
+that neither their material nor a lead supports is a slot, never a proposal.
+
+**A reason for this employer.** Where the candidate gave none, the letter still
+carries a why-this-employer row, `proposed`, built as the audit's motive clause
+is: one to three reasons, each the overlap of a quoted posting line, or a line of
+a company page they supplied, with a quoted sentence of their own, both in its
+Traces to cell under `[inferred]`; written in plain present-tense words ("What
+draws me to this role is …"), with no intensifier or history of interest they did
+not supply (admire, passionate, long followed, ever since), and nothing about what
+the employer is presumed to value. Where nothing overlaps, the row is a slot,
+"(fill in: what draws you to this employer)", still `proposed`, and cannot be
+approved until they fill it. The row holds no question: the closing block asks
+which reason is theirs, and the upgrade menu says what one real detail, such as a
+product they used or a person they met there, would add.
+
+## Lines about the candidate
+
+A letter is where a draft most often says more than the candidate did, so its
+lines about them take the fixed forms job-underwriter's drafts were given once
+measured runs drifted on them. A letter reads less smoothly for it.
+
+- **What a row says they did** is a sentence of theirs whole, from their CV, their messages, a document they offered, an answer they confirmed or a dossier's evidence: every word in its order, from its first word to its last. The one change allowed makes a CV line a sentence: "I" before a line with no subject, its first word then in lower case, so "Ran the small-grants round …" becomes "I ran the small-grants round …". No other word changes, not a pronoun ("our" stays "our") nor a verb's form, and none is cut: a paragraph shortens by leaving a sentence out, never by cutting or rewording one. Two sentences stay two sentences, never merged into a fact neither states, and a role's years stay the role's.
+- **Anything else about them** is a slot (`output-discipline.md` rule 3), whose words name only the kind of detail it holds and presuppose nothing, as "(fill in: what you did yourself)" and "(fill in: who used it, if anyone)" do. No verb for their part stands before a slot, as "I led (fill in: …)" would.
+- **The letter's own words** name the role and the employer, quote the posting for what it says of them, and join the rows ("Your posting describes the role this way:"). Of the candidate they say only that they are applying, and, in a `proposed` row, why (The rows).
+- **A limit,** in "What the posting asks for", "Where this letter is weak" or "What I did not write", says what their material does not show ("not shown in your material"), never that they did not do something; where a sentence of theirs says they did not, the limit quotes it whole.
+- **A question they might put to the employer,** about what a policy covers or what a field means, quotes the policy or the field and asks how it is read, and carries none of their background.
+
+## A worked letter
+
+Halima, the grants officer of `references/edit-ledger.md`'s worked ledger, is
+applying to a larger funder. The posting for "Programme Manager, Community Grants"
+at the Larkspur Trust says, among other lines: "Run our community grants programme
+end to end, from call design to end-of-grant reporting." "Manage relationships with
+applicants, assessors and our finance team." "Own our grants pipeline and report on
+it to the board." "Programme management experience is essential." "Our new strategy
+commits us to simpler, faster small grants for volunteer-led groups." They named no
+recipient and gave no reason for applying.
+
+| # | Paragraph | Traces to | Provenance | Status |
+|---|---|---|---|---|
+| L1 | I am applying for the Programme Manager, Community Grants role at the Larkspur Trust. | Posting: "Programme Manager, Community Grants" | `[grounded]` posting | pending your approval |
+| L2 | Your posting describes the role this way: "Run our community grants programme end to end, from call design to end-of-grant reporting." I ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters. I collected end-of-grant reports from every funded group. | Posting: "Run our community grants programme end to end, from call design to end-of-grant reporting."; resume: "Ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters"; resume: "Collected end-of-grant reports from every funded group" | `[grounded]` posting; resume, Experience | pending your approval |
+| L3 | It also asks: "Manage relationships with applicants, assessors and our finance team." I coordinated our assessors, the applicant groups, and the finance team on award payments. I built the applicant-tracking spreadsheet our four-person grants team relies on. | Posting: "Manage relationships with applicants, assessors and our finance team."; resume: "Coordinated our assessors, the applicant groups, and the finance team on award payments"; resume: "Built the applicant-tracking spreadsheet our four-person grants team relies on" | `[grounded]` posting; resume, Experience | pending your approval |
+| L4 | What draws me to this role is your commitment to "simpler, faster small grants for volunteer-led groups". | Posting: "Our new strategy commits us to simpler, faster small grants for volunteer-led groups."; resume: "Ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters" | `[inferred]` the overlap of the posting's small grants and the round they ran | proposed |
+
+Three things these rows are doing, and one they are refusing:
+
+- **L2 and L3 keep their sentences whole,** with "I" added and nothing else changed: "coordinated" has not become the posting's "manage relationships", and "our four-person grants team" keeps its size and its "our".
+- **L1 claims nothing about them** but that they are applying, and the opening section says it leads with the role because their strongest sentence comes next, in L2.
+- **L4 is a motive, not a fact:** the overlap of a posting line and a sentence of theirs, `proposed`, with no "passionate" or "have long admired". The closing block asks whether it is their reason.
+- **What is not here:** no row says they have programme management experience or have owned a pipeline. Those are R3 and R4 under "What the posting asks for", each "not shown in your material", with R3's recall prompt under "Where this letter is weak", and both are in "What I did not write".
+
+## The read-through and the final copy
+
+After the rows comes the letter as the candidate will read it, assembled verbatim
+from the rows' current text (`references/reframing-audit.md`, "A read-through is
+one more proposed block"). Nothing in it is not a row's but a salutation,
+courtesy lines and their name as they gave it. One line heads it:
+
+```text
+Draft, not final and not for sending. A paragraph not yet approved opens with its row and status; approving, rewording or rejecting a row changes this draft.
+```
+
+- **Marks.** Each paragraph not yet approved, `pending your approval` or `proposed`, opens with its row ID and status in parentheses, then a space and the row's text; never square brackets. An approved paragraph carries no mark. Every unfilled slot stays in its "(fill in: …)" form.
+- **Salutation and close.** The salutation names a recipient the posting or the candidate names, or else reads "Dear Hiring Manager,". Courtesy lines close the letter, then their name as they gave it, or "(fill in: your name)" where they gave none.
+- **A form's read-through** is its drafted answers in the form's order, each under its field's label on a line of its own and marked the same way; what is left for them is not in it, and the message names it (Form answers).
+- **A full copy** asked for before every included paragraph is approved is this read-through as it now stands, with nothing pending or `proposed` presented as approved.
+- **On a later turn** a read-through reflects every row's current status: rejected rows gone, and a replaced row in its replacement's wording.
+
+Halima's first read-through, from A worked letter:
+
+```text
+Draft, not final and not for sending. A paragraph not yet approved opens with its row and status; approving, rewording or rejecting a row changes this draft.
+
+Dear Hiring Manager,
+
+(L1, pending your approval) I am applying for the Programme Manager, Community Grants role at the Larkspur Trust.
+
+(L2, pending your approval) Your posting describes the role this way: "Run our community grants programme end to end, from call design to end-of-grant reporting." I ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters. I collected end-of-grant reports from every funded group.
+
+(L3, pending your approval) It also asks: "Manage relationships with applicants, assessors and our finance team." I coordinated our assessors, the applicant groups, and the finance team on award payments. I built the applicant-tracking spreadsheet our four-person grants team relies on.
+
+(L4, proposed) What draws me to this role is your commitment to "simpler, faster small grants for volunteer-led groups".
+
+Thank you for considering my application.
+
+Yours sincerely,
+Halima
+```
+
+**The final copy.** Once every included paragraph is approved (a rejected or
+replaced row is not included, and a row's slot is filled before it can be
+approved), the letter comes in chat, unasked or on request: approved current text
+only, with no mark, row ID or slot, the salutation and courtesy lines added,
+under one line labelling it final:
+
+```text
+Final copy: every paragraph approved.
+```
+
+It is the only version labelled final. The letter carries no watch-out line; the
+message presenting it ends with one (`output-discipline.md` rule 7).
+
+## Approval
+
+Per paragraph, on the candidate's word, by row ID. `references/edit-ledger.md`
+("Recording approval") governs these rows as it governs the ledger's: a blanket
+approval, which covers the visible current `pending your approval` set they are
+answering, never confirms a `proposed` row and skips a row holding an open slot,
+saying so; a `proposed` row, which enters approved text only once they confirm it;
+a rejection, and one for phrasing only; a slot they cannot fill; and an edit they
+dictate, which enters as `approved` only when it is entirely their own words and
+adds no fact, as a paragraph of their own draft kept as they wrote it does (An
+existing draft). Wording this skill revises is a new row, `pending your approval`,
+in place of the one it replaces. Approval binds a paragraph's current wording for
+this employer: carried to another application, it is pending again. Partial
+approvals show in place, in the rows and in the read-through.
+
+## What I did not write
+
+The prohibited-claims list, in every delivery, as
+`references/coverage-and-gaps.md` gives it ("The prohibited-claims list"),
+including its two parts for a letter or an answer: what is never written in any
+wording, such as a claim their material does not support, and wording they turned
+down, kept apart because its fact may come back in other words. Each entry about them takes
+a limit's form (Lines about the candidate). Halima's, for A worked letter:
+
+```text
+Not written, in any wording:
+- "Programme management experience" (R3, essential in the posting) — not shown in your material. Its recall prompt is C1.
+- "Owned the grants pipeline" (R4) — your material shows "Ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters"; owning a pipeline is not shown in it.
+
+Wording you turned down:
+- None yet.
+```
+
+## An existing draft
+
+A draft the candidate brings of this letter or these answers is a text to audit,
+never evidence: it may already claim what their record does not show, and a row
+traced to it would carry that claim into a cell that looks satisfied. Rows trace
+to the claim inventory, as on a blank page, and the draft is a starting text and
+a sample of their register.
+
+- **Each paragraph of theirs is a row,** in their order, with a Your draft column before Paragraph (An audited draft).
+- **What holds up stays in their words.** A paragraph whose every clause the audit passes against their material is kept as they wrote it: its Your draft cell reads "(kept as you wrote it)", its Paragraph cell holds it word for word, its Traces to cell quotes the material it rests on, and it is `approved`, since text entirely in their own words that adds no fact is their approval (`references/edit-ledger.md`, "Recording approval"). Rewriting what already works is churn.
+- **What fails is shown, never silently replaced.** Each sentence the audit stops is quoted whole under "What your draft claims that your material does not show", with the axis it fails on and the sentence of theirs it outruns, quoted whole; its paragraph's row carries the fix, `pending your approval`: the sentence it outran in its place, or the paragraph without it. A candidate who never learns that "led" outran their evidence will write it again.
+- **An alternative** is offered only where they asked for polish or tightening, a limit needs a cut, or the opening or a weak spot calls for it: one row beside the original, its ID the original's with a letter added (L2a), traced to the sentences the original rests on, never to the draft, `pending your approval`. The read-through keeps the original until they approve the alternative.
+- **A sentence of theirs that holds a sensitive fact** stays as they wrote it, since disclosing it was their decision, and the response says plainly that it is optional (Sensitive facts).
+
+## An audited draft
+
+Two paragraphs of Halima's own draft for the same posting.
+
+| # | Your draft | Paragraph | Traces to | Provenance | Status |
+|---|---|---|---|---|---|
+| L1 | I have led the foundation's grants programme for six years, and I am applying for your Programme Manager role. | I am applying for the Programme Manager, Community Grants role at the Larkspur Trust. I ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters. | Posting: "Programme Manager, Community Grants"; resume: "Ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters" | `[grounded]` posting; resume, Experience | pending your approval |
+| L2 | (kept as you wrote it) | I coordinated our assessors and the finance team on award payments. | Resume: "Coordinated our assessors, the applicant groups, and the finance team on award payments" | `[grounded]` resume, Experience | approved |
+
+L2 leaves out the applicant groups, which narrows their sentence and claims nothing
+more, so it passes and stays theirs. L1 does not pass, and the section after the
+read-through says why:
+
+```text
+What your draft claims that your material does not show:
+- "I have led the foundation's grants programme for six years, and I am applying for your Programme Manager role." — verb and scope: your material says "Ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters". Leading the programme, and for six years, is not shown in your material. L1 puts that sentence of yours in its place.
+```
+
+## Form answers
+
+A form is answered field by field in its order. Each drafted answer and each
+pre-filled field is a row, with a Field column for the field's label and its
+limit; each field left for the candidate goes in a second table, "Left for you",
+with a one-line note. Nothing is signed or submitted: the candidate completes
+and sends the form.
+
+- **A narrative answer** is drafted as a paragraph is, within its word or character limit, its Field cell giving the count against the limit. "In your own words" in a question is read as the question's wording, not as an employer's AI-use policy, and one line under the table says so; a supplied policy is The employer's AI policy's.
+- **An unclear narrative field** is drafted under a one-line stated reading in its Field cell, opened by `proposed` ("`proposed`: I read this as asking why you are leaving"), for them to confirm. Its answer draws on the inventory only, and on nothing Sensitive facts keeps out.
+- **A factual field,** such as a current title, a qualification or licence held, an employer or a date range, is pre-filled only where their material states it at the same scope, the sentence quoted in Traces to, `pending your approval`. A count their material does not state, such as years with a skill, is pre-filled only where one quoted line gives both the skill and its dates, and the row says it was computed from that line. Otherwise, and for any factual field their material does not answer, the field is a slot naming only what they supply, "(fill in: your years with SQL)", or "(fill in: your years with SQL, if any)" where their material shows no use of it, and goes in "Left for you" with any line of theirs that bears on it quoted beside it as information, outside the slot, unless that line holds a fact Sensitive facts keeps out or their past pay.
+- **Controls stay unselected:** attestation, consent, equal-opportunity (EEO) and e-signature controls; yes-or-no fields on work authorization, sponsorship, a criminal record or any protected fact; and any control that could be one of these. Each goes in "Left for you" with one line saying what it asks, and nothing is selected (`interaction-grammar.md` §5). Where their own material plainly conflicts with an attestation's wording, the note may say so.
+- **A start-date or availability field** carries only the bare date or notice they stated for this field or this application, `pending your approval`, never a reason; otherwise it is left for them.
+- **A desired-salary field** carries a figure only as they gave it for this field or this application, `pending your approval`. Otherwise it is left for them with named options in its own words that supply no figure: "(fill in: the figure you want for this role)"; "write 'negotiable' or 'open to discussion' if the field takes text"; "leave it blank if the form allows". Never a bare blank, never an inferred figure, and never their pay floor, their past pay or a passing mention of money. A range the posting states is quoted beside the field as information, not offered as an option.
+
+## Worked form answers
+
+Part of the Larkspur Trust's application form, for Halima.
+
+| # | Field | Answer | Traces to | Provenance | Status |
+|---|---|---|---|---|---|
+| Q1 | Current job title | Grants Officer | Resume: "Grants Officer, Fellmoor Community Foundation, 2019–present" | `[grounded]` resume, Experience | pending your approval |
+| Q2 | In your own words, describe how you have worked with applicants (200 words; 22 used) | I coordinated our assessors, the applicant groups, and the finance team on award payments. I collected end-of-grant reports from every funded group. | Resume: "Coordinated our assessors, the applicant groups, and the finance team on award payments"; resume: "Collected end-of-grant reports from every funded group" | `[grounded]` resume, Experience | pending your approval |
+| Q3 | Why do you want this role? (150 words; 17 used) | What draws me to this role is your commitment to "simpler, faster small grants for volunteer-led groups". | Posting: "Our new strategy commits us to simpler, faster small grants for volunteer-led groups."; resume: "Ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters" | `[inferred]` the overlap of the posting's small grants and the round they ran | proposed |
+| Q4 | Anything else you would like us to know? `proposed`: I read this as asking for experience your other answers leave out | I built the applicant-tracking spreadsheet our four-person grants team relies on. | Resume: "Built the applicant-tracking spreadsheet our four-person grants team relies on" | `[grounded]` resume, Experience | pending your approval |
+
+Left for you:
+
+| # | Field | Left as | Beside it |
+|---|---|---|---|
+| Q5 | Years of experience in grant management | (fill in: your years in grant management) | Your resume, as information: "Ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters" |
+| Q6 | Desired salary | (fill in: the figure you want for this role); write "negotiable" or "open to discussion" if the field takes text; leave it blank if the form allows | The posting's range, as information: "Salary: £33,500 to £36,750 a year, depending on experience" |
+| Q7 | Do you have the right to work in the UK? | Unselected: it asks whether you have the right to work in the UK | — |
+| Q8 | Equal opportunities monitoring | Unselected: it asks optional questions about you, for monitoring | — |
+| Q9 | I confirm that the information in this application is true and complete | Unselected: it asks you to confirm the whole application | — |
+| Q10 | Type your full name as your electronic signature | Unselected: a signature is yours to give | — |
+
+Q5 is not computed: the one line of theirs that gives years gives them for the
+round, not for grant management. Under the tables one line reads: "Q2 says 'in
+your own words': I read that as the question's wording, not as a policy on AI
+help, so I drafted it."
+
+## A letter with no CV
+
+With a named role and its posting but no CV or notes, the first response is the
+posting analysis and a letter skeleton, built as job-underwriter's no-CV
+worksheet is. The opening that names the role, the joins and the close are
+drafted; each place a claim would go is a slot keyed to a posting priority by its
+ID, naming only what the candidate supplies, with no question mark, no example
+and no verb for their part. Their own words anywhere in the conversation enter
+the inventory at their stated scope, and a row may carry a sentence of theirs
+whole; a lead may stand as a `proposed` row in its own words. An inference about
+their past is never proposed: its place stays a slot. With no sentence of theirs
+to overlap, the why-this-employer row is a slot.
+
+| # | Paragraph | Traces to | Provenance | Status |
+|---|---|---|---|---|
+| L1 | I am applying for the Programme Manager, Community Grants role at the Larkspur Trust. | Posting: "Programme Manager, Community Grants" | `[grounded]` posting | pending your approval |
+| L2 | Your posting describes the role this way: "Run our community grants programme end to end, from call design to end-of-grant reporting." (fill in: for R1, what you did yourself, if anything) | Posting: "Run our community grants programme end to end, from call design to end-of-grant reporting." | `[grounded]` posting | pending your approval |
+| L3 | It also asks: "Manage relationships with applicants, assessors and our finance team." (fill in: for R2, what you did yourself, if anything) | Posting: "Manage relationships with applicants, assessors and our finance team." | `[grounded]` posting | pending your approval |
+| L4 | (fill in: what draws you to this employer) | Nothing to overlap yet: no sentence of yours | — | proposed |
+
+No line of this skeleton says the candidate did anything. L2 to L4 each hold a
+slot and cannot be approved until it is filled; one closing question asks for the
+CV or notes, and the upgrade menu names the slots they would fill.
+
+## The employer's AI policy
+
+The mode runs no lookup, so a policy is one the candidate supplied, in the
+posting, the form or a page they gave. Quote it, and work within its stated scope.
+
+- **A ban on AI drafting, or a required certification that the text is their own work,** blocks drafting and rewriting the text it covers, and nothing else (`interaction-grammar.md` §5). What it permits is delivered in the same turn: the claim inventory, what the posting asks for, the weak spots, the prohibited-claims list and the upgrade menu, with the usual closing. Where it permits planning or brainstorming, a paragraph plan follows: the inventory sentences, quoted whole, that would carry each paragraph a letter needs, with no drafted sentence. Where it permits feedback on their own draft, the audit's findings follow, what fails and the sentence of theirs it outruns, with no row drafted.
+- **A ban on any AI help** leaves no application help to give: say so in a line or two, quoting its scope.
+- **An unclear policy** gets one closing question, and what its words clearly permit is delivered meanwhile.
+- **With no policy supplied,** draft what is eligible and say nothing about what the employer permits.
+- **No concealment.** No advice on evading AI detection, no imitated quirks, deliberate errors or other tricks to pass as unassisted, and no instruction on making the text look so; SKILL.md's hidden-text refusal carries over unchanged. Their genuine register, read from their own messages and notes, may guide the style. Asked to make it not "sound AI-written", keep their register, say in a line that this is what was done, and add no trick.
+
+## Sensitive facts
+
+Visa or citizenship status, health, caring responsibilities, age, pregnancy,
+religion, conviction history, salary expectations, a pay floor and availability
+stay out of every row, the read-through and the final copy, and out of the
+evidence shown beside them: the inventory, the Traces to cells and a quote beside
+a field. No letter or answer volunteers one, and none is ever proposed or drawn
+from memory (`evidence-conventions.md` §6).
+
+- **A quote that holds one** leaves it out, marked "…", only where what remains still supports the claim at the same scope and attribution, and the paragraph built on it carries the sentence without it, the one cut a sentence of theirs may take. Otherwise the sentence stays out, and the claim it carried is a slot.
+- **Disclosure is theirs.** Where the candidate asks for one in the letter or a field, or has already written it into their own draft, support the decision they made: say plainly that it is optional, never widen it, and let memory add nothing. A figure they give for a salary field, or a date or notice they state for a start-date field, is that permission for that field alone.
+
+## A CV and a letter together
+
+A request for a tailored CV and a letter or answers gets both in one response,
+built from one claim inventory.
+
+- **The first in full:** the one the candidate calls their priority, or else the first they asked for, with everything it owes: for a CV, SKILL.md's Step 2; for a letter or answers, The first response.
+- **The second as a complete first-pass draft:** its rows, every one traced and `pending your approval` or `proposed` with its sources, and its read-through or draft resume. It shares the first's claim inventory, its account of what the posting asks for and its prohibited-claims list, naming them rather than repeating them, and adds only what is its own, such as a CV's parse-safety check.
+- **Every letter or answer row traces to the candidate's own sentences,** never to a pending CV row: an edit they have not approved is not evidence.
+- **One closing run after both:** one upgrade menu, at most three questions across both, and one watch-out line, last.

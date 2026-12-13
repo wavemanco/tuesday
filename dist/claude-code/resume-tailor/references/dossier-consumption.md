@@ -10,6 +10,8 @@ bump, and v0 has not earned one.
 
 ## What to read, and what it changes
 
+For a letter or an answer (`references/cover-letter-and-answers.md`), read "ledger row" below as the letter's row and "resume" as the letter or answers: the same sections feed its claim inventory and its prohibited-claims list, and `resume_edits_pending_approval` feeds only a CV.
+
 | Section | What it gives this skill |
 |---|---|
 | `role_profile` | Satisfies the JD tier outright — title, responsibilities, requirements already separated by priority, hard gates, unknowns. With one in hand, the JD is not asked for and drops to an upgrade-menu line |
@@ -23,7 +25,7 @@ bump, and v0 has not earned one.
 
 - **An inherited edit is still audited.** A row arriving from `resume_edits_pending_approval` goes through the reframing audit exactly like a locally-derived one. The underwriter's audit ran against its own evidence map at its own moment; the resume may have changed, and a row that traced then may not trace now.
 - **Never re-derive what the dossier already settled.** If `evidence_map` marks a requirement `adjacent` with a `transferability` gap, the coverage map inherits that judgment rather than forming a fresh opinion. Two skills disagreeing about the same evidence in the same conversation is the failure the dossier exists to prevent.
-- **`rejected_inferences` are absolute.** Not a caution, not a preference. A claim the candidate has already rejected does not re-enter through a different phrasing, is never proposed as a lead's row, and the prohibited-claims list carries it with its original reason.
+- **`rejected_inferences` are absolute.** Not a caution, not a preference. A claim the candidate has already rejected does not re-enter through a different phrasing, is never proposed as a lead's row, and the prohibited-claims list carries it with its original reason. In a letter or an answer it stays under the list's first part, as do the dossier's `prohibited_claims` and any entry whose reason is unclear: only wording the candidate explicitly declined may let a fact come back in other words (`references/coverage-and-gaps.md`, "The prohibited-claims list").
 - **Confidence transfers; it does not upgrade.** A `medium` row in the evidence map is a `medium` row here. Tailoring does not verify anything, so nothing gets stronger by being written into a resume — if anything, a claim about to be published deserves the more conservative reading.
 - **A stale dossier is worse than none, and says so.** Where the dossier's `role_profile` names a different role than the JD in front of you, or the resume has clearly changed since, say which parts you are using and which you are ignoring. Silently blending two versions of a candidate's history is how a resume acquires a line neither source supports.
 

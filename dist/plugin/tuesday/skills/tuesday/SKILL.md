@@ -109,6 +109,7 @@ needs at the step that needs them.
 
 ### Resume-tailor's files
 
+- `references/cover-letter-and-answers.md`: read in full before any cover letter, application answer or posting's statement
 - `references/edit-ledger.md`: read before proposing any row
 - `references/coverage-and-gaps.md`: read before the coverage map, gap handling and the prohibited list
 - `references/machine-readers.md`: read before the parse-safety check, and when a premise about screening arrives
