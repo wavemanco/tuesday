@@ -1208,7 +1208,7 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   followed by `and` or `or`; `and` or `or` alone; or a space, or nothing) shares
   the origin written after its last quotation, so '"a"; "b" (your research
   note)' names the note for both. It does so only when that origin names a
-  document or a person a line came from (the JD, a role profile, values, the
+  document or a person a line came from (the JD or the ad, a role profile, values, the
   recruiter or interviewer, a research note or brief, a page): an allowlist,
   stricter than a single quotation's denylist, since a list lends its label to
   quotations that carry none of their own. A row ID, a confidence or a comment
@@ -1222,7 +1222,12 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   candidate's material (their CV or message, the coach's notes, a fit-snapshot
   row, the dossier or a dossier field) is no other source, and a quotation found
   in `candidate_text` stays the candidate's whatever origin it claims
-  (`output_checks.quoted_spans_with_origin`, `other_source`). Third, the
+  (`output_checks.quoted_spans_with_origin`, `other_source`). In the question
+  banks, a label that names such a document or person and says only that its
+  words came through the candidate's message names that source ("the ad, as
+  your message gives it", "your message, describing the ad", "your message (the
+  ad as you described it)": `relays_source`, round r050's rulings B67 to B80 and
+  B24); a bare "your message" stays the candidate's material (B26, B27). Third, the
   template's own token `"none given"`, quoted as a reference to an empty
   evidence cell, is no sentence. Quotations of three words or more in a
   Requirement column beside the verbatim one must appear in the request or in a
