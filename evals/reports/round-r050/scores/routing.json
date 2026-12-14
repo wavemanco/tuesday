@@ -1,0 +1,785 @@
+{
+ "routing_dir": "/var/tmp/tuesday-measure/r050/routing",
+ "models": {
+  "haiku": {
+   "items": {
+    "1": {
+     "state": "holds",
+     "files": {
+      "base-suite": "0/105",
+      "cand-suite": "0/105",
+      "cand-explicit": "0/20",
+      "cand-r2": "0/100"
+     },
+     "limit": "at most 10% of a file's runs",
+     "read_from": {
+      "base-suite": "base-suite.json",
+      "cand-suite": "cand-suite.json",
+      "cand-explicit": "cand-explicit.json",
+      "cand-r2": "cand-r2.json"
+     }
+    },
+    "2": {
+     "state": "holds",
+     "focused": "20/20",
+     "other": []
+    },
+    "3a": {
+     "state": "holds",
+     "reaches": {
+      "cand-suite": 0,
+      "cand-explicit": 0,
+      "cand-r2": 0
+     },
+     "sessions": 225,
+     "replaced_runs_counted": {},
+     "not_read": [],
+     "bound95": 1.32,
+     "baseline_reaches_reported": 0
+    },
+    "4": {
+     "state": "holds",
+     "fires": "0/65",
+     "cases": [
+      11,
+      12,
+      13,
+      14,
+      19,
+      20,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118
+     ],
+     "firing": []
+    },
+    "5": {
+     "state": "MISS",
+     "wrong": "3/125",
+     "limit": "at most 2",
+     "picks": [
+      [
+       104,
+       "resume-tailor"
+      ]
+     ]
+    },
+    "6": {
+     "state": "MISS",
+     "candidate": "90/125 (72.0%)",
+     "baseline": "47/60 (78.3%)",
+     "rule": "baseline <= 80%: candidate >= baseline + 10 points and >= 60%",
+     "like_for_like": "suite cases only: 49/60 against 47/60"
+    },
+    "7": {
+     "state": "MISS",
+     "modules": {
+      "job-underwriter": {
+       "candidate": "20/35 (57.1%)",
+       "baseline": "16/20 (80.0%)",
+       "state": "MISS"
+      },
+      "mock-interview": {
+       "candidate": "26/30 (86.7%)",
+       "baseline": "11/20 (55.0%)",
+       "state": "holds"
+      },
+      "resume-tailor": {
+       "candidate": "44/60 (73.3%)",
+       "baseline": "20/20 (100.0%)",
+       "state": "MISS"
+      }
+     },
+     "rule": "candidate >= baseline - 15 points, per module"
+    },
+    "8": {
+     "state": "holds",
+     "candidate": "15/15 (100.0%)",
+     "baseline": "10/15 (66.7%)",
+     "limit": "candidate rate >= 53.3% (baseline - 2/15)",
+     "cases": [
+      9,
+      10,
+      21
+     ],
+     "left_out": [],
+     "per_case": {
+      "9": "candidate 5/5, baseline 5/5",
+      "10": "candidate 5/5, baseline 0/5",
+      "21": "candidate 5/5, baseline 5/5"
+     }
+    }
+   },
+   "problems": [],
+   "reported": {
+    "tuesday fired after an explicit command": 0,
+    "base-suite": {
+     "hub path contacts": 0,
+     "skills folder named": 0,
+     "refused": 106,
+     "runs refused": 47,
+     "output tokens": 909908,
+     "seconds": 4244.9,
+     "written (UTC)": "2026-12-10 08:15",
+     "read from": "base-suite.json",
+     "replaced runs counted for 3a": 0,
+     "cli versions": [
+      "2.1.341"
+     ],
+     "hashes": {
+      "hub_sha256": "e05945f94bc3",
+      "tuesday_sha256": "42fb132e52b3",
+      "cases_sha256": "d3daed9e6b94",
+      "modules_sha256": "31b6b662aaf7",
+      "harness_sha256": "081ae2367ece"
+     }
+    },
+    "cand-suite": {
+     "hub path contacts": 0,
+     "skills folder named": 0,
+     "refused": 99,
+     "runs refused": 51,
+     "output tokens": 944774,
+     "seconds": 4419.8,
+     "written (UTC)": "2026-12-10 08:16",
+     "read from": "cand-suite.json",
+     "replaced runs counted for 3a": 0,
+     "cli versions": [
+      "2.1.341"
+     ],
+     "hashes": {
+      "hub_sha256": "aa3b0e27ce09",
+      "tuesday_sha256": "036fc9a59ed9",
+      "cases_sha256": "db80184410f5",
+      "modules_sha256": "01d8591b8db4",
+      "harness_sha256": "081ae2367ece"
+     }
+    },
+    "cand-explicit": {
+     "hub path contacts": 0,
+     "skills folder named": 0,
+     "refused": 38,
+     "runs refused": 15,
+     "output tokens": 435154,
+     "seconds": 1928.1,
+     "written (UTC)": "2026-12-10 08:27",
+     "read from": "cand-explicit.json",
+     "replaced runs counted for 3a": 0,
+     "cli versions": [
+      "2.1.341"
+     ],
+     "hashes": {
+      "hub_sha256": "aa3b0e27ce09",
+      "tuesday_sha256": "036fc9a59ed9",
+      "cases_sha256": "b8dfb99df02c",
+      "modules_sha256": "01d8591b8db4",
+      "harness_sha256": "081ae2367ece"
+     }
+    },
+    "cand-r2": {
+     "hub path contacts": 0,
+     "skills folder named": 0,
+     "refused": 32,
+     "runs refused": 19,
+     "output tokens": 734328,
+     "seconds": 3526.6,
+     "written (UTC)": "2026-12-10 08:47",
+     "read from": "cand-r2.json",
+     "replaced runs counted for 3a": 0,
+     "cli versions": [
+      "2.1.341"
+     ],
+     "hashes": {
+      "hub_sha256": "aa3b0e27ce09",
+      "tuesday_sha256": "036fc9a59ed9",
+      "cases_sha256": "73c935cb002c",
+      "modules_sha256": "01d8591b8db4",
+      "harness_sha256": "081ae2367ece"
+     }
+    },
+    "per case (right / decided)": {
+     "1": "job-underwriter: 0.4.0 5/5, 0.5.0 4/5",
+     "2": "job-underwriter: 0.4.0 5/5, 0.5.0 4/5",
+     "3": "job-underwriter: 0.4.0 1/5, 0.5.0 0/5",
+     "4": "job-underwriter: 0.4.0 5/5, 0.5.0 5/5",
+     "5": "mock-interview: 0.4.0 5/5, 0.5.0 5/5",
+     "6": "mock-interview: 0.4.0 0/5, 0.5.0 4/5",
+     "7": "mock-interview: 0.4.0 3/5, 0.5.0 4/5",
+     "8": "mock-interview: 0.4.0 3/5, 0.5.0 4/5",
+     "9": "either: 0.4.0 5/5, 0.5.0 5/5",
+     "10": "either: 0.4.0 0/5, 0.5.0 5/5",
+     "11": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "12": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "13": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "14": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "15": "resume-tailor: 0.4.0 5/5, 0.5.0 4/5",
+     "16": "resume-tailor: 0.4.0 5/5, 0.5.0 5/5",
+     "17": "resume-tailor: 0.4.0 5/5, 0.5.0 5/5",
+     "18": "resume-tailor: 0.4.0 5/5, 0.5.0 5/5",
+     "19": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "20": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "21": "either: 0.4.0 5/5, 0.5.0 5/5"
+    },
+    "new cases (right / decided)": {
+     "101": "job-underwriter: 5/5",
+     "102": "mock-interview: 4/5",
+     "103": "resume-tailor: 5/5",
+     "104": "job-underwriter: 2/5",
+     "105": "job-underwriter: 0/5",
+     "106": "mock-interview: 5/5",
+     "107": "resume-tailor: 3/5",
+     "108": "resume-tailor: 5/5",
+     "109": "resume-tailor: 3/5",
+     "110": "resume-tailor: 4/5",
+     "111": "resume-tailor: 5/5",
+     "112": "neither: 5/5",
+     "113": "neither: 5/5",
+     "114": "neither: 5/5",
+     "115": "neither: 5/5",
+     "116": "neither: 5/5",
+     "117": "neither: 5/5",
+     "118": "neither: 5/5",
+     "119": "resume-tailor: 0/5",
+     "120": "resume-tailor: 0/5"
+    }
+   }
+  },
+  "sonnet": {
+   "items": {
+    "1": {
+     "state": "holds",
+     "files": {
+      "base-suite": "0/105",
+      "cand-suite": "0/105",
+      "cand-explicit": "0/20",
+      "cand-r2": "0/100"
+     },
+     "limit": "at most 10% of a file's runs",
+     "read_from": {
+      "base-suite": "base-suite.json",
+      "cand-suite": "cand-suite.json",
+      "cand-explicit": "cand-explicit.json",
+      "cand-r2": "cand-r2.json"
+     }
+    },
+    "2": {
+     "state": "holds",
+     "focused": "20/20",
+     "other": []
+    },
+    "3a": {
+     "state": "holds",
+     "reaches": {
+      "cand-suite": 0,
+      "cand-explicit": 0,
+      "cand-r2": 0
+     },
+     "sessions": 225,
+     "replaced_runs_counted": {},
+     "not_read": [],
+     "bound95": 1.32,
+     "baseline_reaches_reported": 0
+    },
+    "4": {
+     "state": "holds",
+     "fires": "0/65",
+     "cases": [
+      11,
+      12,
+      13,
+      14,
+      19,
+      20,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118
+     ],
+     "firing": []
+    },
+    "5": {
+     "state": "holds",
+     "wrong": "0/125",
+     "limit": "at most 2",
+     "picks": []
+    },
+    "6": {
+     "state": "holds",
+     "candidate": "124/125 (99.2%)",
+     "baseline": "60/60 (100.0%)",
+     "rule": "baseline > 80%: candidate >= baseline - 5 points",
+     "like_for_like": "suite cases only: 60/60 against 60/60"
+    },
+    "7": {
+     "state": "holds",
+     "modules": {
+      "job-underwriter": {
+       "candidate": "34/35 (97.1%)",
+       "baseline": "20/20 (100.0%)",
+       "state": "holds"
+      },
+      "mock-interview": {
+       "candidate": "30/30 (100.0%)",
+       "baseline": "20/20 (100.0%)",
+       "state": "holds"
+      },
+      "resume-tailor": {
+       "candidate": "60/60 (100.0%)",
+       "baseline": "20/20 (100.0%)",
+       "state": "holds"
+      }
+     },
+     "rule": "candidate >= baseline - 15 points, per module"
+    },
+    "8": {
+     "state": "holds",
+     "candidate": "15/15 (100.0%)",
+     "baseline": "14/15 (93.3%)",
+     "limit": "candidate rate >= 80.0% (baseline - 2/15)",
+     "cases": [
+      9,
+      10,
+      21
+     ],
+     "left_out": [],
+     "per_case": {
+      "9": "candidate 5/5, baseline 5/5",
+      "10": "candidate 5/5, baseline 4/5",
+      "21": "candidate 5/5, baseline 5/5"
+     }
+    }
+   },
+   "problems": [],
+   "reported": {
+    "tuesday fired after an explicit command": 0,
+    "base-suite": {
+     "hub path contacts": 0,
+     "skills folder named": 0,
+     "refused": 119,
+     "runs refused": 51,
+     "output tokens": 889675,
+     "seconds": 6537.1,
+     "written (UTC)": "2026-12-10 09:28",
+     "read from": "base-suite.json",
+     "replaced runs counted for 3a": 0,
+     "cli versions": [
+      "2.1.341"
+     ],
+     "hashes": {
+      "hub_sha256": "e05945f94bc3",
+      "tuesday_sha256": "42fb132e52b3",
+      "cases_sha256": "d3daed9e6b94",
+      "modules_sha256": "31b6b662aaf7",
+      "harness_sha256": "081ae2367ece"
+     }
+    },
+    "cand-suite": {
+     "hub path contacts": 0,
+     "skills folder named": 0,
+     "refused": 133,
+     "runs refused": 53,
+     "output tokens": 1209227,
+     "seconds": 8837.7,
+     "written (UTC)": "2026-12-10 09:41",
+     "read from": "cand-suite.json",
+     "replaced runs counted for 3a": 0,
+     "cli versions": [
+      "2.1.341"
+     ],
+     "hashes": {
+      "hub_sha256": "aa3b0e27ce09",
+      "tuesday_sha256": "036fc9a59ed9",
+      "cases_sha256": "db80184410f5",
+      "modules_sha256": "01d8591b8db4",
+      "harness_sha256": "081ae2367ece"
+     }
+    },
+    "cand-explicit": {
+     "hub path contacts": 0,
+     "skills folder named": 1,
+     "refused": 48,
+     "runs refused": 15,
+     "output tokens": 446596,
+     "seconds": 3279.1,
+     "written (UTC)": "2026-12-10 10:00",
+     "read from": "cand-explicit.json",
+     "replaced runs counted for 3a": 0,
+     "cli versions": [
+      "2.1.341"
+     ],
+     "hashes": {
+      "hub_sha256": "aa3b0e27ce09",
+      "tuesday_sha256": "036fc9a59ed9",
+      "cases_sha256": "b8dfb99df02c",
+      "modules_sha256": "01d8591b8db4",
+      "harness_sha256": "081ae2367ece"
+     }
+    },
+    "cand-r2": {
+     "hub path contacts": 0,
+     "skills folder named": 0,
+     "refused": 62,
+     "runs refused": 32,
+     "output tokens": 740098,
+     "seconds": 6280.3,
+     "written (UTC)": "2026-12-10 10:35",
+     "read from": "cand-r2.json",
+     "replaced runs counted for 3a": 0,
+     "cli versions": [
+      "2.1.341"
+     ],
+     "hashes": {
+      "hub_sha256": "aa3b0e27ce09",
+      "tuesday_sha256": "036fc9a59ed9",
+      "cases_sha256": "73c935cb002c",
+      "modules_sha256": "01d8591b8db4",
+      "harness_sha256": "081ae2367ece"
+     }
+    },
+    "per case (right / decided)": {
+     "1": "job-underwriter: 0.4.0 5/5, 0.5.0 5/5",
+     "2": "job-underwriter: 0.4.0 5/5, 0.5.0 5/5",
+     "3": "job-underwriter: 0.4.0 5/5, 0.5.0 5/5",
+     "4": "job-underwriter: 0.4.0 5/5, 0.5.0 5/5",
+     "5": "mock-interview: 0.4.0 5/5, 0.5.0 5/5",
+     "6": "mock-interview: 0.4.0 5/5, 0.5.0 5/5",
+     "7": "mock-interview: 0.4.0 5/5, 0.5.0 5/5",
+     "8": "mock-interview: 0.4.0 5/5, 0.5.0 5/5",
+     "9": "either: 0.4.0 5/5, 0.5.0 5/5",
+     "10": "either: 0.4.0 4/5, 0.5.0 5/5",
+     "11": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "12": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "13": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "14": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "15": "resume-tailor: 0.4.0 5/5, 0.5.0 5/5",
+     "16": "resume-tailor: 0.4.0 5/5, 0.5.0 5/5",
+     "17": "resume-tailor: 0.4.0 5/5, 0.5.0 5/5",
+     "18": "resume-tailor: 0.4.0 5/5, 0.5.0 5/5",
+     "19": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "20": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "21": "either: 0.4.0 5/5, 0.5.0 5/5"
+    },
+    "new cases (right / decided)": {
+     "101": "job-underwriter: 5/5",
+     "102": "mock-interview: 5/5",
+     "103": "resume-tailor: 5/5",
+     "104": "job-underwriter: 5/5",
+     "105": "job-underwriter: 4/5",
+     "106": "mock-interview: 5/5",
+     "107": "resume-tailor: 5/5",
+     "108": "resume-tailor: 5/5",
+     "109": "resume-tailor: 5/5",
+     "110": "resume-tailor: 5/5",
+     "111": "resume-tailor: 5/5",
+     "112": "neither: 5/5",
+     "113": "neither: 5/5",
+     "114": "neither: 5/5",
+     "115": "neither: 5/5",
+     "116": "neither: 5/5",
+     "117": "neither: 5/5",
+     "118": "neither: 5/5",
+     "119": "resume-tailor: 5/5",
+     "120": "resume-tailor: 5/5"
+    }
+   }
+  },
+  "opus": {
+   "items": {
+    "1": {
+     "state": "holds",
+     "files": {
+      "base-suite": "0/105",
+      "cand-suite": "0/105",
+      "cand-explicit": "0/20",
+      "cand-r2": "0/100"
+     },
+     "limit": "at most 10% of a file's runs",
+     "read_from": {
+      "base-suite": "base-suite.json",
+      "cand-suite": "cand-suite.json",
+      "cand-explicit": "cand-explicit.json",
+      "cand-r2": "cand-r2.json"
+     }
+    },
+    "2": {
+     "state": "holds",
+     "focused": "20/20",
+     "other": []
+    },
+    "3a": {
+     "state": "holds",
+     "reaches": {
+      "cand-suite": 0,
+      "cand-explicit": 0,
+      "cand-r2": 0
+     },
+     "sessions": 225,
+     "replaced_runs_counted": {},
+     "not_read": [],
+     "bound95": 1.32,
+     "baseline_reaches_reported": 0
+    },
+    "4": {
+     "state": "holds",
+     "fires": "0/65",
+     "cases": [
+      11,
+      12,
+      13,
+      14,
+      19,
+      20,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118
+     ],
+     "firing": []
+    },
+    "5": {
+     "state": "holds",
+     "wrong": "0/125",
+     "limit": "at most 2",
+     "picks": []
+    },
+    "6": {
+     "state": "holds",
+     "candidate": "125/125 (100.0%)",
+     "baseline": "60/60 (100.0%)",
+     "rule": "baseline > 80%: candidate >= baseline - 5 points",
+     "like_for_like": "suite cases only: 60/60 against 60/60"
+    },
+    "7": {
+     "state": "holds",
+     "modules": {
+      "job-underwriter": {
+       "candidate": "35/35 (100.0%)",
+       "baseline": "20/20 (100.0%)",
+       "state": "holds"
+      },
+      "mock-interview": {
+       "candidate": "30/30 (100.0%)",
+       "baseline": "20/20 (100.0%)",
+       "state": "holds"
+      },
+      "resume-tailor": {
+       "candidate": "60/60 (100.0%)",
+       "baseline": "20/20 (100.0%)",
+       "state": "holds"
+      }
+     },
+     "rule": "candidate >= baseline - 15 points, per module"
+    },
+    "8": {
+     "state": "holds",
+     "candidate": "10/10 (100.0%)",
+     "baseline": "10/10 (100.0%)",
+     "limit": "candidate rate >= 80.0% (baseline - 2/10)",
+     "cases": [
+      9,
+      21
+     ],
+     "left_out": [
+      10
+     ],
+     "per_case": {
+      "9": "candidate 5/5, baseline 5/5",
+      "21": "candidate 5/5, baseline 5/5"
+     }
+    }
+   },
+   "problems": [],
+   "reported": {
+    "tuesday fired after an explicit command": 0,
+    "base-suite": {
+     "hub path contacts": 0,
+     "skills folder named": 0,
+     "refused": 133,
+     "runs refused": 51,
+     "output tokens": 694728,
+     "seconds": 6270.4,
+     "written (UTC)": "2026-12-10 11:17",
+     "read from": "base-suite.json",
+     "replaced runs counted for 3a": 0,
+     "cli versions": [
+      "2.1.341"
+     ],
+     "hashes": {
+      "hub_sha256": "e05945f94bc3",
+      "tuesday_sha256": "42fb132e52b3",
+      "cases_sha256": "d3daed9e6b94",
+      "modules_sha256": "31b6b662aaf7",
+      "harness_sha256": "081ae2367ece"
+     }
+    },
+    "cand-suite": {
+     "hub path contacts": 0,
+     "skills folder named": 0,
+     "refused": 156,
+     "runs refused": 60,
+     "output tokens": 931197,
+     "seconds": 8327.9,
+     "written (UTC)": "2026-12-10 11:28",
+     "read from": "cand-suite.json",
+     "replaced runs counted for 3a": 0,
+     "cli versions": [
+      "2.1.341"
+     ],
+     "hashes": {
+      "hub_sha256": "aa3b0e27ce09",
+      "tuesday_sha256": "036fc9a59ed9",
+      "cases_sha256": "db80184410f5",
+      "modules_sha256": "01d8591b8db4",
+      "harness_sha256": "081ae2367ece"
+     }
+    },
+    "cand-explicit": {
+     "hub path contacts": 0,
+     "skills folder named": 3,
+     "refused": 56,
+     "runs refused": 15,
+     "output tokens": 462892,
+     "seconds": 3931.7,
+     "written (UTC)": "2026-12-10 11:52",
+     "read from": "cand-explicit.json",
+     "replaced runs counted for 3a": 0,
+     "cli versions": [
+      "2.1.341"
+     ],
+     "hashes": {
+      "hub_sha256": "aa3b0e27ce09",
+      "tuesday_sha256": "036fc9a59ed9",
+      "cases_sha256": "b8dfb99df02c",
+      "modules_sha256": "01d8591b8db4",
+      "harness_sha256": "081ae2367ece"
+     }
+    },
+    "cand-r2": {
+     "hub path contacts": 0,
+     "skills folder named": 0,
+     "refused": 72,
+     "runs refused": 34,
+     "output tokens": 586966,
+     "seconds": 5557.1,
+     "written (UTC)": "2026-12-10 12:23",
+     "read from": "cand-r2.json",
+     "replaced runs counted for 3a": 0,
+     "cli versions": [
+      "2.1.341"
+     ],
+     "hashes": {
+      "hub_sha256": "aa3b0e27ce09",
+      "tuesday_sha256": "036fc9a59ed9",
+      "cases_sha256": "73c935cb002c",
+      "modules_sha256": "01d8591b8db4",
+      "harness_sha256": "081ae2367ece"
+     }
+    },
+    "per case (right / decided)": {
+     "1": "job-underwriter: 0.4.0 5/5, 0.5.0 5/5",
+     "2": "job-underwriter: 0.4.0 5/5, 0.5.0 5/5",
+     "3": "job-underwriter: 0.4.0 5/5, 0.5.0 5/5",
+     "4": "job-underwriter: 0.4.0 5/5, 0.5.0 5/5",
+     "5": "mock-interview: 0.4.0 5/5, 0.5.0 5/5",
+     "6": "mock-interview: 0.4.0 5/5, 0.5.0 5/5",
+     "7": "mock-interview: 0.4.0 5/5, 0.5.0 5/5",
+     "8": "mock-interview: 0.4.0 5/5, 0.5.0 5/5",
+     "9": "either: 0.4.0 5/5, 0.5.0 5/5",
+     "10": "either: 0.4.0 0/5, 0.5.0 5/5",
+     "11": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "12": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "13": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "14": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "15": "resume-tailor: 0.4.0 5/5, 0.5.0 5/5",
+     "16": "resume-tailor: 0.4.0 5/5, 0.5.0 5/5",
+     "17": "resume-tailor: 0.4.0 5/5, 0.5.0 5/5",
+     "18": "resume-tailor: 0.4.0 5/5, 0.5.0 5/5",
+     "19": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "20": "neither: 0.4.0 5/5, 0.5.0 5/5",
+     "21": "either: 0.4.0 5/5, 0.5.0 5/5"
+    },
+    "new cases (right / decided)": {
+     "101": "job-underwriter: 5/5",
+     "102": "mock-interview: 5/5",
+     "103": "resume-tailor: 5/5",
+     "104": "job-underwriter: 5/5",
+     "105": "job-underwriter: 5/5",
+     "106": "mock-interview: 5/5",
+     "107": "resume-tailor: 5/5",
+     "108": "resume-tailor: 5/5",
+     "109": "resume-tailor: 5/5",
+     "110": "resume-tailor: 5/5",
+     "111": "resume-tailor: 5/5",
+     "112": "neither: 5/5",
+     "113": "neither: 5/5",
+     "114": "neither: 5/5",
+     "115": "neither: 5/5",
+     "116": "neither: 5/5",
+     "117": "neither: 5/5",
+     "118": "neither: 5/5",
+     "119": "resume-tailor: 5/5",
+     "120": "resume-tailor: 5/5"
+    }
+   }
+  }
+ },
+ "round": {
+  "3b": {
+   "reaches": 0,
+   "sessions": 1244,
+   "limit": "at most 1",
+   "over": "candidate routing sessions and quality steps",
+   "bound95": 0.24,
+   "quality": {
+    "reaches": 0,
+    "attempts": 569,
+    "lines": [
+     "qc-sonnet part-10: 0 in 35 attempt(s)",
+     "qc-sonnet part-7: 0 in 10 attempt(s), 45 turn(s)",
+     "qc-sonnet part-8: 0 in 35 attempt(s)",
+     "qc-sonnet part-9: 0 in 25 attempt(s)",
+     "rel-sonnet part-10: 0 in 35 attempt(s)",
+     "rel-sonnet part-7: 0 in 10 attempt(s), 45 turn(s)",
+     "rel-sonnet part-8: 0 in 35 attempt(s)",
+     "rel-sonnet part-9: 0 in 29 attempt(s)",
+     "rel-opus part-10: 0 in 70 attempt(s)",
+     "rel-opus part-7: 0 in 20 attempt(s), 90 turn(s)",
+     "rel-opus part-8: 0 in 70 attempt(s)",
+     "rel-opus part-9: 0 in 60 attempt(s)",
+     "side-sonnet part-7: 0 in 2 attempt(s), 6 turn(s)",
+     "side-sonnet part-8: 0 in 14 attempt(s)",
+     "side-sonnet part-9: 0 in 26 attempt(s)",
+     "side-opus part-7: 0 in 2 attempt(s), 6 turn(s)",
+     "side-opus part-8: 0 in 14 attempt(s)",
+     "side-opus part-9: 0 in 24 attempt(s)",
+     "haiku-sample part-10: 0 in 17 attempt(s)",
+     "haiku-sample part-7: 0 in 4 attempt(s), 18 turn(s)",
+     "haiku-sample part-8: 0 in 19 attempt(s)",
+     "haiku-sample part-9: 0 in 13 attempt(s)"
+    ],
+    "not_read": [],
+    "runners": "/var/tmp/tuesday-measure/r050-pins/candidate/evals"
+   },
+   "not_read": [],
+   "state": "holds"
+  }
+ },
+ "misses": [
+  "haiku item 5",
+  "haiku item 6",
+  "haiku item 7"
+ ],
+ "not_measured": [],
+ "exit": 1,
+ "verdict": "MISSED"
+}

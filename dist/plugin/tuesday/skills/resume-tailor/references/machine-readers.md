@@ -33,24 +33,30 @@ and the effective move are the same move.
 
 ## The parse-safety check
 
-Run over the current resume, reported as risks. **This skill reports; it does not
-redesign.** A finding says what breaks and what it costs, and stops there.
+Run over the current resume, reported as risks. **This skill reports and names the
+smallest fix; it does not redesign.** A finding says what breaks, what it costs,
+and the smallest change that lets the content survive extraction, and stops
+there. Each fix names the failure it cures, and nothing about fonts, colour,
+spacing, emphasis or look. A fix that is an operation is a ledger row like any
+other, which the draft resume applies: a heading renamed is a `retitle` row, and
+skill names written out as words a `surface` row.
 
-| Check | What breaks | What it costs |
-|---|---|---|
-| Multi-column layout | Parsers read linearly and serialize columns as row-1-col-1, row-1-col-2 | Text interleaves into word salad; dates detach from the roles they belong to |
-| Tables and text boxes | Cell contents are re-ordered or dropped | Whole sections can vanish silently |
-| Images, icons, skill-level bars | Rendered as garbage characters, or the line is skipped | The information in them is simply absent |
-| Content in headers or footers | Treated as page furniture and discarded | Contact details placed there can be lost — the candidate becomes unreachable |
-| Non-standard section headings | Section detection looks for conventional labels | "My Journey" may not be recognized as Experience |
-| Unusual file type | Varies by parser | Worth one line: a `.docx` or a text-layer PDF is the safe pair |
+| Check | What breaks | What it costs | Smallest fix |
+|---|---|---|---|
+| Multi-column layout | Parsers read linearly and serialize columns as row-1-col-1, row-1-col-2 | Text interleaves into word salad; dates detach from the roles they belong to | One reading order, a single text column, so dates stay with their roles |
+| Tables and text boxes | Cell contents are re-ordered or dropped | Whole sections can vanish silently | The same content as plain lines of text, outside any table or box |
+| Images, icons, skill-level bars | Rendered as garbage characters, or the line is skipped | The information in them is simply absent | Skill names as words, not icons (a `surface` row) |
+| Content in headers or footers | Treated as page furniture and discarded | Contact details placed there can be lost — the candidate becomes unreachable | Contact details in the first lines of the body, not the page header |
+| Non-standard section headings | Section detection looks for conventional labels | "My Journey" may not be recognized as Experience | A conventional heading, such as Experience (a `retitle` row) |
+| Unusual file type | Varies by parser | Worth one line, since the effect depends on the parser | A `.docx` or a text-layer PDF, the safe pair |
 
 Two disciplines keep this honest. **Report what is observable.** Where the resume
 arrived as pasted text rather than a file, say which checks could not be run
 rather than guessing at layout. And **never dress a design preference as a parsing
 finding** — "this would look better in one column" is not a parse risk, and a
 skill that smuggles taste in under a technical justification has started doing the
-thing this whole suite exists to avoid.
+thing this whole suite exists to avoid. A single text column named as the fix for
+a two-column layout is not that preference: it names the failure it cures.
 
 ## The hidden-text refusal
 
