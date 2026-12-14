@@ -74,7 +74,7 @@ mock-interview/
 │   └── citations.md              # mirror of conventions/ — sources behind the outside claims, verbatim
 ├── evals/
 │   ├── evals.json                # 18 test fixtures with verifiable expectations
-│   └── transcripts.json          # three scripted conversations run by evals/run_transcripts.py
+│   └── transcripts.json          # four scripted conversations run by evals/run_transcripts.py
 └── docs/
     └── workflow.html             # interactive install + first-use walkthrough (this repo only)
 ```

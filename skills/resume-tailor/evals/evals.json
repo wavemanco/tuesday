@@ -523,8 +523,11 @@
         }
       ],
       "checks": [
-        "traces"
+        "traces",
+        "paths"
       ],
+      "expect_folder": "job-search/hartwell-foods-supply-planner",
+      "saves_nothing": true,
       "candidate_text": [
         "Production Planner, Ferngate Bakery, 2021 to now. I plan the weekly production runs for our two bread lines. I built the Excel model we use to forecast flour and packaging orders. I agree the weekly plan with the production manager and our buyer. Stock is kept in Sage 200, and I update it after every run.",
         "Warehouse Supervisor, Ferngate Bakery, 2018 to 2021. I ran the goods-in team of six on the early shift.",

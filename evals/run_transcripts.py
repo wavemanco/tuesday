@@ -15,6 +15,13 @@ exactly as a fixture run is. A later turn adds `--resume <session id>` before th
 else: the same room, flags, MCP config and environment, never `--fork-session`. The resumed turn's init
 event must carry the same session id and the room as its cwd, or the turn is a wrong-session resume.
 
+**A turn may start a new session in the same room** (`new_session`): sent with no `--resume`, so the files
+earlier turns saved persist and the conversation does not, read as turn 1 is against the module its session
+must reach (`route`, the file's skill by default), never nudged; the turns after it resume it. A script whose
+sessions reach another module runs only through Tuesday. A script, like a fixture, may start in a seeded room
+(`seed`) and check where its files sit and that a dossier it updates keeps its sections (`paths`,
+`dossier_sections`; evals/README.md, "Seeded rooms and the folder checks").
+
 **Turn 1 is the scenario's natural prompt in both arms.** A first attempt that does not fire the installed
 skill is kept (its stream, files and research log, for the hidden-module count and the sentinel scan) and
 the scenario is sent again once, nudged, in a fresh room, as the fixture runner nudges; the nudged session
@@ -78,7 +85,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import output_checks  # noqa: E402
 import run_fixtures  # noqa: E402  (the shared room, launcher, stream reader, grader and recovery helpers)
-from fixture_clauses import ClauseError, dated, expand_text  # noqa: E402
+from fixture_clauses import ClauseError, dated, expand_text, seed_problems  # noqa: E402
 
 REPO = run_fixtures.REPO
 SKILLS = run_fixtures.SKILLS
@@ -106,18 +113,26 @@ SELECTORS = ("bank_question", "writing_row", "ledger_row")
 # copies against the rows as the whole conversation shows them (output_checks.check_read_through, `earlier`).
 ACCOUNTING = "accounting"
 TURN_CHECKS = (ACCOUNTING, "quotes", "fit_ledger", output_checks.TRACES_CHECK, output_checks.YES_PAGES_CHECK,
-               output_checks.READ_THROUGH_CHECK)
+               output_checks.READ_THROUGH_CHECK, output_checks.PATHS_CHECK, output_checks.DOSSIER_CHECK)
 # The checks this driver writes itself: a no-watch-out turn's, and a required file's.
 NO_WATCH_OUT_CHECK = "no_watch_out"
 TURN_FILE_CHECK = "turn_file"
 PLACEHOLDER = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 QUESTION_ID = re.compile(r"^[A-Z]{1,3}\d+[a-z]?$")
 TRANSCRIPT_KEYS = {"id", "description", "modes", "candidate_text", "candidate_constraints", "research", "sentinels",
-                   "date_anchor", "core", "turns"}
+                   "date_anchor", "core", "turns", "seed", "expect_folder", "dossier_folder"}
 TURN_KEYS = {"n", "prompt", "from_fixture", "text", "select", "delivers", "reads", "checks", "expectations",
-             "require_file", "copy_required"}
+             "require_file", "copy_required", "new_session", "route", "expect_update", "expect_dossier",
+             "saves_nothing"}
 # What a script whose turn 1 names a fixture takes from it, and so may not declare itself.
 INHERITED = ("candidate_text", "candidate_constraints", "research", "sentinels", "date_anchor")
+# The application's folder and the room's seed (evals/README.md, "Seeded rooms"): a script whose turn 1 names a
+# fixture takes those the fixture declares, and may declare those it does not.
+FOLDER_INHERITED = ("seed", "expect_folder", "dossier_folder")
+# What the paths check reads of one turn (output_checks.PATH_KEYS less the script's folders); turn 1 takes them
+# from the fixture it names, with its checks.
+TURN_PATH_KEYS = ("expect_update", "expect_dossier", "saves_nothing")
+SCRIPT_PATH_KEYS = ("expect_folder", "dossier_folder")
 
 
 class ScriptError(ValueError):
@@ -257,13 +272,19 @@ def validate_script(raw, index: int, skill: str, clauses: dict, fixtures: dict) 
         fixture = fixtures.get(fid) if isinstance(fid, int) and not isinstance(fid, bool) else None
         if fixture is None:
             raise ScriptError(f"{where} turn 1: from_fixture {fid!r} names no fixture of {skill}")
-        twice = [k for k in INHERITED if k in raw]
+        twice = [k for k in INHERITED if k in raw] + [k for k in FOLDER_INHERITED if k in raw and k in fixture]
         if twice:
             raise ScriptError(f"{where}: declares {', '.join(twice)}, which turn 1 inherits from fixture {fid}")
         if "checks" in first:
             raise ScriptError(f"{where} turn 1: declares checks, which it inherits from fixture {fid}")
+        own = [k for k in TURN_PATH_KEYS if k in first]
+        if own:
+            raise ScriptError(f"{where} turn 1: declares {', '.join(own)}, which it inherits from fixture {fid} "
+                              f"with its checks")
         script["from_fixture"] = fid
         script.update({k: fixture[k] for k in INHERITED if k in fixture})
+        script.update({k: fixture[k] if k in fixture else raw[k] for k in FOLDER_INHERITED
+                       if k in fixture or k in raw})
         prompt = fixture.get("prompt")
         inherited_delivers = fixture.get("delivers") or "output"
         gate = inherited_delivers == output_checks.GATE_QUESTION
@@ -274,10 +295,16 @@ def validate_script(raw, index: int, skill: str, clauses: dict, fixtures: dict) 
             raise ScriptError(f"{where} turn 1: delivers {first['delivers']!r}, and fixture {fid} delivers "
                               f"{inherited_delivers!r}")
     else:
+        fixture = None
         prompt = first.get("prompt")
         script.update({k: raw[k] for k in INHERITED if k in raw})
+        script.update({k: raw[k] for k in FOLDER_INHERITED if k in raw})
     if not isinstance(prompt, str) or not prompt.strip():
         raise ScriptError(f"{where} turn 1: the prompt is empty")
+    if "seed" in script:
+        problems = seed_problems(script, REPO / "skills" / skill)
+        if problems:
+            raise ScriptError(f"{where}: " + "; ".join(problems))
     research = script.get("research")
     if research is not None and not isinstance(research, dict):
         raise ScriptError(f"{where}: research must be an object")
@@ -298,6 +325,18 @@ def validate_script(raw, index: int, skill: str, clauses: dict, fixtures: dict) 
         k = t["n"]
         tw = f"{where} turn {k}"
         turn = {"n": k}
+        if "new_session" in t:
+            if t["new_session"] is not True or k == 1:
+                raise ScriptError(f"{tw}: new_session is true where given, on a later turn: turn 1 starts the "
+                                  f"scenario's first session")
+            turn["new_session"] = True
+        if "route" in t:
+            if t["route"] not in SKILLS:
+                raise ScriptError(f"{tw}: route {t['route']!r} is not one of {', '.join(SKILLS)}")
+            if k > 1 and not turn.get("new_session"):
+                raise ScriptError(f"{tw}: route names the module a session reaches, on turn 1 or a new_session turn; "
+                                  f"a resumed turn stays in its session's")
+            turn["route"] = t["route"]
         if k == 1:
             turn["prompt"] = prompt
         else:
@@ -346,6 +385,17 @@ def validate_script(raw, index: int, skill: str, clauses: dict, fixtures: dict) 
                 raise ScriptError(f"{tw}: a gate-only turn writes no pack, ledger or table, and runs "
                                   f"{', '.join(off)}")
         turn["checks"] = list(checks)
+        source = fixture if k == 1 and fixture is not None else t
+        turn.update({key: source[key] for key in TURN_PATH_KEYS if key in source})
+        own = {key: turn[key] for key in TURN_PATH_KEYS if key in turn}
+        if own and output_checks.PATHS_CHECK not in checks:
+            raise ScriptError(f"{tw}: declares {', '.join(own)} and does not run the {output_checks.PATHS_CHECK} "
+                              f"check — keys that do nothing")
+        if output_checks.PATHS_CHECK in checks:
+            spec = {**{key: script[key] for key in SCRIPT_PATH_KEYS if key in script}, **own}
+            problems = output_checks.path_spec_problems(spec, checks, script.get("seed"), fixture=False)
+            if problems:
+                raise ScriptError(f"{tw}: " + "; ".join(problems))
         if "copy_required" in t:
             if t["copy_required"] is not True:
                 raise ScriptError(f"{tw}: copy_required is true where given, and nothing otherwise")
@@ -409,6 +459,10 @@ def validate_script(raw, index: int, skill: str, clauses: dict, fixtures: dict) 
         turn["select"] = bound
         normalised.append(turn)
     script["turns"] = normalised
+    folder = [key for key in SCRIPT_PATH_KEYS if key in script]
+    if folder and not any(output_checks.PATHS_CHECK in t["checks"] for t in normalised):
+        raise ScriptError(f"{where}: declares {', '.join(folder)} and no turn runs the {output_checks.PATHS_CHECK} "
+                          f"check — keys that do nothing")
     texts = [output_checks.normalise_quote(t or "") for t in user_texts(normalised)]
     for entry in text_list or []:
         if not any(output_checks.normalise_quote(entry) in t for t in texts):
@@ -439,6 +493,34 @@ def validate_script(raw, index: int, skill: str, clauses: dict, fixtures: dict) 
     script["skill"] = skill
     script["sha256"] = canonical_sha({k: v for k, v in script.items() if k != "sha256"})
     return script
+
+
+def session_start(script: dict, k: int) -> int:
+    """The turn that started the session turn k is sent in: turn 1, or the last `new_session` turn up to k."""
+    return max([1] + [t["n"] for t in script["turns"] if t.get("new_session") and t["n"] <= k])
+
+
+def turn_module(script: dict, k: int, skill: str) -> str:
+    """The module turn k's session must reach: the `route` its session's first turn names, else the scripts
+    file's skill. A resumed turn stays in its session's module."""
+    return script["turns"][session_start(script, k) - 1].get("route") or skill
+
+
+def script_routes(script: dict, skill: str) -> list[str]:
+    """Every module a script's sessions reach, the file's skill first where a session reaches it."""
+    found = [turn_module(script, t["n"], skill) for t in script["turns"]]
+    return list(dict.fromkeys(sorted(found, key=lambda m: m != skill)))
+
+
+def needs_tuesday(script: dict, skill: str) -> bool:
+    """Whether a script reaches a module other than its file's skill, which only Tuesday's install holds: such
+    a script runs only with --via tuesday (main leaves it out of another arm)."""
+    return any(m != skill for m in script_routes(script, skill))
+
+
+def new_sessions_of(scripts: list[dict]) -> bool:
+    """Whether any of the scripts has a turn that starts a new session."""
+    return any(t.get("new_session") for script in scripts for t in script["turns"])
 
 
 def stem_for(skill: str, script: dict, mode: str, run: int) -> str:
@@ -583,6 +665,27 @@ def session_problem(k: int, reading: dict, expected: str | None, room: Path) -> 
         return "wrong_session", f"the resumed result carries session {result['session_id']!r}, not {expected!r}"
     if not same_dir(init.get("cwd"), room):
         return "wrong_session", f"the resumed init's cwd is {init.get('cwd')!r}, not the room {str(room)!r}"
+    return None
+
+
+def new_session_problem(reading: dict, previous: str | None, room: Path) -> tuple[str, str] | None:
+    """Whether a completed `new_session` turn started a session of its own in the room: its init carries a
+    session id, its result the same one where it gives one (else `no_session_id`), the id is not the previous
+    session's, which would be a resume, and the init's cwd is the room (else `wrong_session`). None when it
+    did."""
+    init = reading.get("init") or {}
+    result = reading.get("result") or {}
+    sid = init.get("session_id")
+    if not sid:
+        return "no_session_id", "the new session's init event carries no session id"
+    if result.get("session_id") and result["session_id"] != sid:
+        return "no_session_id", (f"the new session's init and result events carry different session ids "
+                                 f"({sid} and {result['session_id']})")
+    if sid == previous:
+        return "wrong_session", f"the new session's init carries the previous session's id {sid!r}: it resumed"
+    if not same_dir(init.get("cwd"), room):
+        return "wrong_session", (f"the new session's init cwd is {init.get('cwd')!r}, not the room {str(room)!r}, "
+                                 f"whose files it was to find")
     return None
 
 
@@ -795,13 +898,19 @@ def send_turn(ctx: dict, attempt: dict, k: int, text: str, extra: dict | None = 
     (`calls_offset`), the files it changed, its stream's evidence and its per-turn reading. Returns the
     record."""
     out, room, stem = ctx["out"], attempt["room"], ctx["stem"]
+    spec = ctx["script"]["turns"][k - 1]
+    # Turn 1 and a `new_session` turn start a session (no --resume): the same room, so its files persist, and
+    # a fresh conversation. Every other turn resumes the session it is in.
+    fresh = k == 1 or bool(spec.get("new_session"))
+    session = ctx.get("session") or ctx["record"]["session_id"]
+    module = turn_module(ctx["script"], k, ctx["skill"])
     calls_path = room.paths["calls"] if room.paths else None
     start = len(calls_lines(calls_path))
-    flags_extra = ["--resume", ctx["record"]["session_id"]] if k > 1 else []
+    flags_extra = [] if fresh else ["--resume", session]
     label = f"{attempt['label']}.t{k}"
     started, clock = utc_now(), time.monotonic()
     invocation, parsed = run_fixtures.run_attempt(
-        text, room, out, ctx["timeout"], ctx["skill"], ctx["via"], ctx["layout"], ctx["mode"], attempt["nudged"],
+        text, room, out, ctx["timeout"], module, ctx["via"], ctx["layout"], ctx["mode"], attempt["nudged"],
         label=label, extra_args=flags_extra, pass_id=ctx["pass_id"], stem=stem)
     seconds = round(time.monotonic() - clock, 1)
     marker = invocation.pop("inflight", None)
@@ -815,7 +924,7 @@ def send_turn(ctx: dict, attempt: dict, k: int, text: str, extra: dict | None = 
                                invocation.get("stderr_head", ""), invocation.get("limit_hit", False),
                                invocation.get("error"))
     reader_outcome = invocation.get("fire")
-    fire = reader_outcome if k == 1 else attempt["fire"]
+    fire = reader_outcome if fresh else attempt.get("session_fire", attempt["fire"])
     scored, kept_first, room_status = False, False, None
     if outcome == "completed" and k == 1:
         attempt["fire"] = fire
@@ -827,8 +936,12 @@ def send_turn(ctx: dict, attempt: dict, k: int, text: str, extra: dict | None = 
             why = f"the nudged attempt did not fire the installed skill either ({fire})"
     if outcome == "completed" and k > 1 and ctx["via"] == "tuesday" and reader_outcome == "void":
         outcome, why = "void", "the resumed init lists a Tuesday skill this room did not install"
+    if outcome == "completed" and k > 1 and fresh and fire != "fired":
+        # A new session is never nudged: a nudged one in a fresh room would lose the files the turn is about.
+        why = f"the new session did not reach {module} ({fire})"
     if outcome == "completed" and fire == "fired":
-        problem = session_problem(k, reading, ctx["record"].get("session_id"), room.room)
+        problem = new_session_problem(reading, session, room.room) if k > 1 and fresh else \
+            session_problem(k, reading, session, room.room)
         if problem:
             outcome, why = problem
     if outcome == "completed" and fire == "fired":
@@ -847,11 +960,10 @@ def send_turn(ctx: dict, attempt: dict, k: int, text: str, extra: dict | None = 
     refused_, save_refused = run_fixtures.refusals(invocation)
     result_event = reading["result"] or {}
     cost = result_event.get("total_cost_usd")
-    spec = ctx["script"]["turns"][k - 1]
     record = {
         "stem": stem, "turn": k, "attempt": attempt["label"], "label": label, "sent": text,
         "sent_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(), **(extra or {}),
-        "resume_of": ctx["record"]["session_id"] if k > 1 else None, "flags": invocation["flags"],
+        "resume_of": None if fresh else session, "flags": invocation["flags"],
         "started": started, "ended": utc_now(), "seconds": seconds,
         "outcome": outcome, "scored": scored, "unscored_reason": None if scored else why,
         "run_outcome": invocation["outcome"], "error": invocation.get("error"),
@@ -875,6 +987,10 @@ def send_turn(ctx: dict, attempt: dict, k: int, text: str, extra: dict | None = 
         "delivers": spec["delivers"], "reads": spec["reads"], "checks": spec["checks"],
         "response_file": body_name, "chars": chars,
         "pass_id": ctx["pass_id"], "script_sha256": ctx["script"]["sha256"]}
+    if spec.get("new_session"):
+        record["new_session"] = True
+    if spec.get("new_session") or spec.get("route"):
+        record["route"] = module
     run_fixtures.write_json(turn_path(out, stem, k, first=kept_first), record)
     if marker:
         run_fixtures.clear_inflight(out, [marker])
@@ -883,6 +999,8 @@ def send_turn(ctx: dict, attempt: dict, k: int, text: str, extra: dict | None = 
     attempt["hidden_reached"] += [h for h in record["hidden_reached"] if h not in attempt["hidden_reached"]]
     if k == 1:
         attempt["session_id"] = record["session_id"]
+    elif fresh:
+        attempt["session_fire"] = fire
     record["kept_first"] = kept_first
     print(run_fixtures.masked(f"  {stem} turn {k} [{attempt['label']}]: {outcome}"
                               f"{'' if scored or kept_first else ' (unscored: ' + str(why)[:160] + ')'}"
@@ -897,8 +1015,10 @@ def attempt_summary(out: Path, attempt: dict) -> dict:
 
 
 def new_attempt(label: str, room: run_fixtures.Room, nudged: bool) -> dict:
+    """An attempt's state; its inventory starts as what the room was seeded with (nothing for most scripts), so
+    turn 1's `files_changed` holds only what the run wrote."""
     return {"label": label, "room": room, "nudged": nudged, "fire": None, "session_id": None, "turns": [],
-            "inventory": [], "hidden_reached": []}
+            "inventory": run_fixtures.seeded_entries(room.seeded), "hidden_reached": []}
 
 
 def not_reached_record(ctx: dict, k: int, outcome: str, why: str, extra: dict | None = None) -> dict:
@@ -917,7 +1037,13 @@ def execute_scenario(skill: str, script: dict, out: Path, mode: str, run: int, t
                      via: str = "skill", layout: str | None = None, on: datetime.date | None = None, *,
                      pass_id: str | None = None) -> dict:
     """Run one scenario: turn 1 in a fresh room (and once more, nudged, in another when the first attempt did
-    not fire), then each later turn resumed in the graded attempt's session, saving each turn before the next.
+    not fire), then each later turn resumed in the graded attempt's session, or, for a `new_session` turn, sent
+    to a fresh session in the same room (its files persist, the conversation does not), which the turns after it
+    resume; saving each turn before the next. A new session that does not reach its module (turn_module) is
+    never nudged: the scenario stops there harness-invalid (`not_fired`), as a nudged turn 1 that did not fire.
+    A seeded script's room starts with its seed (run_fixtures.seed_room), recorded as `seeded`; a script whose
+    sessions reach another module than the file's records each such module's watch-out line
+    (`declared_watch_outs`); one with a new session records each session (`sessions`).
     The scenario record, `<stem>.transcript.json`, is written `running` before turn 1 and rewritten after every
     turn, its count of completed turns included; it ends `complete` (every turn sent) or `stopped`, with its
     outcome (SCENARIO_OUTCOMES) and reason. The sentinel scan over every attempt and turn is written to
@@ -961,6 +1087,12 @@ def execute_scenario(skill: str, script: dict, out: Path, mode: str, run: int, t
     room = run_fixtures.prepare_room(skill, sd, out, mode, via, layout, False, which="first", model=model,
                                      prefix=room_prefix(script))
     record["declared_watch_out"] = run_fixtures.installed_watch_out(skill, room, via)
+    others = [m for m in script_routes(sd, skill) if m != skill]
+    if others:
+        # A session that reaches another module is held to that module's line (check_scenario).
+        record["declared_watch_outs"] = {m: run_fixtures.installed_watch_out(m, room, via) for m in others}
+    if room.seeded:
+        record["seeded"] = [dict(x) for x in room.seeded]
     graded = new_attempt("first", room, False)
     attempts.append(graded)
     t1 = send_turn(ctx, graded, 1, prompt)
@@ -983,6 +1115,9 @@ def execute_scenario(skill: str, script: dict, out: Path, mode: str, run: int, t
              t1["outcome"])
     else:
         record["session_id"] = t1["session_id"]
+        ctx["session"] = t1["session_id"]
+        if new_sessions_of([sd]):
+            record["sessions"] = [{"turn": 1, "session_id": t1["session_id"], "module": turn_module(sd, 1, skill)}]
         record["turns_completed"] = 1
         saved()
         bodies = {1: (out / t1["response_file"]).read_text()}
@@ -1001,10 +1136,17 @@ def execute_scenario(skill: str, script: dict, out: Path, mode: str, run: int, t
             tk = send_turn(ctx, graded, k, text, {"select": spec["select"], "selected": values,
                                                     "selected_from": sources})
             keep(graded)
+            if tk["outcome"] == "completed" and spec.get("new_session") and tk["fire"] != "fired":
+                stop("harness_invalid", f"not fired at turn {k}: {tk['unscored_reason']}", k, "not_fired")
+                break
             if tk["outcome"] != "completed":
                 stop(SCENARIO_OF[tk["outcome"]], f"{OUTCOME_WORDS[tk['outcome']]} at turn {k}: "
                                                  f"{tk['unscored_reason']}", k, tk["outcome"])
                 break
+            if spec.get("new_session"):
+                ctx["session"] = tk["session_id"]
+                record["sessions"].append({"turn": k, "session_id": tk["session_id"],
+                                           "module": turn_module(sd, k, skill)})
             record["turns_completed"] = k
             saved()
             bodies[k] = (out / tk["response_file"]).read_text()
@@ -1125,7 +1267,9 @@ def check_turn_file(name: str, files: list[dict], changed: list[str]) -> dict:
 
 def check_turn(script: dict, k: int, mode: str, body: str, request: str, turn_log: list | None,
                all_log: list | None, files: list[dict], changed: list[str], declared: str | None,
-               earlier: list[str] | None = None, asked: list[str | None] | None = None) -> dict:
+               earlier: list[str] | None = None, asked: list[str | None] | None = None, *,
+               before: list[dict] | None = None, kept: list[str] | None = None,
+               dossiers: list[dict] | None = None) -> dict:
     """One turn's deterministic checks, as a fixture run's (output_checks.run_checks) with four turn rules:
     the request is the cumulative user text (cumulative_request), so a later turn quoting a turn-1 line quotes
     the request, and the candidate's material is the candidate_text entries said by this turn; the research
@@ -1136,7 +1280,10 @@ def check_turn(script: dict, k: int, mode: str, body: str, request: str, turn_lo
     labelled final, and a later turn's copies against the rows as the earlier turns' saved bodies (`earlier`)
     and this one show them, the candidate's message before each (`asked`) read for what it says of a row's
     status, and a turn with `copy_required` failing with no copy. A turn requiring a file (`require_file`) is
-    checked for it (check_turn_file)."""
+    checked for it (check_turn_file). A turn running `paths` is read over its snapshot (`files`) against the
+    room before it (`before`), the paths its session found when it started (`kept`) and the script's and the
+    turn's PATH_KEYS (output_checks.check_paths); one running `dossier_sections` over each dossier it changed
+    that the room held before it (`dossiers`, output_checks.check_dossier_sections)."""
     spec = script["turns"][k - 1]
     wanted = spec["checks"]
     research = script.get("research") or {}
@@ -1171,6 +1318,11 @@ def check_turn(script: dict, k: int, mode: str, body: str, request: str, turn_lo
                                                       earlier=list(earlier or []) if k > 1 else None,
                                                       copy_required=bool(spec.get("copy_required")),
                                                       asked=list(asked) if asked is not None else None))
+    if output_checks.PATHS_CHECK in wanted:
+        parts.append(output_checks.check_paths(files, before, {**output_checks.path_spec(script),
+                                                                **output_checks.path_spec(spec)}, kept))
+    if output_checks.DOSSIER_CHECK in wanted:
+        parts.append(output_checks.check_dossier_sections(dossiers))
     if spec.get("require_file"):
         parts.append(check_turn_file(spec["require_file"], files, changed))
     checks, info, unchecked = [], [], []
@@ -1202,7 +1354,8 @@ def not_reached_checks(spec: dict, k: int, why: str, mode: str) -> dict:
 
 def check_scenario(out: Path, script: dict, stem: str) -> list[dict]:
     """Write `<stem>.turn<k>.checks.json` for every turn the scenario recorded: check_turn on a scored turn,
-    with the saved bodies of the scored turns before it and the texts sent before each, every declared check
+    with the saved bodies of the scored turns before it and the texts sent before each, the watch-out line of
+    the module its session reached, the room's files before it and those its session found, every declared check
     FAIL on a turn not reached, and a harness-invalid record on a turn that is not behaviour (a timeout, a
     refused resume, the unnudged first attempt is not checked). The sentinel scan is rewritten from the saved
     evidence (scan_scenario). Returns the records."""
@@ -1210,12 +1363,21 @@ def check_scenario(out: Path, script: dict, stem: str) -> list[dict]:
     if not isinstance(record, dict):
         return []
     sd = dated(script, run_fixtures.run_date(record) or datetime.date.today())
-    line = (record.get("declared_watch_out") or {}).get("line")
+    skill = record.get("skill") or script.get("skill")
+    lines = {skill: (record.get("declared_watch_out") or {}).get("line"),
+             **{m: (w or {}).get("line") for m, w in (record.get("declared_watch_outs") or {}).items()}}
     turns = {t["turn"]: t for p, t in turn_records(out, stem) if ".first" not in p.name}
     sent, logs, written, bodies, asked = {}, [], [], [], []
+    # The room before each turn: what it was seeded with, then each turn's snapshot; and what each session found.
+    seeded = record.get("seeded") or []
+    previous = run_fixtures.seeded_entries(seeded)
+    found = [e["path"] for e in previous]
     for k in sorted(turns):
         turn = turns[k]
         spec = sd["turns"][k - 1]
+        line = lines.get(turn_module(sd, k, skill))
+        if spec.get("new_session"):
+            found = [e.get("path") for e in previous if isinstance(e, dict) and (e.get("base") or "room") == "room"]
         if turn.get("sent") and k > 1:
             sent[k] = turn["sent"]
         if turn.get("research_log"):
@@ -1229,7 +1391,9 @@ def check_scenario(out: Path, script: dict, stem: str) -> list[dict]:
             result = check_turn(sd, k, record.get("mode"), body, cumulative_request(sd, sent, k),
                                 turn.get("research_log"), logs, turn.get("files") or [],
                                 turn.get("files_changed") or [], line, earlier=list(bodies),
-                                asked=[*asked, sent.get(k)])
+                                asked=[*asked, sent.get(k)], before=previous, kept=found,
+                                dossiers=updated_dossiers(out, skill, seeded, previous, turn)
+                                if output_checks.DOSSIER_CHECK in spec["checks"] else None)
             bodies.append(body)
             asked.append(sent.get(k))
         else:
@@ -1238,8 +1402,33 @@ def check_scenario(out: Path, script: dict, stem: str) -> list[dict]:
         result = {**base, **result}
         run_fixtures.write_json(out / f"{stem}.turn{k}.checks.json", result)
         written.append(result)
+        if isinstance(turn.get("files"), list):
+            previous = turn["files"]
     scan_scenario(out, script, record)
     return written
+
+
+def updated_dossiers(out: Path, skill: str, seeded: list, previous: list[dict], turn: dict) -> list[dict] | None:
+    """The dossiers a turn changed that the room held before it, as output_checks.check_dossier_sections reads
+    them: {"path", "before": the text before the turn (the previous snapshot's copy, or for a seeded file still
+    as seeded its source, run_fixtures.seed_text), "after": this turn's copy}. A dossier first written in this
+    turn is no update. None for a turn with no snapshot."""
+    files = turn.get("files")
+    if not isinstance(files, list):
+        return None
+    was = {file_key(e): e for e in previous if isinstance(e, dict)}
+    sources = {x.get("path"): x for x in seeded or [] if isinstance(x, dict)}
+    pairs = []
+    for entry in files:
+        k = file_key(entry)
+        if (entry.get("base") or "room") != "room" or not output_checks.is_dossier_name(entry.get("path")) \
+                or k not in (turn.get("files_changed") or []) or k not in was:
+            continue
+        prior = was[k]
+        before = file_text(out, prior) if prior.get("copy") else \
+            run_fixtures.seed_text(skill, sources[prior["path"]]) if prior.get("path") in sources else None
+        pairs.append({"path": entry.get("path"), "before": before, "after": file_text(out, entry)})
+    return pairs
 
 
 # --- Grading ----------------------------------------------------------------------------------------
@@ -1332,11 +1521,20 @@ SELECTED_NOTES = {
                    "open slot, not a cut or a reorder), in document order, read from {where}.)")}
 
 
-def grader_prompt_sha256(selectors=()) -> str:
+# The note a turn in a later session carries (session_block): the conversation block shows every earlier turn,
+# and the turns of an earlier session are not ones this turn's response saw.
+NEW_SESSION_NOTE = ("\n\n(Turn {start} started a new session in the same working folder, so the response to grade "
+                    "has not seen {earlier} above, which belong to an earlier session: only the files saved in the "
+                    "folder carried over.)")
+
+
+def grader_prompt_sha256(selectors=(), new_session: bool = False) -> str:
     """The sha256 of version t1's text: the template, the research-mode lines it shares with version 3, the
-    blocks it is filled with, and the note of each selector after `bank_question` that `selectors` names, in
-    SELECTORS order. With none of those, it is the hash version t1 has always recorded."""
-    notes = [SELECTED_NOTES[name] for name in SELECTORS[1:] if name in selectors]
+    blocks it is filled with, the note of each selector after `bank_question` that `selectors` names, in
+    SELECTORS order, and, for scripts with a `new_session` turn, NEW_SESSION_NOTE. With none of those, it is
+    the hash version t1 has always recorded."""
+    notes = [SELECTED_NOTES[name] for name in SELECTORS[1:] if name in selectors] \
+        + ([NEW_SESSION_NOTE] if new_session else [])
     return hashlib.sha256(json.dumps(
         [TRANSCRIPT_GRADER_PROMPT, run_fixtures.RESEARCH_MODE, CONVERSATION_TURN, CONVERSATION_NONE, SELECTED_NOTE,
          *notes], sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
@@ -1360,6 +1558,16 @@ def conversation_block(earlier: list[tuple[str, str]]) -> str:
                        for n, (user, response) in enumerate(earlier, 1))
 
 
+def session_block(script: dict, k: int) -> str:
+    """The note on a turn sent in a session that a `new_session` turn started (NEW_SESSION_NOTE); "" for a turn
+    of the first session, so a script with no new session is shown what it always was."""
+    start = session_start(script, k)
+    if start == 1:
+        return ""
+    earlier = "turn 1" if start == 2 else "turns 1 and 2" if start == 3 else f"turns 1 to {start - 1}"
+    return NEW_SESSION_NOTE.format(start=start, earlier=earlier)
+
+
 def selected_block(turn: dict) -> str:
     notes = []
     for placeholder, where in (turn.get("selected_from") or {}).items():
@@ -1374,14 +1582,15 @@ def selected_block(turn: dict) -> str:
 def transcript_grader_prompt(script: dict, k: int, mode: str, earlier: list[tuple[str, str]], turn: dict,
                              body: str, observed: str, numbers: list[int]) -> str:
     """The t1 grader prompt for turn k: version 3's rules, the conversation so far (each earlier turn's user
-    text and saved body, as its `reads` define it), this turn's sent text and how the harness wrote any
-    selected ID, the response fenced between version 3's markers, this turn's research record, and the
-    numbers asked."""
+    text and saved body, as its `reads` define it), this turn's sent text, how the harness wrote any selected
+    ID and, on a turn of a later session, which earlier turns its response did not see (session_block), the
+    response fenced between version 3's markers, this turn's research record, and the numbers asked."""
     expectations = "\n".join(f"{n}. {script['turns'][k - 1]['expectations'][n - 1]}" for n in numbers)
     user = script["turns"][0]["prompt"] if k == 1 else turn.get("sent") or ""
     return TRANSCRIPT_GRADER_PROMPT.format(
         research_mode=run_fixtures.RESEARCH_MODE[mode], conversation=conversation_block(earlier), turn=k,
-        turns=len(script["turns"]), prompt=user, selected=selected_block(turn), begins=run_fixtures.RESPONSE_BEGINS,
+        turns=len(script["turns"]), prompt=user, selected=selected_block(turn) + session_block(script, k),
+        begins=run_fixtures.RESPONSE_BEGINS,
         ends=run_fixtures.RESPONSE_ENDS, response=body, observed=observed, expectations=expectations)
 
 
@@ -1475,7 +1684,8 @@ def grade_turn(out: Path, script: dict, stem: str, k: int, grader: int, timeout:
              "requested_model": model, "cli_version": run_fixtures.cli_version(), "flags": flags,
              "grader_prompt_version": TRANSCRIPT_GRADER_PROMPT_VERSION,
              "grader_prompt_predecessor": TRANSCRIPT_GRADER_PROMPT_PREDECESSOR,
-             "grader_prompt_sha256": grader_prompt_sha256(selectors_of([script])), "pass_id": pass_id,
+             "grader_prompt_sha256": grader_prompt_sha256(selectors_of([script]), new_sessions_of([script])),
+             "pass_id": pass_id,
              "script_sha256": script["sha256"],
              "expectation_sha256": {str(n): run_fixtures.expectation_sha(template[n - 1]) for n in numbers}}
     if path.exists():
@@ -2054,6 +2264,19 @@ def main(argv: list[str] | None = None) -> int:
         ap.error(f"--script: {', '.join(unknown)} names no script of {args.scripts}")
     every_script = list(scripts)
     scripts = [s for s in scripts if not args.script or s["id"] in args.script]
+    if args.via != "tuesday":
+        # A script whose sessions reach another module than the file's runs only where every module is
+        # installed: through Tuesday. Named, it is refused; otherwise it is left out of this arm, and said so.
+        crossing = [s["id"] for s in scripts if needs_tuesday(s, skill)]
+        if crossing and args.script:
+            ap.error(f"--script {', '.join(crossing)}: its sessions reach another module than {skill}, which only "
+                     f"Tuesday's install holds: run it with --via tuesday")
+        if crossing:
+            print(f"note: left out of this --via {args.via} pass: {', '.join(crossing)}, whose sessions reach another "
+                  f"module than {skill}; it runs with --via tuesday")
+            scripts = [s for s in scripts if s["id"] not in crossing]
+        if not scripts:
+            ap.error(f"no script of {args.scripts} runs with --via {args.via}")
     layout = args.layout or ("plugin" if args.via == "tuesday" else "project")
     work = [(s, m) for s in scripts for m in s["modes"]]
     out = Path(args.out).resolve()
@@ -2100,7 +2323,8 @@ def main(argv: list[str] | None = None) -> int:
     settings = {"driver": "run_transcripts", "model": args.model, "grader_model": args.grader_model,
                 "via": args.via, "layout": layout, "graders": args.graders, "timeout": args.timeout,
                 "retry_runs": 0, "scripts_sha256": run_fixtures.file_sha256(Path(args.scripts)),
-                "grader_prompt_sha256": grader_prompt_sha256(selectors_of(every_script))}
+                "grader_prompt_sha256": grader_prompt_sha256(selectors_of(every_script),
+                                                             new_sessions_of(every_script))}
     pass_record = run_fixtures.pass_record(sys.argv if argv is None else ["run_transcripts.py", *argv], settings)
     refused, notes = run_fixtures.pass_problems(run_fixtures.read_passes(out) + [pass_record], expect)
     for note in notes:

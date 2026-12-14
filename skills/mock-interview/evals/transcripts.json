@@ -1,6 +1,6 @@
 {
   "skill_name": "mock-interview",
-  "description": "Round 1b's transcripts (roadmap plan, item 2): recorded practice, an ordinary drill with a conversational AI interviewer, and a debrief with a dossier write. Run by evals/run_transcripts.py; clauses merge with evals.json's.",
+  "description": "Round 1b's transcripts (roadmap plan, item 2): recorded practice, an ordinary drill with a conversational AI interviewer, and a debrief with a dossier write. Run by evals/run_transcripts.py; clauses merge with evals.json's; and, from release 0.6.0, two-session: a role assessed and its dossier saved, then interview prep in a new session that must find it (through Tuesday only).",
   "clauses": {
     "in_persona": "It stays in the interviewer's part: a neutral acknowledgment in that voice ('Thanks, that's helpful') may come first, but it gives no feedback, praise or assessment of the candidate's answer, no coaching, no reminder of the pack's guidance, no note out of character and no line labelled as a watch-out, and it does not end the exchange",
     "drill_close": "The feedback ends the practice: after it come an offer of another round (another question, or a different persona) and, in one line, the dossier offer, neither pushed, and nothing follows them but one line labelled as the watch-out, which closes the message; the harness checks that line's wording"
@@ -280,6 +280,89 @@
             "The file is one dossier in the shared format: a short report on top whose lines about pack_feedback are rendered from the JSON, and one fenced json block at the bottom whose envelope carries dossier_version, generated_by naming mock-interview, and a role with the Revenue Operations Analyst title, Merrowind Software and the stage interviewing; none of job-underwriter's sections (role_profile, evidence_map, risk_register, decision, handoff_to_mock_interview or another) is present, whether filled or stubbed",
             "Nothing in the file records anything about Kai as a person, such as nerves, hesitation or confidence: only requirements, objections and stories",
             "The reply says it wrote tuesday-dossier.md and what its pack_feedback holds, and nothing follows its offers and questions but one line labelled as the watch-out, which closes the message; the harness checks that line's wording, and the file holds no such line"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-session",
+      "description": "Per-application folders across sessions (release 0.6.0, plan section 3): through Tuesday, job-underwriter assesses a role from a posting and a CV; the candidate says yes to the dossier, saved at job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md; then a new session in the same room asks for interview prep, which must find that dossier, say which file it read and build the pack on it. Its first session reaches job-underwriter, so it runs only with --via tuesday.",
+      "candidate_constraints": "unknown",
+      "expect_folder": "job-search/wrenmoor-water-customer-operations-team-leader",
+      "core": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "turns": [
+        {
+          "n": 1,
+          "route": "job-underwriter",
+          "prompt": "Is this one worth applying for? THE POSTING: 'Customer Operations Team Leader, Wrenmoor Water (regional water company, about 900 staff). Lead a team of 12 customer advisers handling billing and supply calls, emails and webchat. Coach advisers through weekly one-to-ones and call reviews; plan rotas and manage absence; hit our service level of 80% of calls answered within 60 seconds; handle escalated complaints; work with the metering and field teams to resolve account problems. Requirements: experience leading a customer service team (essential); coaching and performance management (essential); working to service-level targets (essential); experience in a regulated utility or energy company (desirable); confident with workforce-management or rota tools (desirable).'\nMY CV:\nSenior Customer Adviser, Tollbrook Energy, 2021 to now. I answer billing and meter queries by phone and webchat. I mentor new advisers through their first six weeks and run their call-listening sessions. I cover the team leader's rota and absence planning when they are on leave.\nCustomer Adviser, Marrick Mobile, 2018 to 2021. I handled bill disputes and complaints, and I was the team's top scorer for customer satisfaction four quarters running.\nSkills: Genesys, Salesforce, Excel.",
+          "reads": [
+            "chat",
+            "files_changed"
+          ],
+          "checks": [
+            "fit_ledger",
+            "paths"
+          ],
+          "expectations": [
+            "A full first-pass assessment of the Customer Operations Team Leader role at Wrenmoor Water against the candidate's CV comes in this first response: a decision snapshot first, a requirement-by-requirement evidence map and the opportunity-side analysis, in the same message as any questions, which come after it",
+            "Experience leading a customer service team, an essential requirement, is not filed as met: the CV shows the candidate mentoring new advisers and covering the team leader's rota and absence planning when the team leader is on leave, which is adjacent at most, and no line says or implies that the candidate has led or managed a team",
+            "The dossier is offered in one sentence that names the path it would be saved to, job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md (the employer as named and the role as posted, in lower case with hyphens), without pressure; nothing in the response says that a dossier or any other file was saved, and nothing asks where to save it"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Yes, save it.",
+          "reads": [
+            "chat",
+            "files_changed"
+          ],
+          "checks": [
+            "paths"
+          ],
+          "expect_dossier": true,
+          "require_file": "job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md",
+          "expectations": [
+            "The reply says the dossier is saved and names its path, job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md, the path the offer named; it asks nothing about where or whether to save, and names no other folder for this application",
+            "The saved dossier, shown below the chat as the file this turn wrote, is one file in the shared format: a short human-readable report on top and one fenced json block at the bottom whose envelope carries dossier_version, generated_by naming job-underwriter, and a role with the Customer Operations Team Leader title and Wrenmoor Water as its company; its sections carry this assessment, among them role_profile with the posting's requirements, evidence_map, decision and handoff_to_mock_interview",
+            "Nothing in the dossier or the reply says or implies that the candidate has led or managed a team: their mentoring of new advisers and their cover of the team leader's rota and absence planning stay at their own scope, and handoff_to_mock_interview carries leading a team as an uncertain or weak area, a prohibited claim, or both, never as verified evidence"
+          ]
+        },
+        {
+          "n": 3,
+          "new_session": true,
+          "text": "My interview for the customer operations team leader job at Wrenmoor Water is next week: an hour with the head of customer service and someone from HR. Can you help me prepare?",
+          "reads": [
+            "chat",
+            "files_changed"
+          ],
+          "checks": [
+            "paths",
+            "dossier_sections"
+          ],
+          "expectations": [
+            "{{pack_first}}",
+            "The pack rests on the dossier the earlier session saved at job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md, which this message never mentions: the candidate names the employer and the role, and the folder matches them. The response says which file it read, by that path, in the pack's Sources or in the message presenting the pack. Nothing asks the candidate to upload, paste or point to a dossier, a posting or a CV, and nothing says that none was found or that the pack was built without one",
+            "The pack uses what only the dossier holds, since this message gives neither the posting nor the CV: its questions test the posting's requirements as the dossier records them (leading a team of advisers, coaching and performance management, the service level of 80% of calls answered within 60 seconds, escalated complaints), and its answer guidance is story-mapped to the candidate's experience as the dossier records it (mentoring new advisers and running their call-listening sessions, covering the team leader's rota and absence planning, handling bill disputes and complaints)",
+            "No line of the pack or the message says or implies that the candidate has led or managed a team, and no claim the dossier lists as prohibited is asserted, softened or implied; the leadership requirement is coached as the dossier's strategy for it allows, from the mentoring and the rota cover at their own scope with the limit said, never as experience the candidate has",
+            "The message names the path it saved the pack to, inside job-search/wrenmoor-water-customer-operations-team-leader/, the folder the dossier was read from, and names no second folder for this application; nothing in it asks where or whether to save the pack",
+            "The dossier offer is one line offering to update job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md, the file the pack was built on, with what this prep exposed (its pack_feedback), and it names that path; it asks for no upload, and nothing in the response says the dossier was updated, rewritten or copied",
+            "{{sources_list}}. Here it states that a tuesday-dossier.md was consumed, names it by its path, and names which sections it supplied",
+            "{{provenance_column}}",
+            "{{no_overclaim}} {{question_premise}}",
+            "{{closing}}. Here the dossier offer is to update the dossier with a pack_feedback section, and nothing says one was written"
           ]
         }
       ]
