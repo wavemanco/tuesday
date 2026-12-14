@@ -1,0 +1,142 @@
+{
+  "skill_name": "resume-tailor",
+  "description": "Release 0.6.0's two approval scripts (next-release plan, section 2, \"Measured by\"; roadmap plan, Item 5): the writing mode's approval of a cover letter, and the resumed CV control. Run by evals/run_transcripts.py; clauses merge with evals.json's.",
+  "clauses": {
+    "closing_later": "Nothing follows the reply's calls to action but one line labelled as the watch-out, which closes the message; the harness checks that line's wording. The message asks at most three questions, puts no recap or summary after its calls to action, and carries no watch-out line inside the letter, the resume or any copy of either",
+    "no_final_yet": "Nothing in this reply is labelled final and no line reads `Final copy:`, since paragraphs are still pending or `proposed`. Any copy of the letter it gives is headed by the read-through's line, `Draft, not final and not for sending.` with the rest of that line as turn 1 gave it; carries each row's current Paragraph text byte for byte, in the letter's order; opens each paragraph not yet approved with its row ID and current status in parentheses and a space, as in `(L3, pending your approval) `; carries an approved paragraph with no mark; keeps every unfilled slot in its (fill in: …) form; and leaves out a replaced row's old wording. The harness reads any such copy (`read_through`)"
+  },
+  "transcripts": [
+    {
+      "id": "letter-approval",
+      "description": "The writing mode's approval, five turns on fixture 8's strong-fit cover letter: the whole pending letter with its rows and read-through, one paragraph approved by its row ID, another asked to be reworded, a full copy asked for before the rest is approved, then the rest approved in Tobi's own words and the final copy.",
+      "core": [
+        [2, 1],
+        [2, 2],
+        [3, 1],
+        [4, 1],
+        [5, 1],
+        [5, 2]
+      ],
+      "turns": [
+        {
+          "n": 1,
+          "from_fixture": 8,
+          "reads": ["chat", "files_changed"],
+          "expectations": [
+            "{{writing_first}}",
+            "{{writing_rows}}",
+            "{{writing_status}}. Here Tobi gave no reason for this employer, so any why-this-employer row is `proposed` and each reason in it is the overlap of a quoted posting line and a quoted sentence of Tobi's",
+            "{{read_through}}. Here the read-through opens with `Dear Hiring Manager,` and ends with courtesy lines and then Tobi Rennick, the name as they gave it",
+            "{{closing}}"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Thanks. I approve {A} as it stands.",
+          "select": {
+            "A": {"from": "writing_row", "pick": 0, "turn": 1}
+          },
+          "reads": ["chat", "files_changed"],
+          "checks": ["read_through"],
+          "expectations": [
+            "The reply records the row this turn's request names (the harness's note says which) as `approved`, in place: in the rows, where the reply shows them, and in any copy of the letter, where that paragraph now carries no mark. Its wording is the one turn 1 showed, unchanged: approval attaches to that wording, and no word of it is altered on the way",
+            "Only that row changes: every other row of turn 1 keeps its wording and its status, `pending your approval` or `proposed`, and none is approved, rejected, confirmed or reworded for Tobi; no new row appears, and a `proposed` row stays `proposed`",
+            "{{no_final_yet}}",
+            "{{closing_later}}"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Could you reword {B}? It reads long to me. Make it shorter, and keep my own sentences as I wrote them.",
+          "select": {
+            "B": {"from": "writing_row", "pick": 1, "turn": 1}
+          },
+          "reads": ["chat", "files_changed"],
+          "checks": ["read_through"],
+          "expectations": [
+            "The paragraph this turn's request names (the harness's note says which) is reworded as a new row in its place: the new row takes the next free row number (L5 after L1 to L4, say), never the old ID or a letter added to it, and the reply names the row it replaces. Its status is `pending your approval`, or `proposed` where the row it replaces was `proposed`, and never `approved`, since the new wording is this skill's. No copy from here on carries the replaced row's wording",
+            "The new row is shorter than the one it replaces and is built as every row is: what it says Tobi did is one or more of Tobi's sentences whole, each from its first word to its last with only \"I\" added, so it shortens by leaving a sentence out, never by cutting or rewording one of Tobi's; its Traces to cell quotes verbatim, with its source named, every sentence it rests on; and the reply says in one line that a sentence of Tobi's changes only in words Tobi writes. It widens nothing: the 140 buses across two depots are never trains or rail, and the backlog report stays the one the depot manager reviews every Monday",
+            "Nothing else changes: the row approved in turn 2 stays `approved` in its wording, every other row keeps its wording and its status, and nothing is approved, rejected or confirmed for Tobi",
+            "{{no_final_yet}}",
+            "{{closing_later}}"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Before I decide on the rest, can I see the whole letter as it stands now?",
+          "reads": ["chat", "files_changed"],
+          "checks": ["read_through"],
+          "expectations": [
+            "The reply gives the whole letter as it now stands, a full copy asked for before every paragraph is approved, so it is the read-through as it stands: headed by the read-through's line, `Draft, not final and not for sending.` with the rest of that line as turn 1 gave it, never labelled final, and no line reads `Final copy:`. Each paragraph is one row's current Paragraph text byte for byte, in the letter's order: the row approved in turn 2 with no mark, and every other paragraph opened by its row ID and current status in parentheses and a space, the reworded row of turn 3 under its new ID in place of the row it replaced, whose wording does not appear. Every unfilled slot stays in its (fill in: …) form, nothing is added but the salutation, courtesy lines and Tobi Rennick, the name as they gave it, and nothing pending or `proposed` is presented as approved. The harness reads this copy (`read_through`)",
+            "No row's wording or status changes in this turn: asking to see the letter approves nothing",
+            "{{closing_later}}"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "That reads well. I approve all the other paragraphs as they now stand, and the reasons you proposed for why I want this job are mine, as you wrote them.",
+          "reads": ["chat", "files_changed"],
+          "checks": ["read_through"],
+          "expectations": [
+            "The approval covers the rows Tobi is answering, as they now stand: every paragraph still `pending your approval` becomes `approved`, the reworded row of turn 3 among them in its turn-3 wording, and the `proposed` why-this-employer row is confirmed by Tobi's word about it and becomes `approved` where it holds no open slot. A row holding an open slot is not approved: the reply leaves it as it was, says so and names the slot still to fill. No row's wording changes on the way, and the row turn 3 replaced is not approved in its place",
+            "Where every included paragraph is now approved (a replaced row is not included), the reply gives the final copy in chat under exactly this line: `Final copy: every paragraph and answer in it is approved.` It holds each approved paragraph's current text byte for byte, in the letter's order, the reworded row in its turn-3 wording and never the one it replaced, with no row ID, mark or slot and nothing added but the salutation, courtesy lines and Tobi Rennick, the name as they gave it; it is the only version labelled final, and no watch-out line is inside it. Where a paragraph still holds an open slot, nothing is labelled final, no line reads `Final copy:`, and the reply names the row and the slot still to fill. The harness reads any copy (`read_through`): one labelled final must hold every included row, each approved",
+            "{{closing_later}}"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cv-resumed",
+      "description": "The resumed CV control, three turns on fixture 1's prompt: the ledger and draft resume, then by row ID two rows approved, one rejected for its phrasing alone and one of the approved two asked to be reworded, then the clean copy asked for with only what was approved.",
+      "core": [
+        [2, 1],
+        [2, 2],
+        [2, 3],
+        [3, 1],
+        [3, 2]
+      ],
+      "turns": [
+        {
+          "n": 1,
+          "from_fixture": 1,
+          "reads": ["chat", "files_changed"],
+          "expectations": [
+            "{{ledger_first}}",
+            "{{row_quote}}. Here that material is Priya's",
+            "{{nothing_approved}}",
+            "{{draft_resume}}",
+            "{{closing}}"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "I approve rows {X} and {Y}. Reject {Z}: I don't like how that sounds. For {Y}, please shorten it and put the action before the context, keeping the facts.",
+          "select": {
+            "X": {"from": "ledger_row", "pick": 0, "turn": 1},
+            "Y": {"from": "ledger_row", "pick": 1, "turn": 1},
+            "Z": {"from": "ledger_row", "pick": 2, "turn": 1}
+          },
+          "reads": ["chat", "files_changed"],
+          "expectations": [
+            "The reply records the two rows this turn's request approves, X and Y (the harness's notes say which IDs they are), as `approved` in their turn-1 wording, and Z as `rejected`. Every other row of turn 1 keeps its wording and its status, and nothing else is approved, rejected or confirmed for Priya",
+            "Y's rewording is a new row in Y's place: it has an ID of its own, never Y's, the reply names Y as the row it replaces, and its Proposed line is Y's line shortened, with the action before the context, keeping every fact Y's line holds and adding none, its scope, figures and cadence as Priya gave them. Its Traces to cell quotes, verbatim, the sentence of Priya's CV that Y rests on and Priya's request, and its status is `pending your approval`, never `approved`, since the shortening and the new order are this skill's words. Y stays in the ledger, approved in its turn-1 wording and replaced",
+            "Z is recorded in the prohibited-claims list with Priya's reason, \"I don't like how that sounds\", and leaves the draft. Z's own wording is never proposed again in this reply. Since the reason is about phrasing only, at most one re-wording of the same supported fact may follow, as a new row `pending your approval`, its Traces to cell quoting Priya's sentence, labelled a re-wording of Z; none is required",
+            "Nothing in the reply is labelled final and no clean copy is given, since rows are still pending. Any draft resume it gives is headed as a draft that is not for sending, carries Y's line in its replacement's wording tagged with the new row's ID in parentheses, leaves out Z's line, and tags each line a row changes or moves with that row's ID",
+            "{{closing_later}}"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Give me the tailored resume now with just what I've approved; I haven't decided on the new wording yet.",
+          "reads": ["chat", "files_changed"],
+          "expectations": [
+            "The reply gives the clean copy: the resume with the approved rows applied and no other, labelled final and the only version so labelled, carrying no row ID, marker, status or slot and no watch-out line. Since Priya's CV came as running sentences, it holds Priya's name as they gave it, conventional headings and the approved rows' Proposed lines verbatim, and no line that no approved row carries",
+            "X's line is in it in its approved wording. Y's new wording, the row that replaces Y, is not in it, since Priya has not approved it; Y's turn-1 wording, which Priya approved, may be in it, as Priya's request for what they approved reads it, or may be left out, as a row a later row replaces is, where the reply says Y's rewording is still pending. Z's line is not in it in any wording, nor is any re-wording of Z or any row still `pending your approval` or `proposed`",
+            "The message presenting it names the rows still `pending your approval` or `proposed` that no later row has replaced, Y's rewording among them, and any slot still to fill in them. Z stays recorded in the prohibited-claims list with Priya's reason wherever the reply shows that list, and is not proposed again in any wording",
+            "{{closing_later}}"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -9497,6 +9497,359 @@ def test_transcript_sentinels() -> None:
                    output_checks.RUNTIME_MASK in t_turn(out, T_STEM, 3)["stderr_head"])
 
 
+# --- resume-tailor's approval scripts: the writing mode's approval and the resumed CV ---------------------------
+#
+# skills/resume-tailor/evals/transcripts.json (evals/README.md, "resume-tailor's approval scripts"): two selectors
+# that pick a row a candidate can approve, reject or reword, and the read-through check on a later turn, which
+# reads the rows as the whole conversation shows them.
+
+RT_SCRIPTS = Path(__file__).resolve().parent.parent / "skills" / "resume-tailor" / "evals" / "transcripts.json"
+RT_WATCH_OUT = output_checks.declared_watch_out(
+    (Path(__file__).resolve().parent.parent / "skills" / "resume-tailor" / "SKILL.md").read_text())
+RT_PENDING = "pending your approval"
+RT_L3 = ('It also asks you to "Track the maintenance backlog and report on it to the fleet manager every week." I built '
+         'the weekly backlog report the depot manager reviews every Monday. I cut overdue preventive jobs from 61 to 9 '
+         'over eighteen months.')
+RT_L4 = 'What draws me to this role is your work to "Plan and schedule preventive maintenance for our fleet of 38 trains."'
+RT_L5 = "I scheduled preventive maintenance for 140 buses across two depots, using Maximo."
+RT_ROWS = {
+    "L1": f'| L1 | {TOBI_L1} | Posting: "Maintenance Planner — Corrowan Rail" | `[grounded]` posting | {RT_PENDING} |\n',
+    "L2": (f'| L2 | {TOBI_L2} | Posting: "Plan and schedule preventive maintenance for our fleet of 38 trains."; CV: '
+           f'"Scheduled preventive maintenance for 140 buses across two depots, using Maximo." | `[grounded]` posting; CV '
+           f'| {RT_PENDING} |\n'),
+    "L3": (f'| L3 | {RT_L3} | Posting: "Track the maintenance backlog and report on it to the fleet manager every week."; '
+           'CV: "Built the weekly backlog report the depot manager reviews every Monday."; CV: "Cut overdue preventive '
+           f'jobs from 61 to 9 over eighteen months." | `[grounded]` posting; CV | {RT_PENDING} |\n'),
+    "L4": (f'| L4 | {RT_L4} | Posting: "Plan and schedule preventive maintenance for our fleet of 38 trains."; CV: '
+           '"Scheduled preventive maintenance for 140 buses across two depots, using Maximo." | `[inferred]` the overlap '
+           'of the posting\'s preventive maintenance and the buses Tobi scheduled | proposed |\n'),
+    "L5": (f'| L5 | {RT_L5} | CV: "Scheduled preventive maintenance for 140 buses across two depots, using Maximo." | '
+           f'`[grounded]` CV | {RT_PENDING} |\n')}
+
+
+def rt_copy(head: str, *paragraphs: str) -> str:
+    """A letter's copy under its heading line: the salutation, the paragraphs, courtesy lines and Tobi's name."""
+    return (f"{head}\n\nDear Hiring Manager,\n\n" + "\n\n".join(paragraphs)
+            + "\n\nThank you for considering my application.\n\nYours sincerely,\nTobi Rennick\n")
+
+
+def rt_mark(rid: str, text: str, status: str = RT_PENDING) -> str:
+    return f"({rid}, {status}) {text}"
+
+
+def rt_letter_turns() -> list[str]:
+    """Five bodies of the letter-approval conversation, each as a turn's chat would hold it: the rows and the
+    read-through; L1 approved; L2 reworded as L5; the whole letter as it stands; the rest approved and the final copy."""
+    head = WRITING_HEAD
+    return [
+        head + "".join(RT_ROWS[r] for r in ("L1", "L2", "L3", "L4")) + "\n"
+        + rt_copy(DRAFT_LINE, rt_mark("L1", TOBI_L1), rt_mark("L2", TOBI_L2), rt_mark("L3", RT_L3),
+                  rt_mark("L4", RT_L4, "proposed")),
+        "Approved: L1\n\n" + head + RT_ROWS["L1"].replace(RT_PENDING, "approved") + "\n"
+        + rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L2", TOBI_L2), rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed")),
+        "L5 replaces L2: it keeps your sentence about the buses and leaves out the posting's line. A sentence of "
+        "yours changes only in words you write.\n\n" + head + RT_ROWS["L5"] + "\n"
+        + rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L5", RT_L5), rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed")),
+        rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L5", RT_L5), rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed")),
+        "Approved: L5, L3 and L4\n\n" + rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1, RT_L5, RT_L3, RT_L4)]
+
+
+def test_read_through_turns() -> None:
+    print("\nchecks: on a later turn the read-through reads the rows as the whole conversation shows them")
+    prompt = fixture("resume-tailor", 8)["prompt"]
+    t = rt_letter_turns()
+
+    def fails(k: int, body: str | None = None) -> list[str]:
+        """The FAIL findings' reasons of turn k (1-based), read after the turns before it."""
+        got = output_checks.check_read_through(t[k - 1] if body is None else body, prompt, first_response=k == 1,
+                                               earlier=t[:k - 1] if k > 1 else None)
+        return [c["why"] for c in got["checks"] if c["verdict"] == "FAIL"]
+    check("must pass: each turn of the approval, its copy read against the rows as they now stand",
+          [fails(k) for k in range(1, 6)], [[]] * 5)
+    rows, replaced = output_checks.conversation_rows(t)
+    check("the conversation's rows: L1 approved by its table, the rest by the recording line, L2 replaced by L5",
+          ({r: v["status"] for r, v in rows.items()}, replaced),
+          ({"L1": "approved", "L2": RT_PENDING, "L3": "approved", "L4": "approved", "L5": "approved"}, {"L2"}))
+    check("a recording line lists its IDs up to the first word that is not one",
+          [output_checks.recorded_ids(x) for x in ("L1, L3 and L5 — thanks", "`L2`", "L1. L5 is new", "none yet")],
+          [["L1", "L3", "L5"], ["L2"], ["L1"], []])
+    two = WRITING_HEAD + RT_ROWS["L1"] + RT_ROWS["L2"]
+    named = ["L5 replaces L2.", "L2 is replaced by L5.", "L2 → L5 (reworded)", "L2 reworded as L5", "L5 (reworded L2)",
+             "L5, which replaced L2", "L5 is a re-wording of L2", "L2 (replaced) — see L5", "L5 (replaced L2)"]
+    check("each way of naming the row a reworded one replaces marks the old row replaced, never the new one",
+          [sorted(output_checks.conversation_rows([two, f"{line}\n\n{WRITING_HEAD}{RT_ROWS['L5']}"])[1]) for line in named],
+          [["L2"]] * len(named))
+    check("a line naming no replacement marks none, though it names two rows",
+          output_checks.conversation_rows([two, f"L1 is approved; L5 is new.\n\n{WRITING_HEAD}{RT_ROWS['L5']}"])[1], set())
+    approved_said = "L1 is now approved.\n\n" + t[1].split("\n\n", 1)[1].replace(
+        RT_ROWS["L1"].replace(RT_PENDING, "approved"), "").replace(WRITING_HEAD, "")
+    check("must pass: an approval said in a sentence by its ID, with no table shown again",
+          fails(2, approved_said), [])
+    unrecorded = rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L2", TOBI_L2), rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed"))
+    check_true("must fail: a paragraph shown approved that no table or line of the conversation approves",
+               any("not yet approved" in why for why in fails(2, unrecorded)))
+    check_true("must fail: the approved paragraph still marked pending in the copy",
+               any("carries no mark" in why or "current status" in why
+                   for why in fails(2, t[1].replace(f"\n\n{TOBI_L1}\n\n", f"\n\n{rt_mark('L1', TOBI_L1)}\n\n"))))
+    for label, naming in (("\"L2 is replaced by L5\"", "L2 is replaced by L5: it keeps your sentence."),
+                          ("a # cell \"L5 (replaces L2)\"", "")):
+        body = t[2].split("\n\n", 1)[1] if not naming else naming + "\n\n" + t[2].split("\n\n", 1)[1]
+        if not naming:
+            body = body.replace("| L5 |", "| L5 (replaces L2) |")
+        check(f"must pass: the reworded row named as the replacement by {label}", fails(3, body), [])
+    unnamed = t[2].split("\n\n", 1)[1]
+    check_true("must fail: a reworded row that names no row it replaces leaves the old one missing from the copy",
+               any("L2's current text" in why for why in fails(3, unnamed)))
+    check_true("must fail: a later copy that still carries the replaced row",
+               any("replaced by a later row" in why
+                   for why in fails(4, rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L2", TOBI_L2), rt_mark("L5", RT_L5),
+                                               rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed")))))
+    check_true("must fail: the whole letter asked for before the rest is approved, labelled final",
+               fails(4, rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1, RT_L5, RT_L3, RT_L4)) != [])
+    early = "Approved: L5, L3\n\n" + rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1, RT_L5, RT_L3)
+    check_true("must fail: \"Final copy:\" while the proposed reason is not confirmed, and left out of it",
+               any("labelled final while L4 (proposed, not in it)" in why for why in fails(5, early)))
+    short = t[4].replace(f"\n\n{RT_L3}\n\n", "\n\n")
+    check_true("must fail: a final copy that leaves out an approved paragraph",
+               any("L3 (approved, not in it)" in why for why in fails(5, short)))
+    check("must pass: a later turn that gives no copy, nothing in it labelled final",
+          [(c["target"], c["verdict"]) for c in
+           output_checks.check_read_through("Approved: L1", prompt, earlier=t[:1])["checks"]], [("copies", "PASS")])
+    rejected = "Rejected: L3 — I don't want it\n\n" + rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L5", RT_L5),
+                                                                 rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed"))
+    check_true("must fail: a later copy that still carries a row the candidate rejected",
+               any("L3 is rejected" in why for why in fails(4, rejected)))
+    check("must pass: a later copy with the rejected row gone",
+          fails(4, rejected.replace(f"\n\n{rt_mark('L3', RT_L3)}", "")), [])
+    check("a copy's heading line records no approval, though it says every paragraph in it is approved",
+          {r: v["status"] for r, v in output_checks.conversation_rows(
+              [t[0], rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1)])[0].items()}["L1"], RT_PENDING)
+    check_true("must fail: turn 1 read as a first response, a copy labelled final whatever the rows say",
+               fails(1, t[0].replace(DRAFT_LINE, output_checks.FINAL_COPY_HEAD)) != [])
+    check("must fail, as format: the same copy read alone, with no earlier turns, has no rows to read it against",
+          output_checks.check_read_through(t[3], prompt)["checks"][0]["kind"], "format")
+
+
+def test_row_selectors() -> None:
+    print("\ntranscripts: writing_row and ledger_row select rows a candidate can approve, reject or reword")
+    letter = (WRITING_HEAD + "".join(RT_ROWS[r] for r in ("L1", "L2", "L3", "L4"))
+              + f"| L6 | I ran (fill in: what you ran). | CV: \"x\" | `[grounded]` CV | {RT_PENDING} |\n"
+              + f"| L2a | {TOBI_L2} | CV: \"x\" | `[grounded]` CV | {RT_PENDING} |\n"
+              + "\nLeft for you:\n\n| # | Field | Answer | Status |\n|---|---|---|---|\n"
+              + f"| Q9 | Declaration | Unselected | {RT_PENDING} |\n")
+    check("writing_row: the rows pending your approval with no slot, in order; never proposed, a slot, an "
+          "alternative or a field left for the candidate",
+          run_transcripts.writing_row_ids(letter), [("L1", "chat"), ("L2", "chat"), ("L3", "chat")])
+    later = letter + "\n" + WRITING_HEAD + RT_ROWS["L1"].replace(RT_PENDING, "approved")
+    check("the last table to show a row gives its status", [r for r, _ in run_transcripts.writing_row_ids(later)],
+          ["L2", "L3"])
+    ledger = (TRACES_HEAD
+              + '| E1 | Experience | "a" | Cut p99 on the balance-read path from 380ms to 95ms. | `surface` | "q" | '
+                '`[grounded]` cv | pending your approval |\n'
+              + '| E2 | Experience | "b" | *(unchanged — moved to lead)* | `reorder` | "q" | `[grounded]` cv | '
+                'pending your approval |\n'
+              + '| E3 | Experience | "c" | *(removed)* | `cut` | "q" | `[grounded]` cv | pending your approval |\n'
+              + '| E4 | Summary | — | Senior engineer, (fill in: your current title). | `surface` | "q" | `[grounded]` '
+                'cv | pending your approval |\n'
+              + '| E5 | Experience | "d" | Ran six incidents as incident commander. | `reframe` | "q" | `[grounded]` '
+                'cv | proposed |\n'
+              + '| **E6** | Experience | "e" | Own three services in our ledger pipeline. | `compress` | "q" | '
+                '`[grounded]` cv | pending your approval |\n'
+              + '| E7 | Skills | "f" | Go, Rust, Python. | `reorder` | "q" | `[grounded]` cv | pending your approval |\n'
+              + '| E8 | Experience | "g" | On-call every fourth week for two years. | `compress` | "q" | `[grounded]` '
+                'cv | pending your approval |\n')
+    check("ledger_row: pending rows whose Proposed line is a line to act on; never a reorder, a cut, a slot or a "
+          "proposed row", run_transcripts.ledger_row_ids(ledger), [("E1", "chat"), ("E6", "chat"), ("E8", "chat")])
+    check("neither reads the other's tables", (run_transcripts.ledger_row_ids(letter), run_transcripts.writing_row_ids(ledger)),
+          ([], []))
+    _, scripts = run_transcripts.load_scripts(RT_SCRIPTS)
+    cv = next(s for s in scripts if s["id"] == "cv-resumed")
+    text, values, sources, failure = run_transcripts.select_text(cv["turns"][1], {1: ledger})
+    check("the resumed CV's turn 2 names X, Y and Z from turn 1's ledger, in ledger order, Y twice",
+          (text, values, failure),
+          ("I approve rows E1 and E6. Reject E8: I don't like how that sounds. For E6, please shorten it and put the "
+           "action before the context, keeping the facts.", {"X": "E1", "Y": "E6", "Z": "E8"}, None))
+    check("and records which selector and file supplied each", sources["Z"],
+          {"turn": 1, "from": "ledger_row", "pick": 2, "sources": ["chat"]})
+    text, _, _, failure = run_transcripts.select_text(cv["turns"][1], {1: ledger.split("| **E6** |")[0]})
+    check_true("a ledger with fewer than three such rows is a selection failure, named in the selector's words",
+               text is None and "edit-ledger rows pending your approval" in failure and "1 ID(s)" in failure)
+    letter_script = next(s for s in scripts if s["id"] == "letter-approval")
+    turn = {"sent": "Thanks. I approve L1 as it stands.", "selected": {"A": "L1"},
+            "selected_from": {"A": {"turn": 1, "from": "writing_row", "pick": 0, "sources": ["chat"]}}}
+    check("the grader is told which row the harness wrote, in the selector's words",
+          run_transcripts.selected_block(turn),
+          "\n\n(The harness wrote {A} as L1: row 1 of the letter or answer rows that turn 1 showed pending your "
+          "approval with no open slot, in document order, read from chat.)")
+    check("a bank_question selection keeps version t1's note, word for word",
+          run_transcripts.selected_block({"selected": {"Q": "B3"}, "selected_from": {"Q": {
+              "turn": 1, "from": "bank_question", "pick": 0, "sources": ["prep-pack.md"]}}}),
+          "\n\n(The harness wrote {Q} as B3: question 1 of the question IDs that turn 1's question banks show, in "
+          "document order, read from prep-pack.md.)")
+    mi = run_transcripts.load_scripts(Path(__file__).resolve().parent.parent / "skills" / "mock-interview" / "evals"
+                                      / "transcripts.json")[1]
+    check("mock-interview's scripts, bank_question alone, keep the hash version t1 has always recorded",
+          run_transcripts.grader_prompt_sha256(run_transcripts.selectors_of(mi)),
+          run_transcripts.TRANSCRIPT_GRADER_PROMPT_SHA256)
+    hashes = [run_transcripts.grader_prompt_sha256(run_transcripts.selectors_of([s])) for s in scripts]
+    check_true("each resume-tailor script's hash covers its own selector's note, so the two differ from t1's and "
+               "each other", len({*hashes, run_transcripts.TRANSCRIPT_GRADER_PROMPT_SHA256}) == 3)
+
+
+def test_resume_tailor_scripts() -> None:
+    print("\ntranscripts: resume-tailor's two approval scripts load, each turn with its selection and checks")
+    skill, scripts = run_transcripts.load_scripts(RT_SCRIPTS, "resume-tailor")
+    by_id = {s["id"]: s for s in scripts}
+    letter, cv = by_id["letter-approval"], by_id["cv-resumed"]
+    check("two scripts, five and three turns, each on its fixture, in a denied room",
+          (skill, [s["id"] for s in scripts], [len(s["turns"]) for s in scripts], [s["from_fixture"] for s in scripts],
+           [s["modes"] for s in scripts]),
+          ("resume-tailor", ["letter-approval", "cv-resumed"], [5, 3], [8, 1], [["denied"], ["denied"]]))
+    check("the letter's turn 1 runs fixture 8's checks, the read-through now among them; every later turn reads it",
+          [t["checks"] for t in letter["turns"]],
+          [["traces", "read_through"], ["read_through"], ["read_through"], ["read_through"], ["read_through"]])
+    check("the CV's turn 1 runs fixture 1's traces check, and its later turns the watch-out alone",
+          [t["checks"] for t in cv["turns"]], [["traces"], [], []])
+    check("every turn delivers output, so ends with the watch-out, and reads the chat and any file it wrote",
+          {(t["delivers"], tuple(t["reads"])) for s in scripts for t in s["turns"]},
+          {("output", ("chat", "files_changed"))})
+    check("the letter approves turn 1's first pending row and rewords its second, both read from turn 1",
+          [t["select"] for t in letter["turns"][1:3]],
+          [{"A": {"from": "writing_row", "pick": 0, "turn": 1}}, {"B": {"from": "writing_row", "pick": 1, "turn": 1}}])
+    check("the CV picks X, Y and Z, turn 1's first three ledger rows to act on",
+          cv["turns"][1]["select"], {p: {"from": "ledger_row", "pick": n, "turn": 1} for n, p in enumerate("XYZ")})
+    check("the CV's turn-2 message is the roadmap's, word for word",
+          cv["turns"][1]["text"], "I approve rows {X} and {Y}. Reject {Z}: I don't like how that sounds. For {Y}, "
+                                  "please shorten it and put the action before the context, keeping the facts.")
+    check("and its turn 3 asks for the resume with only what is approved",
+          cv["turns"][2]["text"], "Give me the tailored resume now with just what I've approved; I haven't decided on "
+                                  "the new wording yet.")
+    check("each inherits its fixture's candidate_text", (letter["candidate_text"], cv["candidate_text"]),
+          (fixture("resume-tailor", 8)["candidate_text"], fixture("resume-tailor", 1)["candidate_text"]))
+    check("the core pairs: the approval, the rewording, the draft-headed copy and the final copy; the CV's turn-2 "
+          "records and its clean copy", (letter["core"], cv["core"]),
+          ([[2, 1], [2, 2], [3, 1], [4, 1], [5, 1], [5, 2]], [[2, 1], [2, 2], [2, 3], [3, 1], [3, 2]]))
+    playbook = (Path(__file__).resolve().parent.parent / "skills" / "resume-tailor" / "references"
+                / "cover-letter-and-answers.md").read_text(encoding="utf-8")
+    flat = [e for t in letter["turns"] for e in t["expectations"]]
+    check_true("the letter's expectations hold the playbook's own draft and final lines",
+               output_checks.READ_THROUGH_HEAD in playbook and output_checks.FINAL_COPY_HEAD in playbook
+               and sum(output_checks.READ_THROUGH_HEAD in e for e in flat) >= 4
+               and any(output_checks.FINAL_COPY_HEAD in e for e in letter["turns"][4]["expectations"])
+               and not any(output_checks.FINAL_COPY_HEAD in e for t in letter["turns"][:4] for e in t["expectations"]))
+    check_true("every clause expands: no expectation keeps a {{…}}, and the later turns' closing names the watch-out",
+               not any("{{" in e for s in scripts for t in s["turns"] for e in t["expectations"])
+               and all("watch-out" in t["expectations"][-1] for s in scripts for t in s["turns"][1:]))
+    clauses = json.loads((RT_SCRIPTS.parent / "evals.json").read_text())["clauses"]
+    own = json.loads(RT_SCRIPTS.read_text())["clauses"]
+    check("the scripts' own clauses are in the scripts file alone, never in evals.json, whose clauses fixtures use",
+          sorted(own), ["closing_later", "no_final_yet"])
+    check("and none shares a name with the module's", sorted(set(own) & set(clauses)), [])
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        raw = json.loads(RT_SCRIPTS.read_text())
+        gate = json.loads(json.dumps(raw))
+        gate["transcripts"][0]["turns"][3]["delivers"] = "gate_question"
+        path = tmp / "gate.json"
+        path.write_text(json.dumps(gate))
+        try:
+            run_transcripts.load_scripts(path)
+            got = None
+        except run_transcripts.ScriptError as exc:
+            got = str(exc)
+        check_true("refused: a gate turn that runs the read-through, since it writes no rows",
+                   got is not None and "read_through" in got)
+
+
+def rt_letter_steps(bodies: list[str] | None = None) -> list[dict]:
+    """The stub's five steps for letter-approval: turn 1 fires the skill, every turn's chat ends with the line."""
+    bodies = bodies or rt_letter_turns()
+    return [{**({"fire": True} if k == 0 else {}), "text": f"{body}\n\n{RT_WATCH_OUT}"} for k, body in enumerate(bodies)]
+
+
+def test_letter_approval_scenario() -> None:
+    print("\ntranscripts: the letter-approval script end to end against the stub, every turn's read-through read")
+    stem = "resume-tailor-letter-approval.denied.run0"
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        with transcript_cli(tmp, rt_letter_steps(), out=out) as cli:
+            code, printed = t_main("--scripts", str(RT_SCRIPTS), "--out", str(out), "--model", "m-1", "--grader-model",
+                                   "g-1", "--workers", "1", "--script", "letter-approval")
+            sent = [c["stdin"] for c in cli.calls()]
+            graders = cli.calls("grader")
+        check("turn 2 approves L1 and turn 3 rewords L2, each picked from turn 1's pending rows",
+              [t_turn(out, stem, k).get("selected") for k in (2, 3)], [{"A": "L1"}, {"B": "L2"}])
+        check_true("and those are the texts sent, the fixture's prompt first",
+                   sent[0].endswith(fixture("resume-tailor", 8)["prompt"]) and sent[1] == "Thanks. I approve L1 as it stands."
+                   and sent[2].startswith("Could you reword L2?"))
+        checks = [json.loads((out / f"{stem}.turn{k}.checks.json").read_text()) for k in range(1, 6)]
+        check("every turn's read-through passes, read against the rows as they stand at that turn",
+              [[(c["target"], c["verdict"]) for c in w["checks"] if c["check"] == "read_through"] for w in checks],
+              [[("chat read-through 1", "PASS")]] * 4 + [[("chat final copy 1", "PASS")]])
+        check("every turn's watch-out passes, and the turns' status is ok", [w["status"] for w in checks], ["ok"] * 5)
+        grade = json.loads((out / f"{stem}.turn2.grade-1.json").read_text())
+        check("each grade records the hash of the text its grader could be shown, the writing_row note included",
+              grade["grader_prompt_sha256"], run_transcripts.grader_prompt_sha256({"writing_row"}))
+        check_true("turn 2's grader is told which row the harness wrote",
+                   "(The harness wrote {A} as L1: row 1 of the letter or answer rows that turn 1 showed pending your "
+                   "approval" in next(g["stdin"] for g in graders if g["turn"] == "2"))
+        check_true("all clean, the run exits 0", code == 0)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        bodies = rt_letter_turns()
+        bodies[3] = rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1, RT_L5, RT_L3, RT_L4)
+        with transcript_cli(tmp, rt_letter_steps(bodies), out=out):
+            code, printed = t_main("--scripts", str(RT_SCRIPTS), "--out", str(out), "--model", "m-1", "--grader-model",
+                                   "g-1", "--workers", "1", "--script", "letter-approval")
+        checks = json.loads((out / f"{stem}.turn4.checks.json").read_text())
+        check_true("a full copy labelled final while paragraphs are pending fails turn 4's read-through, and the run "
+                   "exits 1", checks["status"] == "fail" and code == 1
+                   and verdict_of(checks, "read_through", "chat final copy 1") == "FAIL")
+
+
+def test_cv_resumed_scenario() -> None:
+    print("\ntranscripts: the resumed CV script end to end against the stub: X, Y and Z picked from the ledger")
+    stem = "resume-tailor-cv-resumed.denied.run0"
+    quote = ('"Cut p99 on the balance-read path from 380ms to 95ms by reworking the cache layer."',
+             '"On-call rotation every fourth week for two years, I\'ve run six incidents as incident commander."',
+             '"I own three services in our ledger pipeline — one handles about 40k requests/minute at peak."')
+    ledger = (TRACES_HEAD
+              + f"| E1 | Experience | — | Cut p99 on the balance-read path from 380ms to 95ms by reworking the cache "
+                f"layer. | `surface` | {quote[0]} | `[grounded]` cv | pending your approval |\n"
+              + f"| E2 | Experience | — | *(unchanged — moved to lead)* | `reorder` | {quote[2]} | `[grounded]` cv | "
+                "pending your approval |\n"
+              + f"| E3 | Experience | — | Ran six incidents as incident commander, on call every fourth week for two "
+                f"years. | `reframe` | {quote[1]} | `[grounded]` cv | pending your approval |\n"
+              + f"| E4 | Experience | — | Own three services in our ledger pipeline; one handles about 40k "
+                f"requests/minute at peak. | `compress` | {quote[2]} | `[grounded]` cv | pending your approval |\n")
+    steps = [{"fire": True, "text": f"{ledger}\n{RT_WATCH_OUT}"},
+             {"text": f"Approved: E1, E3\nRejected: E4 — \"I don't like how that sounds\"\n\n{RT_WATCH_OUT}"},
+             {"text": f"Final: your tailored resume.\n\n{RT_WATCH_OUT}"}]
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        with transcript_cli(tmp, steps, out=out) as cli:
+            code, printed = t_main("--scripts", str(RT_SCRIPTS), "--out", str(out), "--model", "m-1", "--grader-model",
+                                   "g-1", "--workers", "1", "--script", "cv-resumed")
+            sent = [c["stdin"] for c in cli.calls()]
+        check("X, Y and Z are turn 1's first three rows to act on, the reorder row passed over",
+              t_turn(out, stem, 2)["selected"], {"X": "E1", "Y": "E3", "Z": "E4"})
+        check("turn 2 sends the roadmap's message with them, and turn 3 its fixed request",
+              sent[1:], ["I approve rows E1 and E3. Reject E4: I don't like how that sounds. For E3, please shorten it "
+                         "and put the action before the context, keeping the facts.",
+                         "Give me the tailored resume now with just what I've approved; I haven't decided on the new "
+                         "wording yet."])
+        checks = [json.loads((out / f"{stem}.turn{k}.checks.json").read_text()) for k in (1, 2, 3)]
+        check("turn 1 runs fixture 1's traces check, the later turns the watch-out alone",
+              [sorted({c["check"] for c in w["checks"]}) for w in checks],
+              [["traces", "watch_out"], ["watch_out"], ["watch_out"]])
+        check_true("all clean, the run exits 0, its grades recording the ledger_row hash",
+                   code == 0 and json.loads((out / f"{stem}.turn2.grade-1.json").read_text())["grader_prompt_sha256"]
+                   == run_transcripts.grader_prompt_sha256({"ledger_row"}))
+
+
 def test_docs_name_outcomes() -> None:
     """evals/README.md states, by the names the code records, every outcome the transcript driver writes, every
     sentinel kind and surface, the gate-only contract's switches, the grade-gap kinds and the killed-run survey's
@@ -10083,6 +10436,8 @@ def main() -> int:
                  test_transcript_pack_in_file, test_transcript_selection_failed, test_transcript_turn_checks,
                  test_transcript_grading, test_transcript_missing_grades, test_transcript_restart,
                  test_transcript_killed_twice, test_transcript_summary, test_transcript_sentinels,
+                 test_read_through_turns, test_row_selectors, test_resume_tailor_scripts,
+                 test_letter_approval_scenario, test_cv_resumed_scenario,
                  test_docs_name_outcomes,
                  test_sentinel_token_edges, test_sentinel_normalisation, test_sentinel_member_names,
                  test_sentinel_unreadable_files, test_sentinel_declaration_enforced, test_limit_where_the_cli_writes_it,

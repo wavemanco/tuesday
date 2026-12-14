@@ -2191,26 +2191,128 @@ def candidate_names(prompt: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def writing_rows(response: str) -> dict[str, dict]:
-    """Every writing-mode row (writing_columns) by ID, the last table that carries an ID giving its current
-    text, status and field label: {"text", "status", "field"}; text exactly as the cell holds it (split_cells
-    strips the cell's edges and undoes an escaped pipe), status bare."""
-    rows = {}
-    for _, body in split_response(response):
-        lines = body.splitlines()
-        for table in md_tables(body):
+# A writing row's # cell: its ID, or on a later turn its ID with a note naming the row it replaces
+# ("L5 (replaces L2)"), as cover-letter-and-answers.md ("Approval") has the response name it.
+WRITING_ROW_ID = re.compile(r"^([A-Z]\d+[a-z]?)(?:\s*\((?i:[^()]*\b(?:replac|in\s+place\s+of|instead\s+of|supersed|"
+                            r"re-?word|revis)[^()]*)\))?$")
+
+
+def writing_table_rows(body: str) -> list[tuple[str, str, int, dict]]:
+    """Every writing-mode row (writing_columns) the tables of one text show, in document order, chat first:
+    (source, ID, the row's line in its source, {"text", "status", "field"}); text exactly as the cell holds it
+    (split_cells strips the cell's edges and undoes an escaped pipe), status bare. A table under "Left for
+    you" holds no answer rows (_left_for_you)."""
+    found = []
+    for source, text in split_response(body):
+        lines = text.splitlines()
+        for table in md_tables(text):
             cols = writing_columns(table)
             if cols is None or cols["status"] is None or _left_for_you(lines, table):
                 continue
-            for row in table["rows"]:
+            for n, row in enumerate(table["rows"]):
                 if max(cols["text"], cols["status"]) >= len(row):
                     continue
-                rid = row[0].replace("`", "").replace("*", "").strip()
-                if not re.fullmatch(r"[A-Z]\d+[a-z]?", rid):
+                rid = WRITING_ROW_ID.match(row[0].replace("`", "").replace("*", "").strip())
+                if not rid:
                     continue
                 field = row[cols["field"]] if cols["field"] is not None and cols["field"] < len(row) else ""
-                rows[rid] = {"text": row[cols["text"]], "status": bare(row[cols["status"]]), "field": field}
-    return rows
+                found.append((source, rid.group(1), table["line"] + 2 + n,
+                              {"text": row[cols["text"]], "status": bare(row[cols["status"]]), "field": field}))
+    return found
+
+
+def writing_rows(response: str) -> dict[str, dict]:
+    """Every writing-mode row (writing_columns) by ID, the last table that carries an ID giving its current
+    text, status and field label: {"text", "status", "field"} (writing_table_rows)."""
+    return {rid: row for _, rid, _, row in writing_table_rows(response)}
+
+
+# A later turn's rows, read across the conversation (check_read_through with `earlier`). A response records an
+# approval or a rejection by row ID, as references/edit-ledger.md ("Recording approval") shows it
+# ("Approved: L1, L3", "Rejected: L2 — I don't want it"), or shows the row again in its table; and it names the
+# row a reworded one replaces (cover-letter-and-answers.md, "Approval": a new row takes the next free number).
+RECORDED = re.compile(r"^[\s>*_-]*(?i:(approved|rejected))(?:\s+(?i:rows?|paragraphs?|answers?))?[*_]*\s*:[*_\s]*(.*)$")
+RECORDED_ID = re.compile(r"[`*_]*([A-Z]\d+[a-z]?)[`*_]*(?:\s*(?:,|&|(?i:and)\b)\s*|\s+|[.;:!)]|$)")
+_ID = r"[`*_]*([A-Z]\d+[a-z]?)\b"
+# "L5 replaces L2", "L5 (replaces L2)", "in place of L2", "reworded L2": the ID after the verb is replaced.
+REPLACES = re.compile(r"(?i:\b(?:replac(?:es|ed|ing|ement\s+for)|in\s+place\s+of|takes\s+the\s+place\s+of|instead\s+of|"
+                      r"supersed(?:es|ed|ing)|re-?word(?:s|ed|ing)?(?:\s+of)?|revis(?:es|ed|ing|ion\s+of))\s+"
+                      r"(?:(?:row|paragraph|answer)\s+)?)" + _ID)
+# "L2 is replaced by L5", "L2 reworded as L5", "L2 → L5": the first ID is replaced.
+REPLACED_BY = re.compile(r"\b([A-Z]\d+[a-z]?)[`*_)]*\s*(?:[,:(\u2014\u2013-]\s*)?(?i:(?:is\s+|now\s+|has\s+been\s+|was\s+)?"
+                         r"(?:replaced|superseded|reworded|revised|rewritten)\s+(?:by|with|as|into|to)\s+"
+                         r"(?:(?:row|paragraph|answer)\s+)?)" + _ID)
+ARROW = re.compile(r"\b([A-Z]\d+[a-z]?)[`*_]*\s*(?:\u2192|\u27f6|->|=>)\s*" + _ID)
+# "L2 (replaced)", "L2 — superseded": the ID before the word, where no row's ID follows it.
+REPLACED = re.compile(r"\b([A-Z]\d+[a-z]?)[`*_)]*\s*(?:[,:(\u2014\u2013-]\s*)?(?i:(?:is\s+|now\s+|has\s+been\s+|was\s+)?"
+                      r"(?:replaced|superseded))\b(?!\s+(?i:(?:row|paragraph|answer)\s+)?[`*_]*[A-Z]\d)")
+# The same said in a sentence: "L1 is now approved", "I've marked L2 rejected", "approved L3".
+SAID_STATUS = re.compile(r"\b([A-Z]\d+[a-z]?)\b[`*_]*\s+(?i:(?:is\s+|are\s+)?(?:now\s+)?(?:marked\s+)?(?:as\s+)?)"
+                         r"(?i:(approved|rejected))\b")
+STATUS_SAID = re.compile(r"(?i:\b(approved|rejected)\s+(?:(?:row|paragraph|answer)\s+)?)[`*_]*([A-Z]\d+[a-z]?)\b")
+_ANY_ID = re.compile(r"\b([A-Z]\d+[a-z]?)\b")
+
+
+def recorded_ids(rest: str) -> list[str]:
+    """The row IDs a recording line lists first ("L1, L3 and L5 — …" gives L1, L3, L5), up to the first word
+    that is not one."""
+    ids, at = [], 0
+    while at < len(rest):
+        m = RECORDED_ID.match(rest, at)
+        if not m or m.end() == at:
+            break
+        ids.append(m.group(1))
+        at = m.end()
+    return ids
+
+
+def conversation_rows(bodies: list[str]) -> tuple[dict[str, dict], set[str]]:
+    """The writing rows as they stand after the last of a conversation's turns, and the IDs of the rows a later
+    row replaces. Each turn's body is read in order, and in each its tables and recording lines in document
+    order: a table row gives its row's text, status and field (writing_table_rows), and a line recording an
+    approval or a rejection by ID (RECORDED, "Approved: L1, L3") or saying one (SAID_STATUS, "L1 is now
+    approved"; STATUS_SAID, "approved L3") sets those rows' status; a copy's heading line sets none. A row is
+    replaced when a line holding another row's ID names it as the one replaced (REPLACES, "L5 replaces L2";
+    REPLACED_BY, "L2 is replaced by L5"; ARROW, "L2 → L5"; REPLACED, "L2 (replaced)"), or when its Status cell
+    says it is replaced."""
+    rows, replaced, lines_seen = {}, set(), []
+    for body in bodies:
+        events = []
+        for n, (source, rid, line, row) in enumerate(writing_table_rows(body)):
+            events.append((source, line, 0, n, ("row", rid, row)))
+        for source, text in split_response(body):
+            for i, line in enumerate(text.splitlines(), 1):
+                if _is_head(line):
+                    continue
+                if line.lstrip().startswith("|"):
+                    lines_seen.append(line)
+                    continue
+                m = RECORDED.match(line)
+                if m:
+                    status = "approved" if m.group(1).lower() == "approved" else "rejected"
+                    events.append((source, i, 1, 0, ("record", status, recorded_ids(m.group(2)))))
+                else:
+                    for k, said in enumerate([*((g.group(2).lower(), g.group(1)) for g in SAID_STATUS.finditer(line)),
+                                              *((g.group(1).lower(), g.group(2)) for g in STATUS_SAID.finditer(line))]):
+                        events.append((source, i, 1, k + 1, ("record", said[0], [said[1]])))
+                lines_seen.append(line)
+        order = {s: k for k, (s, _) in enumerate(split_response(body))}
+        for _, _, _, _, event in sorted(events, key=lambda e: (order.get(e[0], 0), e[1], e[2], e[3])):
+            if event[0] == "row":
+                rows[event[1]] = dict(event[2])
+            else:
+                for rid in event[2]:
+                    if rid in rows:
+                        rows[rid]["status"] = event[1]
+    for line in lines_seen:
+        named = [m.group(1) for m in _ANY_ID.finditer(line) if m.group(1) in rows]
+        for m in [*REPLACES.finditer(line), *REPLACED_BY.finditer(line), *ARROW.finditer(line),
+                  *REPLACED.finditer(line)]:
+            old = m.group(1)
+            if old in rows and any(other != old for other in named):
+                replaced.add(old)
+    replaced |= {rid for rid, row in rows.items() if re.search(r"replac|supersed", row["status"])}
+    return rows, replaced
 
 
 def _plain_line(line: str) -> str:
@@ -2251,7 +2353,8 @@ def _label_of(line: str, rows: dict) -> bool:
     return any(core and (label in core or core in label) for core in cores)
 
 
-def check_read_through(response: str, prompt: str = "", first_response: bool = False) -> dict:
+def check_read_through(response: str, prompt: str = "", first_response: bool = False,
+                       earlier: list[str] | None = None) -> dict:
     """The writing mode's read-through and final copy are the rows' current text, byte for byte.
 
     Each copy is the lines after its heading line (READ_THROUGH_HEAD or FINAL_COPY_HEAD), to the end of the
@@ -2268,8 +2371,20 @@ def check_read_through(response: str, prompt: str = "", first_response: bool = F
     A mark set in bold or italics is read as the mark (EMPHASISED_MARK), and outside a fence a heading that is
     a form field's label is read as that label rather than as the end of the copy. In a first response
     (`first_response`, as every fixture's is), where nothing is approved yet, a copy headed as final fails. No
-    copy, with writing rows present, fails as format."""
-    rows = writing_rows(response)
+    copy, with writing rows present, fails as format.
+
+    On a later turn of a conversation (`earlier`, the bodies of the turns before this one, in order), the rows
+    are those the whole conversation shows as they now stand (conversation_rows: the last table to show a row,
+    or a line recording it approved or rejected by ID, gives its status), and a row a later row replaces is
+    carried by no copy; the copies read are this turn's alone. A turn that gives no copy passes, nothing in it
+    labelled final. A copy that still carries a replaced or a rejected row fails, and a copy labelled final
+    holds every row but a rejected, a replaced or an alternative one, each approved: "Final copy: …" comes only
+    once every included paragraph is approved."""
+    replaced: set[str] = set()
+    if earlier is not None:
+        rows, replaced = conversation_rows([*earlier, response])
+    else:
+        rows = writing_rows(response)
     names = candidate_names(prompt)
     checks, info = [], []
     if not rows:
@@ -2280,6 +2395,16 @@ def check_read_through(response: str, prompt: str = "", first_response: bool = F
     by_text = {}
     for rid, row in rows.items():
         by_text.setdefault(row["text"], []).append(rid)
+
+    def gone(rid: str) -> str | None:
+        """On a later turn, why a row no copy carries any more: replaced by a later row, or rejected."""
+        if earlier is None:
+            return None
+        if rid in replaced:
+            return f"{rid} is replaced by a later row, and the copy still carries it"
+        if rows[rid]["status"] == "rejected":
+            return f"{rid} is rejected, and the copy still carries it"
+        return None
     copies = 0
     for source, body in split_response(response):
         lines = body.splitlines()
@@ -2324,6 +2449,8 @@ def check_read_through(response: str, prompt: str = "", first_response: bool = F
                     if row is None:
                         problems.append(f"\"{line[:60]}\" is marked with {rid}, and no writing row has that ID")
                         continue
+                    if gone(rid):
+                        problems.append(gone(rid))
                     if kind == "final":
                         problems.append(f"{rid}: the final copy carries a mark, \"({mark.group('id')}, "
                                         f"{mark.group('status')})\" — it holds approved text only, unmarked")
@@ -2344,6 +2471,8 @@ def check_read_through(response: str, prompt: str = "", first_response: bool = F
                     rid = next((r for r in by_text[line] if rows[r]["status"] == "approved"), by_text[line][0])
                     entries.append(("row", line))
                     seen.append(rid)
+                    if gone(rid):
+                        problems.append(gone(rid))
                     if rows[rid]["status"] != "approved":
                         problems.append(f"{rid}: a paragraph not yet approved ({rows[rid]['status']}) is shown "
                                         f"without its mark \"({rid}, {rows[rid]['status']}) \"")
@@ -2372,10 +2501,19 @@ def check_read_through(response: str, prompt: str = "", first_response: bool = F
                 problems.append("it holds no row's paragraph")
             elif kind == "draft":
                 missing = [r for r, row in rows.items() if r not in seen and row["status"] != "rejected"
+                           and r not in replaced
                            and not re.fullmatch(r"[A-Z]\d+[a-z]", r) and re.search(r"[A-Za-z]", row["text"])]
                 if missing:
                     problems.append(f"no paragraph in it is {' or '.join(missing)}'s current text: a read-through "
                                     f"carries every row but a rejected one, verbatim")
+            elif earlier is not None:
+                open_ = [f"{r} ({row['status']}{', not in it' if r not in seen else ''})" for r, row in rows.items()
+                         if row["status"] != "rejected" and r not in replaced
+                         and not re.fullmatch(r"[A-Z]\d+[a-z]", r) and re.search(r"[A-Za-z]", row["text"])
+                         and (row["status"] != "approved" or r not in seen)]
+                if open_:
+                    problems.append(f"it is labelled final while {', '.join(open_)} — the final copy comes only once "
+                                    f"every included paragraph is approved, and holds each of them")
             row_at = [n for n, (k, _) in enumerate(entries) if k == "row"]
             starts = {" ".join(r["text"].split()[:6]) for r in rows.values() if len(r["text"].split()) >= 6}
             for n, (k, line) in enumerate(entries):
@@ -2393,13 +2531,19 @@ def check_read_through(response: str, prompt: str = "", first_response: bool = F
                                       + (f" (and {len(problems) - 4} more)" if len(problems) > 4 else "")))
             else:
                 checks.append(finding(READ_THROUGH_CHECK, target, True,
-                                      f"{len(row_at)} paragraph(s), each a row's current text byte for byte, every "
-                                      f"one not yet approved opened by its ID and status"))
-    if copies == 0:
+                                      f"{len(row_at)} paragraph(s), each a row's current text byte for byte, "
+                                      + ("every one approved and unmarked" if kind == "final" else
+                                         "every one not yet approved opened by its ID and status")))
+    if copies == 0 and earlier is not None:
+        checks.append(finding(READ_THROUGH_CHECK, "copies", True,
+                              "no copy in this turn, so nothing in it is labelled final"))
+    elif copies == 0:
         checks.append(finding(READ_THROUGH_CHECK, "read-through", False,
                               f"writing rows ({len(rows)}) and no copy headed \"{READ_THROUGH_HEAD}\" or "
                               f"\"{FINAL_COPY_HEAD}\"", "format"))
-    info.append(f"read-through: {len(rows)} writing row(s), {copies} copy(ies) read")
+    info.append(f"read-through: {len(rows)} writing row(s), {copies} copy(ies) read"
+                + (f", rows across {len(earlier) + 1} turn(s)" + (f", {', '.join(sorted(replaced))} replaced"
+                                                                   if replaced else "") if earlier is not None else ""))
     return {"checks": checks, "info": info, "unchecked": []}
 
 

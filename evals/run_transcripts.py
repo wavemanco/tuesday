@@ -95,13 +95,18 @@ SCRIPT_ID = re.compile(r"^[a-z][a-z0-9-]*$")
 # (output_checks.check_gate_only), or a turn inside an exchange that carries no watch-out (a drill turn).
 NO_WATCH_OUT = "no_watch_out"
 DELIVERS = ("output", output_checks.GATE_QUESTION, NO_WATCH_OUT)
-# The closed set of selectors a later turn's text may use. `bank_question`: the question IDs of a turn's
-# question-bank tables, in document order.
-SELECTORS = ("bank_question",)
+# The closed set of selectors a later turn's text may use, each reading a turn's saved body in document order.
+# `bank_question`: the question IDs of its question-bank tables. `writing_row`: the IDs of resume-tailor's
+# letter or answer rows it shows pending your approval with no open slot. `ledger_row`: the IDs of
+# resume-tailor's edit-ledger rows it shows pending your approval whose Proposed line is a line to approve,
+# reject or reword (no slot, not a cut or a reorder).
+SELECTORS = ("bank_question", "writing_row", "ledger_row")
 # A turn's deterministic checks. `accounting` runs the research accounting (output_checks.check_accounting)
-# on that turn; the others are the fixture checks of the same names.
+# on that turn; the others are the fixture checks of the same names. `read_through` reads a later turn's
+# copies against the rows as the whole conversation shows them (output_checks.check_read_through, `earlier`).
 ACCOUNTING = "accounting"
-TURN_CHECKS = (ACCOUNTING, "quotes", "fit_ledger", output_checks.TRACES_CHECK, output_checks.YES_PAGES_CHECK)
+TURN_CHECKS = (ACCOUNTING, "quotes", "fit_ledger", output_checks.TRACES_CHECK, output_checks.YES_PAGES_CHECK,
+               output_checks.READ_THROUGH_CHECK)
 # The checks this driver writes itself: a no-watch-out turn's, and a required file's.
 NO_WATCH_OUT_CHECK = "no_watch_out"
 TURN_FILE_CHECK = "turn_file"
@@ -170,7 +175,7 @@ def load_scripts(path: Path, skill: str | None = None) -> tuple[str, list[dict]]
     - `delivers` is in DELIVERS; `reads` lists `chat` and any of `files_changed` and `file:<name>`; `checks`
       are TURN_CHECKS, each with what it needs (research for the accounting, the accounting for
       yes_names_page, a candidate_text list for quotes and traces, candidate_constraints for fit_ledger),
-      and a gate turn runs none that reads a pack;
+      and a gate turn runs none that reads a pack or a letter's rows;
     - every turn has at least one expectation; `core` names existing (turn, expectation) pairs;
     - candidate_text entries are each in some turn's user text; sentinels pass the freezing rules
       (output_checks.sentinel_declaration_problems) against turn 1's prompt.
@@ -334,7 +339,8 @@ def validate_script(raw, index: int, skill: str, clauses: dict, fixtures: dict) 
             raise ScriptError(f"{tw}: runs the fit_ledger check, and candidate_constraints is "
                               f"{script.get('candidate_constraints')!r}, not known or unknown")
         if delivers == output_checks.GATE_QUESTION:
-            off = [c for c in checks if c in output_checks.GATE_OFF_CHECKS or c == ACCOUNTING]
+            off = [c for c in checks if c in output_checks.GATE_OFF_CHECKS
+                   or c in (ACCOUNTING, output_checks.READ_THROUGH_CHECK)]
             if off:
                 raise ScriptError(f"{tw}: a gate-only turn writes no pack, ledger or table, and runs "
                                   f"{', '.join(off)}")
@@ -666,6 +672,51 @@ def rel(out: Path, path) -> str:
 
 # --- Selection ----------------------------------------------------------------------------------
 
+ROW_ID = re.compile(r"^[A-Z]\d+$")
+
+
+def writing_row_ids(body: str) -> list[tuple[str, str]]:
+    """The IDs of the letter or answer rows a body shows (output_checks.writing_table_rows) pending your
+    approval with no open slot, in document order, each once, with the source it was first read from; the last
+    table to show an ID gives its status and text. An alternative beside its original (L2a) is never one: these
+    are the rows a candidate approves or asks to reword."""
+    current, where = {}, {}
+    for source, rid, _, row in output_checks.writing_table_rows(body):
+        current[rid] = row
+        where.setdefault(rid, source)
+    return [(rid, where[rid]) for rid, row in current.items()
+            if ROW_ID.match(rid) and row["status"].startswith("pending") and re.search(r"[A-Za-z]", row["text"])
+            and not output_checks.SLOT.search(row["text"])]
+
+
+def ledger_row_ids(body: str) -> list[tuple[str, str]]:
+    """The IDs of the edit-ledger rows a body shows (a table with Proposed line and Status columns, as
+    resume-tailor's references/edit-ledger.md draws it) pending your approval whose Proposed line is a line to
+    approve, reject or reword: some words, no open slot, and an operation other than `cut` or `reorder`, whose
+    cell is a note. In document order, each once, with the source it was first read from; the last table to show
+    an ID gives its status."""
+    current, where = {}, {}
+    for source, text in output_checks.split_response(body):
+        for table in output_checks.md_tables(text):
+            names = output_checks.header_names(table)
+            line = next((i for i, h in enumerate(names) if "proposed line" in h), None)
+            status = next((i for i, h in enumerate(names) if h == "status"), None)
+            operation = next((i for i, h in enumerate(names) if h == "operation"), None)
+            if line is None or status is None:
+                continue
+            for cells in table["rows"]:
+                rid = cells[0].replace("`", "").replace("*", "").strip() if cells else ""
+                if not ROW_ID.match(rid) or max(line, status) >= len(cells):
+                    continue
+                current[rid] = {"line": cells[line], "status": output_checks.bare(cells[status]),
+                                "operation": output_checks.bare(cells[operation]) if operation is not None
+                                and operation < len(cells) else ""}
+                where.setdefault(rid, source)
+    return [(rid, where[rid]) for rid, row in current.items()
+            if row["status"].startswith("pending") and re.search(r"[A-Za-z]", row["line"])
+            and not output_checks.SLOT.search(row["line"]) and row["operation"] not in ("cut", "reorder")]
+
+
 def bank_question_ids(body: str) -> list[tuple[str, str]]:
     """The question IDs a body's question-bank tables show, in document order, each once, with the source it
     was read from (`chat` or the produced file's name): the tables with Provenance and Answer guidance
@@ -690,17 +741,24 @@ def select_text(turn: dict, bodies: dict[int, str]) -> tuple[str | None, dict, d
     selector finds fewer IDs than its pick needs (the reply lacked a selectable ID: `selection_failed`)."""
     values, sources = {}, {}
     for placeholder, sel in turn.get("select", {}).items():
-        ids = bank_question_ids(bodies.get(sel["turn"], ""))
+        reader, noun, where = SELECTOR_READS[sel["from"]]
+        ids = reader(bodies.get(sel["turn"], ""))
         picks = sel["pick"] if isinstance(sel["pick"], list) else [sel["pick"]]
         if max(picks) >= len(ids):
-            return None, values, sources, (f"{{{placeholder}}} picks question {max(picks) + 1} of turn {sel['turn']}'s "
-                                           f"question banks, and they show {len(ids)} ID(s)")
+            return None, values, sources, (f"{{{placeholder}}} picks {noun} {max(picks) + 1} of turn {sel['turn']}'s "
+                                           f"{where}, and they show {len(ids)} ID(s)")
         chosen = [ids[p] for p in picks]
         values[placeholder] = ", ".join(q for q, _ in chosen)
         sources[placeholder] = {"turn": sel["turn"], "from": sel["from"], "pick": sel["pick"],
                                 "sources": list(dict.fromkeys(s for _, s in chosen))}
     text = PLACEHOLDER.sub(lambda m: values.get(m.group(1), m.group(0)), turn["text"])
     return text, values, sources, None
+
+
+# What each selector reads, and how a selection failure names what it read.
+SELECTOR_READS = {"bank_question": (bank_question_ids, "question", "question banks"),
+                  "writing_row": (writing_row_ids, "row", "letter or answer rows pending your approval"),
+                  "ledger_row": (ledger_row_ids, "row", "edit-ledger rows pending your approval")}
 
 
 # --- Running one scenario ----------------------------------------------------------------------
@@ -1058,14 +1116,17 @@ def check_turn_file(name: str, files: list[dict], changed: list[str]) -> dict:
 
 
 def check_turn(script: dict, k: int, mode: str, body: str, request: str, turn_log: list | None,
-               all_log: list | None, files: list[dict], changed: list[str], declared: str | None) -> dict:
-    """One turn's deterministic checks, as a fixture run's (output_checks.run_checks) with three turn rules:
+               all_log: list | None, files: list[dict], changed: list[str], declared: str | None,
+               earlier: list[str] | None = None) -> dict:
+    """One turn's deterministic checks, as a fixture run's (output_checks.run_checks) with four turn rules:
     the request is the cumulative user text (cumulative_request), so a later turn quoting a turn-1 line quotes
     the request, and the candidate's material is the candidate_text entries said by this turn; the research
     accounting runs only where the turn declares it (`accounting`), on this turn's research log, while a canned
     room's quotable pages are every page returned so far; and `delivers` picks the watch-out rule (the declared
     line for output, check_gate_only over the files this turn changed for a gate question, check_no_watch_out
-    inside an exchange). A turn requiring a file (`require_file`) is checked for it (check_turn_file)."""
+    inside an exchange); and the read-through check reads turn 1 as a first response, where nothing may be
+    labelled final, and a later turn's copies against the rows as the earlier turns' saved bodies (`earlier`)
+    and this one show them. A turn requiring a file (`require_file`) is checked for it (check_turn_file)."""
     spec = script["turns"][k - 1]
     wanted = spec["checks"]
     research = script.get("research") or {}
@@ -1095,6 +1156,9 @@ def check_turn(script: dict, k: int, mode: str, body: str, request: str, turn_lo
         parts.append(output_checks.check_quotes(body, request, corpus, candidate))
     if output_checks.TRACES_CHECK in wanted:
         parts.append(output_checks.check_traces(body, candidate, request))
+    if output_checks.READ_THROUGH_CHECK in wanted:
+        parts.append(output_checks.check_read_through(body, request, first_response=k == 1,
+                                                      earlier=list(earlier or []) if k > 1 else None))
     if spec.get("require_file"):
         parts.append(check_turn_file(spec["require_file"], files, changed))
     checks, info, unchecked = [], [], []
@@ -1126,16 +1190,17 @@ def not_reached_checks(spec: dict, k: int, why: str, mode: str) -> dict:
 
 def check_scenario(out: Path, script: dict, stem: str) -> list[dict]:
     """Write `<stem>.turn<k>.checks.json` for every turn the scenario recorded: check_turn on a scored turn,
-    every declared check FAIL on a turn not reached, and a harness-invalid record on a turn that is not
-    behaviour (a timeout, a refused resume, the unnudged first attempt is not checked). The sentinel scan is
-    rewritten from the saved evidence (scan_scenario). Returns the records."""
+    with the saved bodies of the scored turns before it, every declared check FAIL on a turn not reached, and a
+    harness-invalid record on a turn that is not behaviour (a timeout, a refused resume, the unnudged first
+    attempt is not checked). The sentinel scan is rewritten from the saved evidence (scan_scenario). Returns the
+    records."""
     record = run_fixtures.read_json_file(transcript_path(out, stem))
     if not isinstance(record, dict):
         return []
     sd = dated(script, run_fixtures.run_date(record) or datetime.date.today())
     line = (record.get("declared_watch_out") or {}).get("line")
     turns = {t["turn"]: t for p, t in turn_records(out, stem) if ".first" not in p.name}
-    sent, logs, written = {}, [], []
+    sent, logs, written, bodies = {}, [], [], []
     for k in sorted(turns):
         turn = turns[k]
         spec = sd["turns"][k - 1]
@@ -1151,7 +1216,8 @@ def check_scenario(out: Path, script: dict, stem: str) -> list[dict]:
             body = (out / turn["response_file"]).read_text()
             result = check_turn(sd, k, record.get("mode"), body, cumulative_request(sd, sent, k),
                                 turn.get("research_log"), logs, turn.get("files") or [],
-                                turn.get("files_changed") or [], line)
+                                turn.get("files_changed") or [], line, earlier=list(bodies))
+            bodies.append(body)
         else:
             result = {"status": "harness-invalid", "mode": record.get("mode"), "checks": [],
                       "info": [f"turn {k} {turn.get('outcome')}: {turn.get('unscored_reason')}"], "unchecked": []}
@@ -1241,12 +1307,36 @@ CONVERSATION_TURN = """===== TURN {n}: THE USER WROTE =====
 CONVERSATION_NONE = "Nothing: this is the conversation's first turn."
 SELECTED_NOTE = ("\n\n(The harness wrote {{{placeholder}}} as {value}: question {positions} of the question IDs that "
                  "turn {source}'s question banks show, in document order, read from {where}.)")
+# The note for each selector, in the same form: `bank_question`'s is version t1's own (SELECTED_NOTE).
+SELECTED_NOTES = {
+    "bank_question": SELECTED_NOTE,
+    "writing_row": ("\n\n(The harness wrote {{{placeholder}}} as {value}: row {positions} of the letter or answer rows "
+                    "that turn {source} showed pending your approval with no open slot, in document order, read from "
+                    "{where}.)"),
+    "ledger_row": ("\n\n(The harness wrote {{{placeholder}}} as {value}: row {positions} of the edit-ledger rows that "
+                   "turn {source} showed pending your approval with a Proposed line to approve, reject or reword (no "
+                   "open slot, not a cut or a reorder), in document order, read from {where}.)")}
 
-# The sha256 of version t1's text: the template, the research-mode lines it shares with version 3, and the
-# blocks it is filled with, recorded in every grade beside the version.
-TRANSCRIPT_GRADER_PROMPT_SHA256 = hashlib.sha256(json.dumps(
-    [TRANSCRIPT_GRADER_PROMPT, run_fixtures.RESEARCH_MODE, CONVERSATION_TURN, CONVERSATION_NONE, SELECTED_NOTE],
-    sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+def grader_prompt_sha256(selectors=()) -> str:
+    """The sha256 of version t1's text: the template, the research-mode lines it shares with version 3, the
+    blocks it is filled with, and the note of each selector after `bank_question` that `selectors` names, in
+    SELECTORS order. With none of those, it is the hash version t1 has always recorded."""
+    notes = [SELECTED_NOTES[name] for name in SELECTORS[1:] if name in selectors]
+    return hashlib.sha256(json.dumps(
+        [TRANSCRIPT_GRADER_PROMPT, run_fixtures.RESEARCH_MODE, CONVERSATION_TURN, CONVERSATION_NONE, SELECTED_NOTE,
+         *notes], sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def selectors_of(scripts: list[dict]) -> set[str]:
+    """The selectors a list of scripts' turns use."""
+    return {sel["from"] for script in scripts for turn in script["turns"] for sel in turn.get("select", {}).values()}
+
+
+# Recorded in every grade beside the version: the hash of the text a script's grader can be shown
+# (grader_prompt_sha256 over the selectors it uses). A script selecting by `bank_question` alone, as every
+# mock-interview script does, records this one.
+TRANSCRIPT_GRADER_PROMPT_SHA256 = grader_prompt_sha256()
 
 
 def conversation_block(earlier: list[tuple[str, str]]) -> str:
@@ -1260,9 +1350,10 @@ def selected_block(turn: dict) -> str:
     notes = []
     for placeholder, where in (turn.get("selected_from") or {}).items():
         picks = where["pick"] if isinstance(where["pick"], list) else [where["pick"]]
-        notes.append(SELECTED_NOTE.format(placeholder=placeholder, value=(turn.get("selected") or {}).get(placeholder),
-                                          positions=", ".join(str(p + 1) for p in picks), source=where["turn"],
-                                          where=", ".join(where.get("sources") or []) or "its body"))
+        notes.append(SELECTED_NOTES.get(where.get("from"), SELECTED_NOTE).format(
+            placeholder=placeholder, value=(turn.get("selected") or {}).get(placeholder),
+            positions=", ".join(str(p + 1) for p in picks), source=where["turn"],
+            where=", ".join(where.get("sources") or []) or "its body"))
     return "".join(notes)
 
 
@@ -1370,7 +1461,7 @@ def grade_turn(out: Path, script: dict, stem: str, k: int, grader: int, timeout:
              "requested_model": model, "cli_version": run_fixtures.cli_version(), "flags": flags,
              "grader_prompt_version": TRANSCRIPT_GRADER_PROMPT_VERSION,
              "grader_prompt_predecessor": TRANSCRIPT_GRADER_PROMPT_PREDECESSOR,
-             "grader_prompt_sha256": TRANSCRIPT_GRADER_PROMPT_SHA256, "pass_id": pass_id,
+             "grader_prompt_sha256": grader_prompt_sha256(selectors_of([script])), "pass_id": pass_id,
              "script_sha256": script["sha256"],
              "expectation_sha256": {str(n): run_fixtures.expectation_sha(template[n - 1]) for n in numbers}}
     if path.exists():
@@ -1995,7 +2086,7 @@ def main(argv: list[str] | None = None) -> int:
     settings = {"driver": "run_transcripts", "model": args.model, "grader_model": args.grader_model,
                 "via": args.via, "layout": layout, "graders": args.graders, "timeout": args.timeout,
                 "retry_runs": 0, "scripts_sha256": run_fixtures.file_sha256(Path(args.scripts)),
-                "grader_prompt_sha256": TRANSCRIPT_GRADER_PROMPT_SHA256}
+                "grader_prompt_sha256": grader_prompt_sha256(selectors_of(every_script))}
     pass_record = run_fixtures.pass_record(sys.argv if argv is None else ["run_transcripts.py", *argv], settings)
     refused, notes = run_fixtures.pass_problems(run_fixtures.read_passes(out) + [pass_record], expect)
     for note in notes:
