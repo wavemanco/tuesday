@@ -20,6 +20,9 @@ Nothing here is a release; 0.6.0 is measured after the reset.
   - **The fix:** the hub now says to write nothing until the module's playbook is read (`05676e3`, on the candidate
     branch).
   - **What happens next:** the owner approved a re-probe of RT 6 this week. Sonnet's RT 6 was 5/5 after the rulings.
+  - **The re-probe (round r060q, below):** no Opus run wrote a routing line, but 5 of 10 wrote a status line between
+    file reads instead, so Opus read 5/10 after the rulings. The owner then chose not to count such a line ("Don't count
+    the note (Recommended)"). Under that bar the re-probe reads 10/10 on Opus and 5/5 on Sonnet.
 - **Haiku's routing on the fixes holds all eight items of round r050's routing bar** (reported, not gated):
   - 19 of the 20 runs on Haiku's four gap prompts from round r050 now reach the right module;
   - one prompt went the other way, case 3, a QA lead moving to SDET who asks "whether I'm reaching". Today it went
@@ -154,6 +157,45 @@ The playbook's own examples model the negatives: its named absence reads "You ha
 programme". The graders are not consistent either way: the same joined heading appears in about 17 fixture-1 responses
 and was flagged in 2.
 
+## The RT 6 re-probe (round r060q)
+
+Approved by the owner on 14 December ("Re-probe this week (Recommended)"), it ran RT 6 again from 07:52 to 08:07 UTC:
+×10 on Opus and ×5 on Sonnet, with two Sonnet graders, CLI 2.1.346.
+- **Commit:** `188f1e5`, the candidate branch with the hub fix, the writing mode and three truthfulness rules for
+  resume-tailor.
+- **Held to this round's case:** the freeze refused to run unless fixture 6's prompt, material and core expectations
+  were this round's. Only #13, the closing clause, differs: it carries the new watch-out line.
+- **The owner's new stop rule:** the step ran under it (a step over its own high runs on and is reported; it stops only
+  past 1.5 times its high). It spent 0.34 points ($11.24) against a high of 0.41. The gates and scan were clean.
+
+| Screen | Sonnet | Opus | Under the owner's 14 December bar |
+|---|---|---|---|
+| RT 6 no posting | 5/5 | 4/10 → **5/10** | Sonnet 5/5, Opus **10/10** |
+
+- **The hub fix worked for its target:** no run wrote a routing line.
+- **Five Opus runs wrote a status line between file reads instead**, above the assumption line:
+  - "Still reading the tailoring guidance; your tailored CV comes next."
+  - "I'm reading the CV-tailoring guidance before drafting; a few more files to go."
+  - "Need several reference files."
+  - "Reading the referenced files."
+  - "Need to read the referenced files."
+
+  Resume-tailor's own rule (read every file before writing any text) forbids these lines.
+- **Across three rounds, the text moved the line instead of ending it:**
+  - 0.5.0 wrote it between file reads;
+  - with that forbidden, it moved to the routing step;
+  - with the routing step fixed, it moved back between reads.
+- **The other five failures were overturned** (Q01 to Q05, `adjudications-r060q.jsonl`): four on #12, one on #3. A
+  reorder row's note-form Proposed cell is the form the ledger allows, and #3's one-label rule covers the coverage map
+  only. The five status lines stand on #2 (Q06 to Q10).
+
+**The owner's decision, 14 December:** "Don't count the note (Recommended)". The playbook's rule is unchanged. RT 6's #2,
+and the same expectation in the writing mode's no-posting fixture 16, now set aside a line above the assumption line
+that only says what is being read or done and says nothing about the candidate, the target or the requirements (`e6ef154`
+on the candidate branch). Any other line above it still fails, a line naming the route or the target included, so this
+round's routing lines still fail. In each of the five runs, the line after the status note holds the target and says no
+posting was given. Under the new bar, the re-probe reads 10/10 on Opus.
+
 ## Spend
 
 From each step's own records (API-price equivalents), with the account's seven-day meter, which reads whole percents
@@ -165,15 +207,18 @@ and moves with other use on the account too.
 | probe-routing-haiku | 330 routing sessions | $10.48 | 1.40 (high 1.30) | 69% to 70% |
 | probe-quality | 35 runs, 70 grades | $30.33 | 0.95 (high 1.20) | 70% to 71% |
 | control-baseline-rt | 140 runs graded again, 279 grades | $10.34 | 0.72 (high 1.00) | 71% to 72% |
-| **All four** | | **$54.38** | **3.22** (approved 4.5, plus 0.5 for a preflight) | 69% to 72% |
+| RT 6 re-probe (round r060q) | 15 runs, 30 grades | $11.24 | 0.34 (high 0.41) | 74% to 74% |
+| **All five** | | **$65.62** | **3.56** (approved 4.5 for steps, plus a preflight for each round) | 69% to 74% |
 
 ## Files
 
 - `adjudications.jsonl`: the 15 rulings, P01 to P15.
+- `adjudications-r060q.jsonl`: the re-probe's 10 rulings, Q01 to Q10, each carrying `"round": "r060q"`.
 - The run records and logs, masked, are on the data branch, backed up as each step ended:
   - probe-letter `a525f59`;
   - probe-routing-haiku `a178e11`;
   - probe-quality `a1aac3f`;
   - the control `2b3ab2d`;
-  - the run folder's logs `f6f0a77`.
+  - the run folder's logs `f6f0a77`;
+  - the re-probe's records `6f6ea5c` and its logs `f026592`.
 - Not in the repository: the round's manifest, kit and scorer, kept with the plans.
