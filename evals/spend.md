@@ -52,6 +52,10 @@ The names are those of the README's Tracked work entries.
 | Release 0.5.0 (round r050), side samples, Opus | Opus 5.5, graders Sonnet | 38 runs and 2 scenarios, 88 grades | $71.13 | 2 points (50% to 52%) | $35.6 |
 | Release 0.5.0 (round r050), Haiku sample | Haiku 5.5, graders Sonnet | 38 runs and 4 scenarios, 112 grades | $14.30 | 1 point (52% to 53%) | $14.3 |
 | Release 0.5.0 (round r050), truthfulness control on Sonnet's and Opus's runs | graders Sonnet, no new session | 140 runs graded again, 280 grades | $10.41 | under 1 point (53% to 53%) | – |
+| 0.6.0's probes (round r060p), letter and thank-you routing on 0.5.0 | Haiku, Sonnet and Opus 5.5, no graders | 60 runs (20 a model) | $3.23 | under 1 point (69% to 69%) | – |
+| 0.6.0's probes (round r060p), routing, Haiku | Haiku 5.5, no graders | 330 runs (105 on 0.5.0's Tuesday, 225 on the fixes') | $10.48 | 1 point (69% to 70%) | $10.5 |
+| 0.6.0's probes (round r060p), JU 2 and RT 6 on the fixes | Sonnet and Opus 5.5, graders Sonnet | 35 runs, 70 grades | $30.33 | 1 point (70% to 71%) | $30.3 |
+| 0.6.0's probes (round r060p), resume-tailor's truthfulness-control baseline | graders Sonnet, no new session | 140 runs graded again, 279 grades | $10.34 | 1 point (71% to 72%) | $10.3 |
 
 - **Re-runs.** When a run does not start its module, the harness runs it again with the module named. Both sessions are counted in the cost; only the final one is graded, twice, as every run is.
 - **Opus costs more per point** at the fix round's own planning rates, which convert the API-price equivalent to weekly usage at $17 to $21 a point for Sonnet and Haiku and $24 to $29 for Opus (`docs/fix-round-plan-detail.md`). Its stop rule uses those rates.

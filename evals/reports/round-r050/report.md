@@ -236,6 +236,25 @@ of the four was ruled. Two side-sample quote-check flags on Sonnet were ruled th
 The gated MI 10 and MI 12 screens, whose core lists include a grader-read quote outcome, held on Opus at 10/10 and
 9/10.
 
+**Re-checked, 14 December.** 0.6.0's fixes (`654f27b`) change the quote check:
+- a label that names a document or person names it even when the words came through the candidate's message;
+- "ad" counts as a source word.
+
+This round's saved mock-interview runs (part 9) were checked again with 0.5.0's check and with the fixed one:
+- Opus, release step (50 runs): 14 failing → 0. Its side sample (24): 0 → 0.
+- Sonnet, quick check (20): 3 → 0. Release step (20): 1 → 0. Side sample (26): 3 → 2.
+- Haiku's sample (8): 1 → 1.
+
+Three runs still fail:
+- **Sonnet's side-sample MI 8 run** (B26, B27): the rulings stand, since an employer's line is labelled "your message"
+  alone.
+- **Sonnet's side-sample MI 7 run** (B25): overturned, since the label is written before a list and is not carried to
+  it, which the fix does not read.
+- **Haiku's MI 10 run**: unruled ("a remote Customer Support Specialist job").
+
+The flag's 14 runs are the check's misreading, as their rulings found. The report of 0.6.0's probes
+(`evals/reports/round-r060p/`) has this week's readings.
+
 ### Failures on screens that held
 
 - **MI 11, the starter pack** (Opus 7/10 after one overturn; Sonnet 9/10). Two packs scripted pay lines the candidate
