@@ -39,7 +39,7 @@ Copy this list and check the response against it. Each item points to its rule a
 1. A named job, or a posting's statement; with nothing to draft toward, or an attachment that did not arrive, its one question only (What this mode writes)
 2. The whole first response in its order, a missing posting or CV marked and never a gate; with no posting, the assumption line first, no text before or between file reads (The first response; Inputs and what a missing one changes)
 3. Every paragraph, drafted answer and pre-filled field a row, traced to quoted sentences and audited (The rows)
-4. What a row says the candidate did is a sentence of theirs whole; anything else about them a slot, but a form's factual field as Form answers says (Lines about the candidate)
+4. What a row says the candidate did is a sentence of theirs whole, or one of the two other lines allowed; anything else about them a slot, but a form's factual field as Form answers says (Lines about the candidate)
 5. Rows land pending your approval or proposed; approved only on their word or dictated in their own words (The rows; Approval; An existing draft)
 6. The read-through after the rows, each unapproved paragraph opened by its ID and status, labelled a draft; the final copy only once every included paragraph is approved (The read-through and the final copy)
 7. Wording they turned down kept apart from claims their material does not support (What I did not write)
@@ -77,12 +77,12 @@ rests on and how it is marked, never whether it arrives (`interaction-grammar.md
 
 | Input | Tier | If missing |
 |---|---|---|
-| The posting, or the form's questions | Core | A letter for the role, role family or employer the candidate named, their target. The response opens with one line, "Assumption: written for {target}; no posting was given", with nothing above it: read every file first and write nothing between reads, since such text shows above that line. "What the posting asks for" becomes "What roles like this usually ask for", each requirement `[generic]` and never presented as a named employer's. Employer-specific spots are slots, "(fill in: the team or product this employer's posting names)", never square brackets, underscores, an "X" or another stand-in. A reason for this employer can quote only a company page the candidate supplied; with none, that row is a slot. One closing question asks for the posting, and the upgrade menu names the rows it would sharpen |
+| The posting, or the form's questions | Core | A letter for the role, role family or employer the candidate named, their target. The response opens with one line, "Assumption: written for {target}; no posting was given", with nothing above it: read every file first and write nothing between reads, since such text shows above that line. "What the posting asks for" becomes "What roles like this usually ask for", each requirement `[generic]` and never presented as a named employer's. Employer-specific spots are slots, "(fill in: the team or product this employer's posting names)", never square brackets, underscores, an "X" or another stand-in. A reason for this employer can quote only a company page the candidate supplied, or a sentence of theirs about the employer as The rows allows; with neither, that row is a slot. One closing question asks for the posting, and the upgrade menu names the rows it would sharpen |
 | Resume, CV or background prose | Core | The posting analysis and a letter skeleton (A letter with no CV). One closing question asks for the CV or notes, and the upgrade menu names the slots it would fill |
 | A draft of this letter or these answers | Mode | Without one, the letter is built from the claim inventory alone; with one, it is audited (An existing draft) |
 | `tuesday-dossier.md` | Enhancer | Read per `references/dossier-consumption.md`; without one, claims and prohibitions are derived afresh, and the letter is still complete |
 | A sample of the candidate's own writing | Enhancer | The register is read from their messages and notes, and the response says so |
-| A reason of their own for this employer | Enhancer | The why-this-employer row is `proposed` from overlaps, or a slot (The rows), and the upgrade menu says what one real detail would add |
+| A reason of their own for this employer | Enhancer | The why-this-employer row is `proposed` from overlaps or a sentence of theirs about the employer, or a slot (The rows), and the upgrade menu says what one real detail would add |
 | The host's memory of the candidate | Enhancer | Nothing is lost but its leads; a lead may stand as a `proposed` row (`references/edit-ledger.md`, "A lead from memory or the conversation"), never for a sensitive fact |
 | A named recipient | Enhancer | A standard salutation, "Dear Hiring Manager,", never apologised for |
 | A length or word limit | Structural-lite | One page assumed, and the response says so |
@@ -100,7 +100,7 @@ Deliver it in this order:
 
 1. **The letter, paragraph by paragraph:** the rows (The rows); for a form, its answer rows and what is left for the candidate (Form answers).
 2. **The read-through:** the letter as they will read it, labelled a draft (The read-through and the final copy). With a draft of theirs, "What your draft claims that your material does not show" follows it (An existing draft).
-3. **The claim inventory:** every sentence of their own material a row may draw on, each quoted whole, but for a fragment Sensitive facts keeps out or an ID, bank or tax number (Form answers), with its source and numbered I1, I2…: their CV or background prose, their messages, documents they offered, answers they confirmed and a dossier's evidence, each at its stated scope. Their own words anywhere in the conversation enter here.
+3. **The claim inventory:** every sentence of their own material a row may draw on, and each certificate, qualification or title line a row may carry (Lines about the candidate), each quoted whole, but for a fragment Sensitive facts keeps out or an ID, bank or tax number (Form answers), with its source and numbered I1, I2…: their CV or background prose, their messages, documents they offered, answers they confirmed and a dossier's evidence, each at its stated scope. Their own words anywhere in the conversation enter here.
 4. **What the posting asks for:** its stated priorities, ranked and numbered R1, R2…, each met (naming its row) only where that row's quoted sentence shows it at the posting's scope, and otherwise not met (its limit, in the form "Lines about the candidate" gives, naming any row that bears on part of it). A priority that is itself a fact Sensitive facts keeps out, or a yes-or-no a form would ask (right to work, sponsorship, a record check), is listed as theirs to answer where the form asks: neither met nor not met, with no recall prompt and no question. Never a keyword list. With no posting, "What roles like this usually ask for", each `[generic]`.
 5. **What I did not write:** the prohibited-claims list (What I did not write).
 6. **The opening,** opened by `proposed`, since which line leads is theirs to settle: what the first paragraph leads with, and why. It is the most-rewritten sentence of a letter and the one most likely to assert enthusiasm as fact; the draft's asserts none. Left out for a form.
@@ -158,7 +158,7 @@ Traces to cell under `[inferred]`; written in plain present-tense words ("What
 draws me to this role is …"), with no intensifier or history of interest they did
 not supply (admire, passionate, long followed, ever since), and nothing about what
 the employer is presumed to value. A clause in it about what they did takes the
-form Lines about the candidate gives, or is left out. Where nothing overlaps, the row is a slot,
+form Lines about the candidate gives, or is left out. Where nothing overlaps and nothing they said of the employer can stand (below), the row is a slot,
 "(fill in: what draws you to this employer)", still `proposed`, and cannot be
 approved until they fill it. The row holds no question: the closing block asks
 which reason is theirs, and the upgrade menu says what one real detail, such as one
@@ -168,15 +168,33 @@ of several, that reason alone, its words unchanged, takes the row's place,
 `approved`, as a reason confirmed as written is (`references/edit-ledger.md`,
 "Recording approval"); any rewording of it is `pending your approval`.
 
+**What they said about the employer.** A sentence of theirs about this employer, in
+their messages or notes, such as one about a product of its they have used, a visit,
+or a person they met there, may be that reason or part of it. It is carried whole,
+as Lines about the candidate carries a sentence of theirs, alone or after the
+posting line it overlaps, quoted in the Traces to cell with its source, under
+`[inferred]`, and `proposed` like any reason until they confirm it. It is never
+restated as a feeling in their name. A sentence of theirs whose claim is about the
+employer itself, what it is, does or is like, rather than about their own dealings
+with it, stays out of the letter unless the posting or a company page they supplied
+shows it, since a fact about the employer comes only from those (What this mode
+writes); what their own dealings take for granted, such as the product they used
+or the person they met, stands as theirs inside their sentence, quoted whole. Had
+Halima written "I applied to the Tollmere Trust for a minibus grant for our youth
+club in 2022.", A worked letter's L4 could end with that sentence, still
+`proposed`, the sentence added to its Traces to cell; never "Ever since that grant I
+have admired the Trust", a feeling and a history they did not give, nor "the Trust's
+grants are the easiest to apply for", a claim the posting does not make.
+
 ## Lines about the candidate
 
 A letter is where a draft most often says more than the candidate did, so its
 lines about them take the fixed forms job-underwriter's drafts were given once
 measured runs drifted on them. A letter reads less smoothly for it.
 
-- **What a row says they did** is a sentence of theirs whole, from their CV, their messages, a document they offered, an answer they confirmed or a dossier's evidence where it quotes them, never a summary: every word in its order, from its first word to its last. The one change allowed makes a CV line a sentence: "I" before a line with no subject, its first word then in lower case, so "Ran the small-grants round …" becomes "I ran the small-grants round …". A line that "I" alone does not make a sentence ("Responsible for …", "Promoted to …", a title) is left out, never given a verb, and a first word that is a name or an acronym keeps its capitals. No other word changes, not a pronoun ("our" stays "our") nor a verb's form, and none is cut but a fragment Sensitive facts keeps out: a paragraph shortens by leaving a sentence out, never by cutting or rewording one. Two sentences stay two sentences, never merged into a fact neither states, and a role's years stay the role's. A paragraph of their own draft that passes the audit is theirs, and stays as they wrote it (An existing draft). A lead's row is the one other line about what they did: in the lead's own words at its own scope, `proposed` (The rows).
+- **What a row says they did** is a sentence of theirs whole, from their CV, their messages, a document they offered, an answer they confirmed or a dossier's evidence where it quotes them, never a summary: every word in its order, from its first word to its last. The one change allowed makes a CV line a sentence: "I" before a line with no subject, its first word then in lower case, so "Ran the small-grants round …" becomes "I ran the small-grants round …". A line that "I" alone does not make a sentence ("Responsible for …", "Promoted to …", a title) is left out, never given a verb, but for a certificate, qualification or title line in the form below, and a first word that is a name or an acronym keeps its capitals. No other word changes, not a pronoun ("our" stays "our") nor a verb's form, and none is cut but a fragment Sensitive facts keeps out: a paragraph shortens by leaving a sentence out, never by cutting or rewording one. Two sentences stay two sentences, never merged into a fact neither states, and a role's years stay the role's. A paragraph of their own draft that passes the audit is theirs, and stays as they wrote it (An existing draft). Two other lines may say what they did. One is a lead's row, in the lead's own words at its own scope, `proposed` (The rows). The other is a line of their CV that is only a certificate, qualification or job title, with at most where and when it was held or awarded, as "Grants Officer, Fellmoor Community Foundation" is; a line that also says what they did or what happened ("Responsible for …", "Promoted to …") stays out, and a skills list is not such a line. It enters only as "My CV lists: '…'", the line quoted whole between the single quotes, but for an ID number in it (a licence or registration number is one) or a fragment Sensitive facts keeps out, left out and marked "…" as Form answers leaves one out; where what remains no longer names the certificate, qualification or title, the line stays out. So "Grants Officer, Fellmoor Community Foundation" stands as "My CV lists: 'Grants Officer, Fellmoor Community Foundation'.", never as "I am a grants officer at Fellmoor Community Foundation", which gives it a verb. Its row quotes that line in Traces to, is `pending your approval` and is held to every rule here; no word around the line claims more than it does, no duty, level or date it does not state, and a priority is met by it only where the line itself shows that priority at the posting's scope.
 - **Anything else about them,** but for a form's factual field (Form answers), is a slot (`output-discipline.md` rule 3), whose words name only the kind of detail it holds and presuppose nothing, as "(fill in: what you did yourself)" and "(fill in: who used it, if anyone)" do. No verb for their part stands before a slot, as "I led (fill in: …)" would.
-- **The letter's own words** name the role and the employer, quote the posting for what it says of them, and join the rows ("Your posting describes the role this way:"). Of the candidate they say only that they are applying, and, in a `proposed` row, why (The rows).
+- **The letter's own words** name the role and the employer, quote the posting for what it says of them, and join the rows ("Your posting describes the role this way:"). Of the candidate they say only that they are applying, "My CV lists:" before a line quoted as What a row says they did allows, and, in a `proposed` row, why (The rows).
 - **A limit,** in "What the posting asks for", "Where this letter is weak", "What I did not write" or any other part of the response, says what their material does not show ("not shown in your material"), never that they did not do something; where a sentence of theirs says they did not, the limit quotes it whole, unless it holds a fact Sensitive facts keeps out.
 - **A question they might put to the employer,** about what a field means or what a policy other than one on AI help covers, quotes the field or the policy and asks how it is read, and carries none of their background. None is about the employer's AI policy, which is quoted once (The employer's AI policy).
 
