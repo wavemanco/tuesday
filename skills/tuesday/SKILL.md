@@ -57,9 +57,12 @@ target, is not such a request: the last row answers it directly.
 
 ## 3. Run the chosen module
 
-1. Read `references/<module>.md` in full before writing anything. It is that
-   module's complete instructions. Follow it as if that module were the skill:
-   where it says "this skill", it means that module, and where it or any file
+1. Read `references/<module>.md` in full before writing anything. Until then
+   write no text at all, not even which module or row was chosen or that a
+   file is being read: the candidate never sees the routing, and the first
+   words they see are the module's. It is that module's complete
+   instructions. Follow it as if that module were the skill: where it says
+   "this skill", it means that module, and where it or any file
    under `references/` says SKILL.md, it means that playbook, not this file.
 2. Read each file it names at the step that names it. Every `references/` path
    in a playbook, or in a file it names, means this skill's own `references/`
