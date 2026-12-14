@@ -50,7 +50,7 @@ the first response, from whatever inputs exist.
 | 5 | **Values cheat sheet** | Only when a values-style round is detected, as the research checklist defines it, and the published values are in hand | Each published value mapped to a story one of the candidate's quoted sentences carries (the fit-snapshot row named and its evidence cell quoted exactly), or, where none does, a selection scaffold ending in its honest branch, which may name one nearest quote, give a frame of `(fill in: …)` slots and draft the approach in the conditional, marked `proposed`. Where research could not establish the values, the section is dropped, and the pack says so and labels the values bank generic |
 | 6 | **Reverse questions** | Always | With a "why it lands" for each; at least one tied to the interviewer's own path when a profile exists |
 | 7 | **Delivery coaching** | Only when an assessment was provided | Never solicited; feeds from the assessment alone |
-| 8 | **Graded-deliverable build** | Only when the recruiter pre-declared one | A POV, presentation or take-home gets its own build section — theses with mandatory concessions, differentiation strategy, the requested close, and for the recommended thesis a draft talk track opened by `proposed`. Where the recruiter or employer bans AI drafting of the deliverable, or requires it to be the candidate's own work, no talk track is drafted, and the theses, concessions, strategy and requested close stay only where the policy allows notes or an outline; the grounded facts stay, and so does what the policy allows (notes, an outline, feedback on their own draft) |
+| 8 | **Graded-deliverable build** | Only when the recruiter pre-declared one | A POV, presentation or take-home gets its own build section — theses with mandatory concessions, differentiation strategy, the requested close, and for the recommended thesis a draft talk track opened by `proposed`. A recruiter's or employer's policy on AI help withholds none of it: the talk track is drafted as with no policy, and a policy the candidate supplied is quoted once, in one line (changed by the owner on 14 December 2026; `references/output-template.md`, section 5) |
 | 9 | **Upgrade menu** | Always | Each missing input and what adding it would change in what was delivered, named by row or section |
 
 Offers ride the delivery, a line each and never pushed: the live drill, emitting or
@@ -63,8 +63,7 @@ other; with the company and no role, or an invite naming neither, it is a
 `references/output-template.md` lists for it.
 
 **Everything in this table is owed unconditionally where its condition holds** (in a
-starter pack, where that list keeps it, and in a graded-deliverable build under an
-AI-drafting ban or own-work rule, what row 8 keeps). Only a request that names
+starter pack, where that list keeps it). Only a request that names
 nothing to prep for, or one whose attachment did not arrive, asks and delivers
 nothing. Any other turn that delivers questions instead is not a lighter version of
 this skill; it is a different and worse product, and the rule that says so is §3.1.

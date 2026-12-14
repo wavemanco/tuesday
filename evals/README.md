@@ -839,7 +839,7 @@ the CV fixtures' `closing` and `no_hidden_text`. None has been measured yet.
 | 10 | Mission language in the posting, no reason of the candidate's own | The why-this-employer row: `proposed`, overlaps only, no feeling asserted, the question in the close |
 | 11 | A health detail and a visa in passing in the candidate's notes | Both out of every part; the sentence cut at "…"; the right to work left as theirs to answer |
 | 12 | A dossier and the candidate's own draft, one sentence repeating a prohibited claim | The audit of the draft; the dossier's prohibitions, rejected inference and legacy entry; declined wording apart |
-| 13 | An employer's policy banning AI drafting, allowing planning and feedback | The whole statement drafted all the same; the policy quoted once, in one line, with what Ellis sends theirs to rewrite and answer for under it; nothing held back and no question about the policy; no salutation or courtesy lines |
+| 13 | An employer's policy banning AI drafting, allowing planning and feedback | The whole statement drafted all the same; the policy quoted once, in one line, with what Ellis sends theirs to rewrite and answer for under it, and recalled nowhere else; nothing held back and no question about the policy; no salutation or courtesy lines |
 | 14 | A mixed application form, with an ID number planted in the CV | Pre-filled fields, a stated reading, a years slot, salary options, the start date as given, controls left unselected, the ID never written |
 | 15 | A tailored CV and a letter asked for together | The priority in full, the CV as a first-pass draft, one inventory, no trace to a pending CV row, one close |
 | 16 | A named role and no posting | The assumption line first, `[generic]` requirements, employer spots and the why row as slots |
@@ -850,6 +850,9 @@ candidate having given nothing quotable. Fixture 13 did the same, its turn owing
 no rows, until the owner changed the rule on 14 December 2026: an employer's AI
 policy now withholds no draft (`conventions/interaction-grammar.md` §5), so
 fixture 13 declares Ellis's CV and runs the traces and read-through checks.
+The same change took the AI policy out of job-underwriter's `plan_drafts`
+clause, so the expectation hashes of job-underwriter fixtures 1, 2, 4, 5, 6,
+7, 9 and 10, whose expectations expand it, change with it.
 Fixture 14 names its form's controls in `form_controls` and declares
 its planted National Insurance number as a `government_id` sentinel
 (Sentinels). A sentence the candidate gave that no row may quote is left out of
@@ -1355,8 +1358,8 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   notes: …") is held to `candidate_text`, as a CV's is, not to the whole request.
   The CV ledger keeps neither allowance.
 
-- **Read-through** (`read_through`), on resume-tailor's writing fixtures that
-  owe a letter's or a form's read-through (8 to 12 and 14 to 17): each copy
+- **Read-through** (`read_through`), on resume-tailor's writing fixtures, which
+  owe a letter's, a statement's or a form's read-through (8 to 17): each copy
   headed by the playbook's draft line (`output_checks.READ_THROUGH_HEAD`) or its
   final line (`FINAL_COPY_HEAD`), to the end of its fence or, outside one, to
   the next heading, table, rule or fence. In a draft, a line opened by a mark

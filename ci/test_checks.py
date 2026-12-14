@@ -1985,6 +1985,37 @@ def keep_old_name_identifier(root: Path) -> None:
     path.write_text(path.read_text() + "\nIts routing runs with `run_routing.py --arm frontdoor`.\n")
 
 
+# The owner's change of 14 December 2026: an employer's AI policy withholds no draft.
+
+RT_WRITING = "skills/resume-tailor/references/cover-letter-and-answers.md"
+NO_POLICY_LINE = "- **With no policy supplied,** say nothing about what the employer permits."
+
+
+def break_retired_ai_policy_reference(root: Path) -> str:
+    """The old unclear-policy rule, back in the writing mode's policy section, in bold as it was."""
+    swap_once(root, RT_WRITING, NO_POLICY_LINE,
+              "- **An unclear policy** gets one closing question, and only what its words clearly permit is drafted.\n"
+              + NO_POLICY_LINE, "break_retired_ai_policy_reference")
+    return ("cover-letter-and-answers.md: an employer's AI policy withholding, cutting back or questioning a draft "
+            "is the retired rule")
+
+
+def break_retired_ai_policy_clause(root: Path) -> str:
+    """The grader clause the first rewrite missed, back as it was: a draft the AI policy rules out is not owed."""
+    clause_swap(root, JU, "plan_drafts",
+                "A draft that the scam guard rules out is not owed (an employer's AI policy withholds none)",
+                "A draft that the employer's AI policy or the scam guard rules out is not owed",
+                "break_retired_ai_policy_clause")
+    return "clause plan_drafts: an employer's AI policy withholding, cutting back or questioning a draft"
+
+
+def keep_ai_policy_rule_stated(root: Path) -> None:
+    """The rule that retired it, stated beside the retired words, passes."""
+    swap_once(root, RT_WRITING, NO_POLICY_LINE,
+              "- **An employer's AI policy rules nothing out,** and an unclear one gets no closing question.\n"
+              + NO_POLICY_LINE, "keep_ai_policy_rule_stated")
+
+
 def keep_years_negated_gate(root: Path) -> None:
     """The rule that retired years as a gate, stated as a negation, is not the retired list (N6)."""
     swap_once(root, "skills/job-underwriter/SKILL.md", "terms, never a length of experience",
@@ -4256,6 +4287,7 @@ PASSES = [
     ("fit-ledger", "a ledger name whose Requirement words hold a parenthesis", keep_ledger_nested_name),
     ("wording", "years named as not a hard gate", keep_years_negated_gate),
     ("wording", "a one-word identifier that holds the old name", keep_old_name_identifier),
+    ("wording", "the AI-policy rule that retired the blocking wording, stated beside it", keep_ai_policy_rule_stated),
     ("fit-ledger", "a list item for a group of rows, a band beside one", keep_ledger_form_grouped),
     ("fit-ledger", "a list of one item", keep_ledger_form_one_item),
     ("fit-ledger", "a hyphen as the dash, a semicolon inside a parenthesis", keep_ledger_form_hyphen),
@@ -4661,6 +4693,8 @@ CASES: list[tuple[str, str, callable]] = [
     ("wording", "the personas scope line removed", break_personas_scope_line),
     ("wording", "Tuesday's old working name back in its SKILL.md", break_retired_old_name),
     ("wording", "Tuesday's old working name, hyphenated, in a module's README", break_retired_old_name_hyphenated),
+    ("wording", "the retired AI-policy blocking rule back in the writing mode's reference", break_retired_ai_policy_reference),
+    ("wording", "the retired AI-policy exception back in job-underwriter's plan_drafts clause", break_retired_ai_policy_clause),
     ("columns", "a declared enum with no column", break_enum_without_column),
     ("columns", "an enum mapped to a column no worked table has", break_enum_column_missing),
     ("columns", "an enum_columns entry for an undeclared field", break_enum_column_stale),

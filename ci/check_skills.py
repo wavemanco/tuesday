@@ -3183,6 +3183,14 @@ RETIRED = [
     (re.compile(r"\bfront[ -]doors?\b", re.I),
      "\"front door\" is Tuesday's retired working name — write Tuesday, or the `tuesday` skill where the skill "
      "itself is meant (interaction-grammar.md §6)"),
+    # The owner's change of 14 December 2026: an employer's AI policy withholds no draft.
+    # Each phrase is one the blocking rule was written in, in a skill, a reference or a
+    # grader clause, and the last is the clause the first rewrite missed.
+    (re.compile(r"\bcovered text is not drafted\b|\bno talk track is drafted\b"
+                r"|\bunclear (?:AI )?policy\b[*_]*,? gets\b|\bblocks drafting and rewriting\b"
+                r"|\bAI policy(?: or [^.,;]{1,40})? rules? out\b", re.I),
+     "an employer's AI policy withholding, cutting back or questioning a draft is the retired rule — it "
+     "withholds nothing (interaction-grammar.md §5, changed by the owner on 14 December 2026)"),
 ]
 LABELS_DEFINED = re.compile(r"(?=.*\byes\b)(?=.*\bunavailable\b)(?=.*\bcalls?\b)", re.I | re.S)
 
