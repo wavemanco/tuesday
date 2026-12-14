@@ -21,7 +21,7 @@ The dossier is Tuesday's shared artifact: one file the user carries between skil
 
 ## 1. Behavior contract
 
-- **Read-if-present.** Every skill checks whether a dossier is in context or uploads, or saved in this application's folder under `job-search/` (`interaction-grammar.md` §9). If present, consume the sections relevant to your job. If absent, run standalone — the dossier is an enhancer, never a gate (see `interaction-grammar.md` §1).
+- **Read-if-present.** Every skill checks whether a dossier is in context or uploads, or saved in this application's folder under `job-search/`, and names one read from a folder by its path where its output says what it consumed (`interaction-grammar.md` §9). If present, consume the sections relevant to your job. If absent, run standalone — the dossier is an enhancer, never a gate (see `interaction-grammar.md` §1).
 - **Append-always-offered.** Every skill offers to emit or update the dossier at the end of its work. The user decides whether to carry it.
 - **One writer per section.** Each section has exactly one owning skill; consumers read, never mutate. Corrections route through the owner.
 - **Tolerate the unknown.** Skills must tolerate missing sections and ignore unrecognized ones — forward compatibility is the default posture.
@@ -29,7 +29,7 @@ The dossier is Tuesday's shared artifact: one file the user carries between skil
 
 ## 2. Carrier format
 
-A single Markdown file, `tuesday-dossier.md` — named so it stays recognizable among a user's uploads across sessions — with a concise human-readable report on top and the machine layer as one fenced ```json block at the bottom. Two layers, one artifact, no drift — every report line whose content a JSON field holds is rendered *from* that field, never written separately. A report part no JSON field holds is report-only: the emitting skill's dossier template names each such part, it is carried as the delivered output wrote it, no later skill reads it, and it never restates what the JSON holds — where it needs a fact the JSON carries, it points to the row or entry ("see R8") instead.
+A single Markdown file, `tuesday-dossier.md` (with the date in its name only where its folder already holds another application's, `interaction-grammar.md` §9) — named so it stays recognizable among a user's uploads across sessions — with a concise human-readable report on top and the machine layer as one fenced ```json block at the bottom. Two layers, one artifact, no drift — every report line whose content a JSON field holds is rendered *from* that field, never written separately. A report part no JSON field holds is report-only: the emitting skill's dossier template names each such part, it is carried as the delivered output wrote it, no later skill reads it, and it never restates what the JSON holds — where it needs a fact the JSON carries, it points to the row or entry ("see R8") instead.
 
 ## 3. Versioning
 
