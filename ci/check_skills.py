@@ -57,7 +57,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "evals"))
 from fixture_clauses import (CLAUSE_REF, DATE_ANCHOR, ClauseError, anchor_of, date_refs, dated, expand_spec,  # noqa: E402
-                             unused_clauses)
+                             seed_problems, unused_clauses)
 import output_checks  # noqa: E402  (the harness's readers, for the checks that lint what it reads)
 import research_server  # noqa: E402  (the canned room's own search, for the fixtures lint)
 import run_fixtures  # noqa: E402  (the modes a fixture runs in)
@@ -2699,7 +2699,13 @@ def check_fixtures() -> None:
     the reader the scan applies to the same list, and no spelling of it may appear in a
     shipped skill file (packaged_files), read with the scan's own matcher
     (output_checks.sentinel_in): a skill that writes the value would make every run of the
-    fixture a leak.
+    fixture a leak. A fixture's `seed` (the files its room starts with, evals/README.md, "Seeded
+    rooms") is held to fixture_clauses.seed_problems, the rules the runner places it by: paths
+    relative to the room with no `..` and outside the install's `.claude/`, sources that are files in
+    the module's folder, and no seed over an attached file or another seed. Its `paths` and
+    `dossier_sections` checks' keys are held to output_checks.path_spec_problems: `expect_folder`
+    named and of the form §9 gives, a dossier seeded where the check expects one, and no key the
+    checks do not read.
     """
     group = "fixtures"
     linted = 0
@@ -2764,6 +2770,18 @@ def check_fixtures() -> None:
                         if where:
                             fail(group, f"{label}: sentinel {n} spelling {i} appears in shipped skill text ({where}) — "
                                         f"a planted value is one no skill writes, or every run of the fixture leaks it")
+            if "seed" in case:
+                # The files the room starts with, read by the rules the runner places them by.
+                linted += 1
+                for problem in seed_problems(case, skill):
+                    fail(group, f"{label}: {problem}")
+            if any(k in case for k in output_checks.PATH_KEYS) or {output_checks.PATHS_CHECK,
+                                                                   output_checks.DOSSIER_CHECK} & set(checks):
+                # Where the run's files must sit (interaction-grammar.md §9), read as check_paths reads it.
+                linted += 1
+                seeds = case.get("seed") if isinstance(case.get("seed"), list) else []
+                for problem in output_checks.path_spec_problems(output_checks.path_spec(case), checks, seeds):
+                    fail(group, f"{label}: {problem}")
             runs_pages = output_checks.YES_PAGES_CHECK in checks
             gate = case.get("delivers") == output_checks.GATE_QUESTION
             if gate:
@@ -3086,7 +3104,8 @@ def check_fixtures() -> None:
         fail(group, "no fixture field read — the check would pass vacuously")
     elif not any(f.startswith(f"[{group}]") for f in failures):
         ok(group, f"{linted} canaries, candidate_text entries, candidate_constraints, declined grounds, user links, "
-                  f"user pages, research targets, quick checks and page-naming checks agree with what the harness reads")
+                  f"user pages, research targets, quick checks, page-naming checks, seeds and folder checks agree "
+                  f"with what the harness reads")
 
 
 class SentenceRule:

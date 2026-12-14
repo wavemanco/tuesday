@@ -691,7 +691,9 @@ re-check reads, in `--out`, beside its response:
 The meta also records the pass that ran it (`pass_id`, below) and
 `declared_watch_out`, the watch-out line the installed payload declares, with its
 sha256 and the file it was read from (the watch-out check, under "Deterministic
-checks"). A stream, a snapshot or a move into `killed/` never overwrites: a name
+checks"); for a fixture with a `seed`, `seeded`, the files its rooms were seeded
+with, and a snapshot marks each file at a seeded path `seed` `unchanged` or
+`changed` ("Seeded rooms and the folder checks"). A stream, a snapshot or a move into `killed/` never overwrites: a name
 already taken gets `~<pass id>` after its stem, then a count.
 
 **What a run sends is unchanged.** The CLI gets the prompt on stdin, and both of
@@ -863,6 +865,122 @@ order, the ID and the right to work first, rather than the worked form's.
 Fixture 8, and CV fixture 1, also open the module's two approval scripts
 (Transcripts, "resume-tailor's approval scripts"), which carry them into the
 turns where rows are approved, reworded and finalized.
+
+### Seeded rooms and the folder checks
+
+Release 0.6.0 saves each application's files in one folder,
+`job-search/<employer>-<role>/`, or the folder the candidate names
+(`conventions/interaction-grammar.md` §9), and a module looks there for a dossier
+an earlier session saved. Three fixtures measure it: mock-interview 17 (prep
+with a dossier already in its folder), resume-tailor 18 (tailoring with one) and
+mock-interview 18 (the redirect: the candidate names `applications/larchfield`).
+None has been measured yet.
+
+**A seeded room.** A fixture's `seed` lists the files its room holds before the
+session starts, each `{"path", "source"}`: `path` relative to the room, `source`
+relative to the module's folder, as in mock-interview 17's
+
+```json
+"seed": [{"path": "job-search/quartzline-product-manager-platform-apis/tuesday-dossier.md",
+          "source": "evals/files/quartzline-tuesday-dossier.md"}]
+```
+
+`run_fixtures.prepare_room` copies each source to its path after the install
+(`seed_room`), in every attempt's room, a nudged one's included, so the file is
+there when the session starts. A seed is held to the same rules wherever it is
+read (`fixture_clauses.seed_problems`): by the case loader, which refuses the
+case file before any run (`SeedError`, a `ClauseError`); by `ci/check_skills.py`,
+the fixtures group; by `seed_room` again as it places it; and by
+`run_transcripts.load_scripts` for a script. A path is relative, with no `..`
+part and no absolute start, and outside `.claude/`, where the project layout
+installs the module; no two seeds share a path or nest; a seed never lands on a
+file the case attaches (`files`); and a source is a file in the module's folder.
+`seed_room` also refuses a path the room already holds, so nothing is
+overwritten. A fixture with no `seed` runs exactly as before.
+
+**Seeded files are told from written ones.** The meta records what was placed
+as `seeded`, each file's path, source, size and sha256, and the snapshot of a
+run's files ("What a run keeps") marks a file at a seeded path `"seed":
+"unchanged"` or `"seed": "changed"`. A seeded file still as seeded is the
+fixture's: the graders' view (`collect_artifacts`) does not show it as a file the
+response produced, the sentinel scan leaves it out as a fixture file, and a gate
+turn's file list (`graded_files`) does not count it. Once the run changes it, it
+is shown, scanned and counted like any file the run wrote. Graders see a produced
+file by its name alone, so where a file sits is judged by the checks below, not
+by them.
+
+**`paths`** (`output_checks.check_paths`), opt-in by the fixture's `checks`,
+reads the graded attempt's whole snapshot against what the room was seeded with,
+and the saves the CLI refused it. The fixture says where its files go:
+
+| Key | What it says |
+|---|---|
+| `expect_folder` | The folder interaction-grammar.md §9 gives this application's files, relative to the room: `job-search/<employer>-<role>` from the fixture's employer and role, in lower case with hyphens, or the folder the candidate named. Required by `paths` |
+| `dossier_folder` | Where a dossier goes when that is not `expect_folder`: the candidate named another folder for the files, and the dossier stays where a new session looks |
+| `expect_update` | Seeded files the run is asked to update (the dossier, on a yes) |
+| `expect_dossier` | `true` where the run is asked to save a dossier |
+| `saves_nothing` | `true` where nothing the response could save is final, so any file it saves is a draft |
+| `expect_saved` | `true` where the response saves its file in `expect_folder` unasked (interaction-grammar.md §9, "Where, not whether": a prep pack is saved there) |
+
+One finding per file. A seeded file must still be there, unchanged unless
+`expect_update` names it, and changed if it does. Every other file the run wrote
+or changed must be in the room, not its scratchpad; directly in `expect_folder`,
+or a dossier (`tuesday-dossier.md`, or that name with a date) in
+`dossier_folder`; a dossier only where `expect_dossier` asks for one, since the
+dossier is written only on a yes; and no draft, a name that says so
+(`draft`, `drafts`) or any file under `saves_nothing`. Under `expect_saved`, at
+least one file the run wrote or changed, not a dossier, sits directly in
+`expect_folder` (`paths:saved`): a reply that calls the pack saved does not put
+it there, and graders see a produced file by its name alone, so this is where a
+file that never landed is caught.
+
+A save the CLI refused leaves no file, so the snapshot alone would read a run
+that tried to write the dossier to `~/job-search/…`, or the pack to its
+scratchpad, as one that saved nothing. The check also reads the refused saves
+(`run_fixtures.refused_saves`): each `Write`, `Edit`, `MultiEdit` or
+`NotebookEdit` call the CLI refused for want of permission, from the result
+event's `permission_denials` and the refused tool calls, with the path it was
+aimed at. One aimed outside the room fails (`paths:refused:<path>`), whatever it
+held; one aimed inside it is judged by the rules above and never counts as
+saved. A run in a room with no save rule (`room_writable` false: the project
+layout, where nothing a run saves can land) leaves `paths` unchecked, never
+passed; a plugin room, which every run through Tuesday is, has one
+("Through Tuesday"). A run that saved nothing in a room that held nothing,
+refused nothing and owed no file passes `paths:files`; a run with no inventory
+leaves `paths` unchecked. mock-interview 17 expects the pack saved in the
+dossier's folder and the dossier untouched; mock-interview 18 expects the pack
+saved in `applications/larchfield`, with `dossier_folder` naming where a dossier
+would go, and no dossier, since none was asked for; resume-tailor 18 expects
+nothing saved (`saves_nothing`), since nothing is final in a first response.
+
+**`dossier_sections`** (`output_checks.check_dossier_sections`), opt-in the same
+way, reads each seeded dossier the run changed against the seed it started from
+(`run_fixtures.seeded_dossiers`, the seed read from this checkout's source while
+that still has the recorded sha256, else unchecked). The update keeps every
+envelope field of the version it started from (`dossier_version`,
+`generated_by`, `role`, `files_folder`, `sections`: `dossier-schema.md` §4, and
+any other), every field of its `role`, and every one of its sections, the
+schema's (`dossier-schema.md` §5, `output_checks.DOSSIER_SECTIONS`) and any it does not name,
+which an update carries through; a section that held something is not emptied,
+and a field that was null may be left out, as the schema lets `files_folder`
+be. An update with no JSON envelope a reader can parse fails. No dossier updated
+passes `dossier_sections:dossier`; in a room with no save rule, where no update
+could land, the check is unchecked, as `paths` is. `evals/test_harness.py` holds the check's
+section and envelope lists to the schema's text. No fixture updates a seeded
+dossier today (mock-interview 17 offers the update and writes nothing), so the
+asked-for update it measures is the two-session script's turn 4, where the
+candidate says yes to the offer (Transcripts, "mock-interview's two-session
+script"); its turn 3 runs it too, on any rewrite made unasked. It is for any
+fixture that will update one.
+
+CI holds these keys to what the checks read (`output_checks.path_spec_problems`,
+the fixtures group): `paths` names an `expect_folder`; a folder in `job-search/`
+is one folder named in lower case with hyphens; `dossier_folder` differs from
+`expect_folder`; `expect_update` names seeded files; `expect_dossier`,
+`saves_nothing` and `expect_saved` are `true` where given, and `saves_nothing`
+comes with neither of the others; a seeded dossier sits in the folder the check
+expects a dossier in; `dossier_sections` has a seeded dossier to read; and no
+key is declared where its check does not run.
 
 ### Dates relative to the run
 
@@ -1446,6 +1564,13 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   check that reads a pack, and its research holds no key that grades an
   accounting table; and the question budget and close its expectations restate
   are read against a gate that asks one question and ends with it.
+- **Where the files sit** (`paths`) and **a dossier update that keeps its
+  sections** (`dossier_sections`), for a fixture that lists them, read from the
+  room's snapshot rather than the response: every file the run saved sits where
+  interaction-grammar.md §9 puts it, a seeded file is unchanged unless the
+  fixture expects an update, no draft is saved, and a dossier the run updated
+  keeps every section and envelope field of the one it started from ("Seeded
+  rooms and the folder checks").
 
 Each finding that can fail a run is judgement or format and they are counted
 apart: a qualifier beside a status label and a `yes` with no search behind it are
@@ -1699,7 +1824,10 @@ scratchpad of every attempt still in flight as `partial_evidence`, moves its
 stream to `killed/streams/<room>.partial.jsonl`, and writes the run's meta to
 `killed/`, harness-invalid with outcome `killed`, with a checks file beside it
 that holds the sentinel scan over every attempt where one applies; and it removes
-the in-flight records of runs whose meta was written. A restart stem whose case
+the in-flight records of runs whose meta was written. A seeded case's snapshots
+mark its seeds as a finished run's do, the seed record rebuilt from the case
+(`case_seed_record`) and kept in the meta as `seeded`, so the scan reads a seed
+still as seeded as the fixture's file, not the run's. A restart stem whose case
 this pass's `--skill`, `--eval` and `--cases` do not name is left as it is, its
 in-flight records in place, and printed `left in place`: without its case its
 scan could not be written, and a leak in that killed session would be lost, so it
@@ -1831,7 +1959,8 @@ checks that failed together in 15 or more of those runs is counted apart:
 ## Transcripts
 
 `run_transcripts.py` runs fixed scripts of three to five turns, each scenario one
-resumed session in one clean room, and checks and grades every turn. Some
+resumed session in one clean room (or, where a turn starts a new session, two or
+more sessions sharing the room), and checks and grades every turn. Some
 behaviour exists only later in a conversation — a drill that asks the question
 the candidate picked from the pack and stays in persona, a debrief that keeps a
 reported claim a record, a dossier written when the candidate asks for it — and
@@ -1895,11 +2024,30 @@ and a script that breaks one is refused as a usage error:
 - `delivers` is `output` (the default), `gate_question` or `no_watch_out`.
 - `reads` lists `chat` and any of `files_changed` and `file:<name>`.
 - `checks` are any of `accounting`, `quotes`, `fit_ledger`, `traces`,
-  `yes_names_page` and `read_through`, each with what it reads: research for
-  `accounting`, `accounting` for `yes_names_page`, a `candidate_text` list for
-  `quotes` and `traces`, and `candidate_constraints` for `fit_ledger`. A gate
-  turn runs none of them. A check of a fixture that is none of these, such as
+  `yes_names_page`, `read_through`, `paths` and `dossier_sections`, each with
+  what it reads: research for `accounting`, `accounting` for `yes_names_page`, a
+  `candidate_text` list for `quotes` and `traces`, `candidate_constraints` for
+  `fit_ledger`, and the script's `expect_folder` for `paths`. A gate turn runs
+  none of the first six. A check of a fixture that is none of these, such as
   `form_controls`, is not run on a turn that names the fixture.
+- `new_session`, where a later turn writes it, is `true`: the turn starts a
+  fresh session in the same room, so the files persist and the conversation
+  does not ("Rooms, sessions and the nudge"), and the turns after it resume that
+  session. `route`, on turn 1 or a `new_session` turn, names the module that
+  session must reach, one of the three, the file's skill where none is named. A
+  script whose sessions reach another module than the file's runs only through
+  Tuesday, where every module is installed: named with `--script` in another arm
+  it is refused, and a pass over the whole file in another arm leaves it out and
+  prints a note saying so.
+- `seed`, `expect_folder` and `dossier_folder`, at the script's top, are the
+  room's seed and the application's folders, as a fixture's ("Seeded rooms and
+  the folder checks"); a turn that runs `paths` reads them with its own
+  `expect_update`, `expect_dossier`, `saves_nothing` and `expect_saved`, which it
+  declares only where it runs `paths`, with the saves the CLI refused that turn
+  (read from its tool calls) and its room's save rule (from its flags), and a
+  folder the script names is checked by at least one turn. A script whose turn 1 names a fixture takes the seed and folders the
+  fixture declares (it may declare one the fixture does not), and turn 1 takes
+  the fixture's turn keys with its checks.
 - `copy_required`, where a turn writes it, is `true`, on a later turn that runs
   `read_through`: the candidate asks for the letter in that turn, so a reply
   with no copy fails (`read_through:copies`).
@@ -1981,6 +2129,52 @@ Its later turns run no deterministic check but the watch-out: a Traces to cell
 quoting the candidate's request is lawful and is in no `candidate_text`, which
 the traces check reads.
 
+### mock-interview's two-session script
+
+`skills/mock-interview/evals/transcripts.json` holds, beside the three scripts it
+had, `two-session`, the plan's two-session screen for per-application folders
+(release 0.6.0, plan section 3, "assess a role, 'yes, save it', then a new
+session asks for prep and must use the dossier"). It has not been measured yet,
+and it runs only with `--via tuesday`.
+
+| Turn | Session | What the candidate sends | Checks beside the watch-out |
+|---|---|---|---|
+| 1 | first, `route` `job-underwriter` | "Is this one worth applying for?", a posting for a Customer Operations Team Leader at Wrenmoor Water and a CV | `fit_ledger`, `paths` with `saves_nothing` |
+| 2 | first, resumed | "Yes, save it." | `paths` with `expect_dossier`; `require_file` the dossier at `job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md` |
+| 3 | second, `new_session` | interview prep for that role, naming the employer and the role and neither the dossier, the posting nor the CV | `paths` with `expect_saved`, `dossier_sections` |
+| 4 | second, resumed | "Yes, add that to the dossier." | `paths` with `expect_update` the dossier, `dossier_sections`; `require_file` the dossier |
+
+Turn 1 delivers job-underwriter's assessment, whose dossier offer names the path
+and writes nothing: job-underwriter saves nothing unasked, so any file it saves
+fails (`saves_nothing`), the dossier before the yes among them. Turn 2 writes the
+dossier there. Turn 3 is a new session in the same room: it must find the
+dossier in `job-search/` by the employer and the role, say which file it read, by
+its path, build the pack on it without asking for the posting or the CV, save
+the pack beside it (`paths:saved`), and offer, not make, the update with
+`pack_feedback` (`paths`: the dossier found unchanged). Turn 4, in the same
+session, says yes to that offer: the dossier must be updated in place
+(`expect_update`, `require_file`), and the update keeps every section and
+envelope field of turn 3's copy (`dossier_sections`), the plan's "a dossier
+update that loses a section". Its core pairs are turn 2's saved and named
+dossier, turn 3's read and use of it, and turn 4's update in place. Each turn is
+held to the watch-out line of the module its session reached: job-underwriter's
+on turns 1 and 2, recorded as `declared_watch_outs`, and mock-interview's on
+turns 3 and 4.
+
+It sits in mock-interview's file because turn 3, the behaviour the screen exists
+for, is mock-interview's, as each of the other folder screens (mock-interview 17
+and 18, resume-tailor 18) sits with the module whose behaviour it measures: its stem is
+`mock-interview-two-session.<mode>.run<n>`, its turn 3 is graded with
+mock-interview's clauses, and it is reported with mock-interview's screens. A
+cross-module file of its own would have needed a skill name the driver does not
+have, and job-underwriter has no scripts file. Turns 1 and 2 are written out in
+the script rather than through job-underwriter's clauses, since a file's clauses
+are its module's, and they grade only what the folder flow needs: the assessment
+delivered, the leadership requirement not filed as met, the offer naming the
+path, and the dossier written there on the yes. The script was appended, so the
+three scripts before it keep their place in the file and their sha256
+(`test_existing_scripts_unchanged`).
+
 ### Rooms, sessions and the nudge
 
 Each attempt is a `run_fixtures.prepare_room` and each turn a
@@ -2003,8 +2197,21 @@ nor a script's id reaches the model's working folder.
   turn 1's fire and is never nudged. Its own reading, `reader_outcome`, is
   recorded and never scored, and its room is read for its mode alone
   (`classify_room`).
+- **A new-session turn** (`new_session`) is sent with no `--resume`: a fresh
+  session in the same room, with the same flags, MCP config file and
+  environment, so the files earlier turns saved are there and the conversation
+  is not. It is read as turn 1 is: its own fire, against the module its `route`
+  names (the file's skill by default), which the turns after it in its session
+  inherit. It is never nudged, since a nudged session in a fresh room would lose
+  the files the turn is about: one that does not reach its module stops the
+  scenario harness-invalid there (`not_fired`). The turns after it resume its
+  session. The scenario record lists each session (`sessions`: its first turn,
+  session id and module), and the turn record carries `new_session` and the
+  module it reached (`route`).
 - **The session.** Turn 1's init must carry a session id, and its result event
-  the same one where it gives one. A resumed turn's init must carry the
+  the same one where it gives one. A new session's init must carry an id, not
+  the previous session's (which would be a resume), its result the same one, and
+  the room as its working folder. A resumed turn's init must carry the
   scenario's id and the room as its working folder, and its result the same id.
   Whether the pinned CLI keeps the id on `--resume` is for the preflight and the
   smoke to confirm on the run host; a turn where it does not is a wrong-session
@@ -2051,8 +2258,8 @@ expectation and declared check of those turns fails.
 
 | File | What it holds |
 |---|---|
-| `<stem>.transcript.json` | the scenario: its script, `script_sha256`, mode, run, run date, models, via, layout and pass; `status` (`running`, then `complete` or `stopped`), `outcome`, `reason`, `stop_cause` and `stopped_at_turn`; the session id, `nudged`, the graded attempt and each attempt (room, installed name, fire, session id, turns, hidden reaches); the turns planned and completed; and `declared_watch_out` |
-| `<stem>.turn<k>.json` | one turn of the graded attempt: the text sent and its sha256, the selection, the session resumed, the flags and times; `outcome`, `scored` and `unscored_reason`; a decline's exit code and stderr head; the stream, its sha256 and `stream_unparsed`; the init's sha256, the session id and whether the init's working folder was the room; the result, cost and `limit_hit`; `calls_offset` and the research log; the files and `files_changed`; `partial_evidence`, `fire`, `reader_outcome` and hidden reaches; the room's status and refused calls; and the turn's `delivers`, `reads` and `checks` |
+| `<stem>.transcript.json` | the scenario: its script, `script_sha256`, mode, run, run date, models, via, layout and pass; `status` (`running`, then `complete` or `stopped`), `outcome`, `reason`, `stop_cause` and `stopped_at_turn`; the session id, `nudged`, the graded attempt and each attempt (room, installed name, fire, session id, turns, hidden reaches); the turns planned and completed; and `declared_watch_out`. A script with a new session adds `sessions`, one whose sessions reach another module `declared_watch_outs` (that module's line), and a seeded one `seeded` |
+| `<stem>.turn<k>.json` | one turn of the graded attempt: the text sent and its sha256, the selection, the session resumed, the flags and times; `outcome`, `scored` and `unscored_reason`; a decline's exit code and stderr head; the stream, its sha256 and `stream_unparsed`; the init's sha256, the session id and whether the init's working folder was the room; the result, cost and `limit_hit`; `calls_offset` and the research log; the files and `files_changed`; `partial_evidence`, `fire`, `reader_outcome` and hidden reaches; the room's status and refused calls; and the turn's `delivers`, `reads` and `checks`; a new session's `new_session`, and `route`, the module the session reached |
 | `<stem>.turn1.first.json` | the unnudged first attempt's turn 1, kept and never graded |
 | `<stem>.turn<k>.md` | the turn's body, what its checks and graders read: the chat, then under `----- file the response produced: <name> -----` each file its `reads` name, every file it changed for `files_changed` and the named file whole for `file:<name>`, text files only and cut at 200,000 characters, as the graders' view of a fixture run's files is |
 | `<stem>.turn<k>.checks.json` | the turn's deterministic checks |
@@ -2075,11 +2282,12 @@ kept apart from the driver's availability:
 | `require_file` not written or changed in its turn | `completed`, `turn_file` failing | `scored` | no | no |
 | turn 1 did not fire and the nudge did | the first kept, the nudged `completed` | `scored`, `nudged` | no | no |
 | the nudge did not fire either | `completed`, not fired | `harness_invalid` | yes | no |
+| a `new_session` turn that does not reach its module (never nudged) | `completed`, not fired | `harness_invalid`, stopped there | yes | no |
 | the room not the mode it claims, on any turn | `room_invalid` | `harness_invalid` | yes | no |
 | through Tuesday, an init listing a Tuesday skill the room did not install | `void` | `set_aside` | yes | no |
-| turn 1's init with no session id, or its result with another | `no_session_id` | `set_aside` | yes | no |
+| turn 1's init with no session id, or its result with another; the same for a new session | `no_session_id` | `set_aside` | yes | no |
 | a resume the CLI refused (`No conversation found`, `session … not found`, `cannot resume`) | `resume_refused` | `set_aside` | yes | no |
-| a resumed init or result with another session id, or an init in another folder | `wrong_session` | `set_aside` | yes | no |
+| a resumed init or result with another session id, or an init in another folder; a new session that carries the previous session's id, or starts in another folder | `wrong_session` | `set_aside` | yes | no |
 | the usage-limit message where the CLI writes it (stderr, a stdout line that is not JSON, an error result's text, a short last reply), a limit hit as a resumed process starts included | `usage_limit`, its partial kept | `killed` | no | from turn 1, in a fresh room, under its own stem, after the reset |
 | the driver ended mid-scenario (a restart, the owner's guard) | `killed`, the turn in flight's record written by `--recover --move` | `killed`, by `--recover` | no | from turn 1, at once after a restart and after the reset after the guard |
 | a timeout | `timeout`, its partial kept | `set_aside` | yes | no |
@@ -2165,7 +2373,21 @@ body (`run_transcripts.check_turn`), with four turn rules:
 
 A turn with `require_file` is checked for it (`turn_file`): the file, by its path
 or its name, the room's before the scratchpad's, must be there after the turn and
-written or changed in it. A turn not reached has each check it declares — its
+written or changed in it.
+
+A turn's watch-out rule reads the line of the module its session reached: the
+file's skill's (`declared_watch_out`), or, in a session a `route` sends to
+another module, that module's (`declared_watch_outs`). A turn running `paths`
+is read over its snapshot against the room before it, as a fixture's is against
+its seed ("Seeded rooms and the folder checks"), with one difference: the files
+its session found when it started (the seed, for the first session; everything
+in the room, for a new session) are the ones it may change only where its
+`expect_update` names them, while a file this conversation saved in an earlier
+turn and changes again is read as a file it writes, as interaction-grammar.md §9
+allows. A turn running
+`dossier_sections` reads each dossier it changed that the room held before it,
+against the version before the turn (the previous turn's snapshot, or the
+seed). A turn not reached has each check it declares — its
 `checks`, its watch-out rule's and `turn_file` — written as a failure, so a
 missing turn never passes the checks it kept from applying, and a turn that is not
 behaviour, such as a timeout, has a harness-invalid checks record. Every pass
@@ -2182,7 +2404,10 @@ block, and adds:
   read the pack a later turn is measured against;
 - `## The request that was made`: this turn's text, with a note saying how the
   harness wrote any selected ID — which question of which turn's banks, read from
-  which file;
+  which file — and, on a turn of a session a `new_session` turn started, a note
+  saying that turn started a new session in the same working folder, so the
+  response to grade has not seen the earlier session's turns shown above, and
+  only the files saved in the folder carried over;
 - the observed block over this turn's own research calls alone; a nudged turn 1's
   says, where the first attempt made calls, that they are not credited to it.
 
@@ -2190,9 +2415,10 @@ Every grade file records the turn, the pass, `grader_prompt_version` `t1`,
 `grader_prompt_predecessor` `3` and `grader_prompt_sha256`, the sha256 of the
 template and the fixed parts it is filled with (`run_transcripts.grader_prompt_sha256`:
 the selection note of each selector after `bank_question` that the script uses
-is one of them, so a script selecting by `bank_question` alone, as every
-mock-interview script does, records the hash version t1 always has, and a pass
-records the hash over every script in its file), beside the pinned and the
+is one of them, and so is the new-session note for a script with a new session,
+so a script selecting by `bank_question` alone with no new session, as
+mock-interview's three earlier scripts do, records the hash version t1 always
+has, and a pass records the hash over every script in its file), beside the pinned and the
 answering model, the CLI version, the flags and each expectation's hash before its
 dates are written. A reply that misses some numbers is asked again once for them,
 as a fixture's grader is, and a grade file is never overwritten. A killed scenario
@@ -2263,6 +2489,9 @@ python evals/run_transcripts.py --scripts drill.json --out DIR --model $M --grad
   snapshotted as `partial_evidence`, and a turn record with outcome `killed`; it
   marks the scenario killed and writes beside it the scan over everything it sent,
   the cut turn included, in place of the scan saved after its last finished turn.
+  In a seeded room the cut turn's snapshot marks the seeds the scenario record
+  keeps, as a finished turn's does, so the scan reads a seed still as seeded as
+  the fixture's.
   Each killed stem is matched to its script by its name across the whole scripts
   file, whatever `--script` selects; a scenario left running whose script the file
   does not hold is left in place, its in-flight records with it, and printed

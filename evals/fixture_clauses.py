@@ -79,9 +79,106 @@ def expand_spec(spec) -> list[dict]:
     return out
 
 
-def load_cases(path: Path) -> list[dict]:
-    """Read an evals.json and return its cases with clauses expanded."""
-    return expand_spec(json.loads(Path(path).read_text(encoding="utf-8")))
+def load_cases(path: Path, module_dir: Path | None = None) -> list[dict]:
+    """Read an evals.json and return its cases with clauses expanded. A case's `seed` (files the runner copies
+    into its room before the session starts, evals/README.md, "Seeded rooms") is held to seed_problems,
+    its sources read from `module_dir`: the module's folder, by default the folder above the file's `evals/`
+    for a module's own evals.json. Raises SeedError for a seed that breaks a rule."""
+    path = Path(path)
+    cases = expand_spec(json.loads(path.read_text(encoding="utf-8")))
+    if module_dir is None and path.parent.name == "evals":
+        module_dir = path.parent.parent
+    for case in cases if isinstance(cases, list) else []:
+        if isinstance(case, dict) and SEED_KEY in case:
+            problems = seed_problems(case, module_dir)
+            if problems:
+                raise SeedError(f"eval {case.get('id')}: " + "; ".join(problems))
+    return cases
+
+
+# --- Seeded rooms ---------------------------------------------------------------------------------
+#
+# A fixture may start in a room that already holds files, as a candidate's working folder does: a dossier an
+# earlier session saved in job-search/<employer>-<role>/ (interaction-grammar.md §9). Its `seed` lists them,
+# each {"path": where in the room, "source": the file in the module's folder}; the runner copies each source
+# to its path before the session starts (run_fixtures.seed_room) and records what it placed.
+
+SEED_KEY = "seed"
+# The project layout installs the module under the room's .claude/, which a seed may not reach.
+SEED_RESERVED = (".claude",)
+
+
+class SeedError(ClauseError):
+    """A case's seed breaks a rule seed_problems holds it to."""
+
+
+def relative_path_problem(value, what: str) -> str | None:
+    """Why `value` is not a relative path inside its base: a non-empty string, `/`-separated, with no
+    absolute start, drive, backslash, `~`, `.` or `..` part and no empty part. None when it is one."""
+    if not isinstance(value, str) or not value.strip():
+        return f"{what} {value!r} is not a path"
+    if value.startswith(("/", "~")) or re.match(r"^[A-Za-z]:", value) or "\\" in value:
+        return f"{what} {value!r} is absolute; it is a path relative to its base"
+    parts = value.split("/")
+    if any(p in ("", ".", "..") for p in parts):
+        return f"{what} {value!r} has an empty, '.' or '..' part; it is a plain relative path"
+    return None
+
+
+def attached_paths(case: dict) -> list[str]:
+    """The files a case says are attached (`files`: each a path, or an object naming one by `path` or `name`)."""
+    found = []
+    for entry in case.get("files") or [] if isinstance(case.get("files"), list) else []:
+        if isinstance(entry, dict):
+            entry = entry.get("path") or entry.get("name")
+        if isinstance(entry, str) and entry.strip():
+            value = entry.strip()
+            while value.startswith("./"):
+                value = value[2:]
+            found.append(value)
+    return found
+
+
+def seed_problems(case: dict, module_dir: Path | None) -> list[str]:
+    """Why a case's `seed` cannot be placed as written; [] when it can.
+
+    The seed is a non-empty list of {"path", "source"}. Each `path` is relative to the room (no absolute
+    path, no `..`), outside the install's `.claude/`, and distinct, neither one seed's path a folder of
+    another's; none is an attached file's (`files`), which a seed would overwrite. Each `source` is relative
+    to the module's folder, no `..`, and names a file there (read when `module_dir` is given)."""
+    seeds = case.get(SEED_KEY)
+    if not isinstance(seeds, list) or not seeds:
+        return [f"seed is {seeds!r}, not a non-empty list of {{path, source}}"]
+    problems, paths = [], []
+    attached = set(attached_paths(case))
+    for n, entry in enumerate(seeds, 1):
+        if not isinstance(entry, dict) or set(entry) != {"path", "source"}:
+            problems.append(f"seed {n} is not exactly {{path, source}}")
+            continue
+        path, source = entry["path"], entry["source"]
+        why = relative_path_problem(path, f"seed {n} path")
+        if why:
+            problems.append(why)
+        elif path.split("/")[0] in SEED_RESERVED:
+            problems.append(f"seed {n} path {path!r} is inside {path.split('/')[0]}/, where the module is installed")
+        else:
+            if path in attached:
+                problems.append(f"seed {n} path {path!r} is an attached file's, which the seed would overwrite")
+            for other in paths:
+                if other == path:
+                    problems.append(f"two seeds write {path!r}")
+                elif path.startswith(other + "/") or other.startswith(path + "/"):
+                    problems.append(f"seed paths {other!r} and {path!r}: one is a folder of the other")
+            paths.append(path)
+        why = relative_path_problem(source, f"seed {n} source")
+        if why:
+            problems.append(why)
+        elif module_dir is not None:
+            base = Path(module_dir).resolve()
+            target = (base / source).resolve()
+            if base not in target.parents or not target.is_file():
+                problems.append(f"seed {n} source {source!r} is no file in {Path(module_dir).name}/")
+    return problems
 
 
 def clause_refs(path: Path) -> dict:

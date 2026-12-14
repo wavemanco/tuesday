@@ -2191,6 +2191,51 @@ def break_traces_candidate_text_drift(root: Path) -> str:
     return "is not in the prompt"
 
 
+def break_seed_dotdot(root: Path) -> str:
+    """A seed path that climbs out of the room would place a file where no check reads it."""
+    mutate_case(root, MI, 17, lambda c: c["seed"][0].update(path="job-search/../../outside/tuesday-dossier.md"))
+    return "'..' part"
+
+
+def break_seed_source_missing(root: Path) -> str:
+    mutate_case(root, MI, 17, lambda c: c["seed"][0].update(source="evals/files/no-such-dossier.md"))
+    return "is no file in mock-interview/"
+
+
+def break_seed_over_attachment(root: Path) -> str:
+    """A seed at an attached file's path would replace the file the prompt says is attached."""
+    mutate_case(root, RT, 18, lambda c: c.update(files=[c["seed"][0]["path"]]))
+    return "an attached file's, which the seed would overwrite"
+
+
+def break_paths_no_folder(root: Path) -> str:
+    mutate_case(root, MI, 17, lambda c: c.pop("expect_folder"))
+    return "runs the paths check and names no expect_folder"
+
+
+def break_paths_seed_elsewhere(root: Path) -> str:
+    """The paths check expecting the files in one folder and the dossier seeded in another fails a correct run."""
+    mutate_case(root, RT, 18, lambda c: c.update(expect_folder="job-search/hartwell-foods-planner"))
+    return "expects a dossier in job-search/hartwell-foods-planner/"
+
+
+def break_paths_keys_unread(root: Path) -> str:
+    mutate_case(root, MI, 18, lambda c: c.update(checks=["quotes"]))
+    return "does not run the paths check — keys that do nothing"
+
+
+def break_paths_saved_beside_nothing(root: Path) -> str:
+    """A pack the run must save, where any file it saves is a draft, fails every run either way."""
+    mutate_case(root, RT, 18, lambda c: c.update(expect_saved=True))
+    return "declares both expect_saved and saves_nothing"
+
+
+def break_paths_saved_false(root: Path) -> str:
+    """`expect_saved: false` reads as a rule and asks for nothing: the key is true where given, else left out."""
+    mutate_case(root, MI, 17, lambda c: c.update(expect_saved=False))
+    return "expect_saved is False: it is true where given"
+
+
 def break_term_collision(root: Path) -> str:
     """RV3's shape: an n/a target's term matches another target's natural query."""
     mutate_case(root, MI, 3, lambda c: c["research"]["targets"][3]["terms"].append("the interviewer"))
@@ -4664,6 +4709,14 @@ CASES: list[tuple[str, str, callable]] = [
     ("fixtures", "a quotes fixture with no candidate_text", break_candidate_text_missing),
     ("fixtures", "a traces fixture with no candidate_text", break_traces_candidate_text_missing),
     ("fixtures", "a traces fixture's candidate_text entry not in the prompt", break_traces_candidate_text_drift),
+    ("fixtures", "a seed path with a '..' part", break_seed_dotdot),
+    ("fixtures", "a seed whose source is not in the module", break_seed_source_missing),
+    ("fixtures", "a seed over an attached file", break_seed_over_attachment),
+    ("fixtures", "a paths check with no expect_folder", break_paths_no_folder),
+    ("fixtures", "a dossier seeded outside the folder the paths check expects", break_paths_seed_elsewhere),
+    ("fixtures", "folder keys with no paths check", break_paths_keys_unread),
+    ("fixtures", "a pack expected saved where nothing may be", break_paths_saved_beside_nothing),
+    ("fixtures", "expect_saved written false", break_paths_saved_false),
     ("evals", "relative dates with no date_anchor", break_date_anchor_missing),
     ("evals", "a date_anchor that is not an ISO date", break_date_anchor_not_iso),
     ("evals", "a date_anchor on a fixture with no relative date", break_date_anchor_unused),

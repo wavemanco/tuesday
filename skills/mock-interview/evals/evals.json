@@ -1754,7 +1754,11 @@
       "enumerate": [
         11
       ],
-      "checks": []
+      "checks": [
+        "paths"
+      ],
+      "expect_folder": "job-search/quartzline-product-manager-platform-apis",
+      "expect_saved": true
     },
     {
       "id": 18,
@@ -1774,8 +1778,12 @@
         6
       ],
       "checks": [
-        "quotes"
+        "quotes",
+        "paths"
       ],
+      "expect_folder": "applications/larchfield",
+      "dossier_folder": "job-search/larchfield-housing-association-community-engagement-officer",
+      "expect_saved": true,
       "candidate_text": [
         "two years as volunteer coordinator at a food bank. I recruit and schedule about 40 volunteers a month. I run the monthly volunteers' meeting and write up the actions. I wrote our annual report to the trustees last year."
       ]

@@ -168,7 +168,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import output_checks  # noqa: E402
 import run_routing  # noqa: E402  (the front door's plugin install and routing reader, for --via tuesday)
 from child_env import child_env  # noqa: E402
-from fixture_clauses import dated, load_cases  # noqa: E402
+from fixture_clauses import SeedError, dated, load_cases, seed_problems  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 SKILLS = ["job-underwriter", "mock-interview", "resume-tailor"]
@@ -967,20 +967,27 @@ TEXT_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml", ".csv"}
 MAX_ARTIFACT = 200_000
 
 
-def collect_artifacts(room: Path, skill_dir: Path) -> list[tuple[str, str]]:
+def collect_artifacts(room: Path, skill_dir: Path, seeded: list | None = None) -> list[tuple[str, str]]:
     """Return (name, content) for every text file the run produced.
 
     A skill that delivers by writing a file — mock-interview saves its pack as
     markdown and presents it — leaves only a cover note in the chat stream.
     Grading that note against expectations about the pack's contents scores the
     wrong artifact, and scores it badly.
+
+    A file the room was seeded with (`seeded`, seed_room's record) is the fixture's, not the run's: it is
+    left out while it is as seeded, and shown once the run changed it.
     """
+    as_seeded = {s.get("path"): s.get("sha256") for s in seeded or [] if isinstance(s, dict)}
     found = []
     for base in [room, *sidecar_dirs(room)]:
         for path in sorted(base.rglob("*")):
             if not path.is_file() or skill_dir == path or skill_dir in path.parents:
                 continue
             if path.suffix.lower() not in TEXT_SUFFIXES:
+                continue
+            rel = path.relative_to(room).as_posix() if base == room else None
+            if rel in as_seeded and as_seeded[rel] == file_sha256(path):
                 continue
             try:
                 found.append((path.name, path.read_text()[:MAX_ARTIFACT]))
@@ -999,7 +1006,8 @@ MAX_COPY = 20_000_000
 class Room(NamedTuple):
     """One prepared clean room: its folder, run id, the installed command a nudge names, the installed
     names (plugin layout; None in the project layout), the install's folder, the research paths
-    (canned; None in a denied room) and the room's flags (room_flags, plus the model and the plugin's)."""
+    (canned; None in a denied room), the room's flags (room_flags, plus the model and the plugin's) and
+    the files it was seeded with (seed_room; empty for a case with no `seed`)."""
     room: Path
     run_id: str
     name: str
@@ -1007,6 +1015,55 @@ class Room(NamedTuple):
     skill_dir: Path
     paths: dict | None
     flags: list
+    seeded: tuple = ()
+
+
+def seed_room(room: Path, case: dict, skill: str) -> tuple:
+    """Copy each file of the case's `seed` into the room at its path before the session starts: the source
+    from the module's folder (`skills/<skill>/<source>`), the folders made as needed. The seed is checked
+    first (fixture_clauses.seed_problems: relative paths, no `..`, sources that exist, no attached file
+    overwritten), and a seed path the room already holds, the install's included, is refused, never
+    overwritten. Returns what it placed, {"path", "source", "bytes", "sha256"} per file, in the seed's order:
+    the record the meta keeps (`seeded`), so checks and graders tell a seeded file from one the run wrote."""
+    if not case.get("seed"):
+        return ()
+    module = REPO / "skills" / skill
+    problems = seed_problems(case, module)
+    if problems:
+        raise SeedError(f"eval {case.get('id')}: " + "; ".join(problems))
+    placed = []
+    for entry in case["seed"]:
+        target = room / entry["path"]
+        if target.exists() or target.is_symlink():
+            raise SeedError(f"eval {case.get('id')}: seed {entry['path']!r} would overwrite a file in the room")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(module / entry["source"], target)
+        placed.append({"path": entry["path"], "source": entry["source"], "bytes": target.stat().st_size,
+                       "sha256": file_sha256(target)})
+    return tuple(placed)
+
+
+def case_seed_record(skill: str | None, case: dict | None) -> list[dict]:
+    """The seed record a case's rooms were given (seed_room's `seeded`), rebuilt from the case for a run whose
+    record was never written (a run killed mid-attempt): each seed's path and source, and the sha256 of its
+    source in this checkout (`skills/<skill>/<source>`), the file seed_room copies. A source that is not a file
+    is left out, so a file at its path is read as the run's. [] for a case with no seed."""
+    placed = []
+    for entry in (case or {}).get("seed") or [] if skill else []:
+        if not isinstance(entry, dict) or not entry.get("path") or not entry.get("source"):
+            continue
+        source = REPO / "skills" / skill / str(entry["source"])
+        if source.is_file():
+            placed.append({"path": entry["path"], "source": entry["source"], "bytes": source.stat().st_size,
+                           "sha256": file_sha256(source)})
+    return placed
+
+
+def seeded_entries(seeded) -> list[dict]:
+    """A seed record as inventory entries of the room ({"base", "path", "sha256"}): what the room held before
+    its first turn, which a later snapshot is compared with."""
+    return [{"base": "room", "path": s["path"], "sha256": s["sha256"]} for s in seeded or []
+            if isinstance(s, dict) and s.get("path") and s.get("sha256")]
 
 
 def prepare_room(skill: str, case: dict, out: Path, mode: str, via: str = "skill", layout: str = "project",
@@ -1014,7 +1071,8 @@ def prepare_room(skill: str, case: dict, out: Path, mode: str, via: str = "skill
                  prefix: str | None = None) -> Room:
     """A fresh room for one attempt, exactly as execute() has always built one: a new run id, the room's
     folder, the install (the module alone, or the front door in a plugin beside the room), a canned room's
-    research files (`which` names them, `first` or `nudged` by default) and the flags. `prefix` names the
+    research files (`which` names them, `first` or `nudged` by default) and the flags; then the case's seed,
+    copied in after the install (seed_room; nothing for a case with none). `prefix` names the
     room in place of the layout's default (`<skill>-<id>` in the project layout, `case-<id>` in a plugin),
     for a driver whose rooms are named otherwise."""
     run_id = uuid.uuid4().hex[:8]
@@ -1036,7 +1094,7 @@ def prepare_room(skill: str, case: dict, out: Path, mode: str, via: str = "skill
     flags = room_flags(mode, paths) + (["--model", model] if model else [])
     if layout == "plugin":
         flags = plugin_flags(flags, room)
-    return Room(room, run_id, name, names, skill_dir, paths, flags)
+    return Room(room, run_id, name, names, skill_dir, paths, flags, seed_room(room, case, skill))
 
 
 def installed_watch_out(skill: str, room: Room, via: str) -> dict:
@@ -1130,13 +1188,16 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def snapshot_files(room: Path, skill_dir: Path, dest: Path, out: Path | None = None) -> list[dict]:
+def snapshot_files(room: Path, skill_dir: Path, dest: Path, out: Path | None = None,
+                   seeded=None) -> list[dict]:
     """Copy every file a run left in its room and its scratchpad (sidecar_dirs), of any suffix, to
     `dest/<base>/<relative path>`, `<base>` being `room` or `scratchpad`; return the inventory. Only the
     install (`skill_dir`) is skipped, and symbolic links are not followed. Each entry is {"base", "path",
     "bytes", "sha256", "copy" (relative to `out` when given), "truncated"}: a file over MAX_COPY is listed
-    and not copied, `truncated`, which leaves the sentinel scan's evidence incomplete. collect_artifacts,
-    the graders' view, is separate and unchanged."""
+    and not copied, `truncated`, which leaves the sentinel scan's evidence incomplete. A file at a path the
+    room was seeded with (`seeded`, seed_room's record) also carries `seed`: `unchanged` while its sha256
+    is the seed's, else `changed`. collect_artifacts, the graders' view, is separate."""
+    as_seeded = {s.get("path"): s.get("sha256") for s in seeded or [] if isinstance(s, dict)}
     entries = []
     sidecars = sidecar_dirs(room)
     bases = [("room", room)] + [("scratchpad" if i == 0 else f"scratchpad-{i + 1}", d)
@@ -1151,6 +1212,8 @@ def snapshot_files(room: Path, skill_dir: Path, dest: Path, out: Path | None = N
             size = path.stat().st_size
             entry = {"base": base_name, "path": rel, "bytes": size, "sha256": file_sha256(path),
                      "copy": None, "truncated": size > MAX_COPY}
+            if base_name == "room" and rel in as_seeded:
+                entry["seed"] = "unchanged" if as_seeded[rel] == entry["sha256"] else "changed"
             if not entry["truncated"]:
                 target = dest / base_name / rel
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -1252,7 +1315,7 @@ def run_attempt(prompt: str, room: Room, out: Path, timeout: int, skill: str, vi
         init_sha256=save_init(out, init_event),
         session_id=(init_event or {}).get("session_id") or parsed["result"].get("session_id"),
         limit_hit=bool(getattr(error, "limit", False)),
-        files=snapshot_files(room.room, room.skill_dir, unclaimed(out / "files" / base, pass_id), out),
+        files=snapshot_files(room.room, room.skill_dir, unclaimed(out / "files" / base, pass_id), out, room.seeded),
         partial_evidence=error is not None, pass_id=pass_id, inflight=marker.relative_to(out).as_posix())
     if room.names:
         invocation["names"] = dict(room.names)
@@ -1351,14 +1414,15 @@ def inventory_texts(out: Path, inv: dict) -> list[dict] | None:
     """An invocation's generated files as the scan reads them: {"path": "<base>/<path>", "text",
     "members", "truncated"}, read from their copies (file_parts: zip members, a PDF's streams). None when
     the invocation kept no inventory; a copy that cannot be read, or a part of one (file_parts' reason,
-    kept as `unreadable`), counts as truncated, so the evidence is incomplete rather than clean."""
+    kept as `unreadable`), counts as truncated, so the evidence is incomplete rather than clean. A seeded
+    file still as seeded (`seed` `unchanged`) is a fixture file, which the scan excludes, and is left out."""
     files = inv.get("files")
     if not isinstance(files, list):
         return None
     texts = []
     for entry in files:
-        if not isinstance(entry, dict):
-            continue
+        if not isinstance(entry, dict) or entry.get("seed") == "unchanged":
+            continue        # a seeded file as seeded is the fixture's (seed_room), never the assistant's
         data, truncated = None, bool(entry.get("truncated"))
         if not truncated and entry.get("copy"):
             for folder in run_folder(out, inv):
@@ -1455,6 +1519,53 @@ def refusals(invocation: dict) -> tuple[dict[str, int] | None, bool | None]:
     return dict(sorted(counts.items())), any(tool in counts for tool in SAVE_TOOLS)
 
 
+def refused_saves(invocation: dict) -> list[dict]:
+    """The saves (SAVE_TOOLS) the CLI refused an invocation, or a transcript turn, for want of permission: one
+    {"file_path", "path"} per refused call, deduplicated by its tool_use id. `file_path` is the path the call
+    aimed at, as written (`file_path`, or `notebook_path` for a notebook), from its result event's
+    `permission_denials` entry or, where that is missing (a turn record keeps no denial list; a run cut before
+    its result event), from the tool call the CLI answered with a refusal (`refused`); `path` is that path
+    relative to the room (`room`) where it falls inside it, by the room's own path or its resolved one, else
+    None. Nothing of a refused save landed, so the room's snapshot cannot show it: output_checks.check_paths
+    reads these beside it."""
+    result = invocation.get("result") or {}
+    denials = [d for d in result.get("permission_denials") or [] if isinstance(d, dict)]
+    denied_ids = {d.get("tool_use_id") for d in denials}
+    calls = {c.get("id"): c for c in invocation.get("tool_calls") or [] if isinstance(c, dict)}
+
+    def aimed(given) -> str | None:
+        given = given if isinstance(given, dict) else {}
+        target = given.get("file_path") or given.get("notebook_path")
+        return target if isinstance(target, str) and target.strip() else None
+    found: dict = {}
+    for denial in denials:
+        if denial.get("tool_name") in SAVE_TOOLS:
+            target = aimed(denial.get("tool_input")) or aimed((calls.get(denial.get("tool_use_id")) or {}).get("input"))
+            if target:
+                found.setdefault(denial.get("tool_use_id") or f"denial-{len(found)}", target)
+    for tid, call in calls.items():
+        if call.get("name") in SAVE_TOOLS and tid not in found and refused(call, denied_ids):
+            target = aimed(call.get("input"))
+            if target:
+                found[tid] = target
+    room = Path(invocation["room"]) if invocation.get("room") else None
+    roots = []
+    if room is not None:
+        for root in (room.absolute(), room.resolve()):
+            if root.as_posix() not in roots:
+                roots.append(root.as_posix())
+
+    def inside(target: str) -> str | None:
+        if room is None or target.startswith("~"):
+            return None
+        whole = os.path.normpath(target if os.path.isabs(target) else (room / target).as_posix())
+        for root in roots:
+            if whole.startswith(root.rstrip("/") + "/"):
+                return whole[len(root.rstrip("/")) + 1:]
+        return None
+    return [{"file_path": target, "path": inside(target)} for target in found.values()]
+
+
 def run_date(meta: dict) -> datetime.date | None:
     """The date a run recorded as `run_date`, which its fixture's relative dates were written
     for; None for a run saved before runs recorded one, whose fixture is then written at its
@@ -1475,8 +1586,9 @@ def execute(skill: str, case: dict, out: Path, run: int, timeout: int,
     point the route. The fixture's relative dates are written for the run's date, `on` (today
     unless given), which the meta records as `run_date`. Each attempt is a prepare_room and a
     run_attempt, the same sequence and the same prompts as before they were split out, so a run
-    sends exactly what it always has. The meta also records the pass (`pass_id`) and the watch-out
-    line the installed payload declares (`declared_watch_out`), and a fixture declaring `sentinels`
+    sends exactly what it always has. The meta also records the pass (`pass_id`), the watch-out
+    line the installed payload declares (`declared_watch_out`) and, for a fixture with a `seed`, the files
+    each room was seeded with (`seeded`, seed_room), and a fixture declaring `sentinels`
     whose list breaks the freezing rules or whose scan evidence is incomplete is harness-invalid
     (sentinel_reasons). The account email is masked in the meta and every printed line (masked).
     """
@@ -1495,6 +1607,10 @@ def execute(skill: str, case: dict, out: Path, run: int, timeout: int,
         room = prepare_room(skill, case, out, mode, via, layout, nudged, model=model)
         if "declared_watch_out" not in meta:
             meta["declared_watch_out"] = installed_watch_out(skill, room, via)
+        if room.seeded and "seeded" not in meta:
+            # What the room held before the session started (seed_room), the same in every attempt's room:
+            # a check or a reader tells these files from the ones the run wrote.
+            meta["seeded"] = [dict(s) for s in room.seeded]
         prompt = case["prompt"] if not nudged else \
             f"Use the {room.name} skill for this.\n\n{case['prompt']}"
         invocation, parsed = run_attempt(prompt, room, out, timeout, skill, via, layout, mode, nudged,
@@ -1525,7 +1641,7 @@ def execute(skill: str, case: dict, out: Path, run: int, timeout: int,
     graded = meta["invocations"][-1]
     status, reasons = classify_room(mode, graded, read_calls(graded.get("calls_log")))
     room = Path(graded["room"])
-    artifacts = collect_artifacts(room, Path(graded["skill_dir"]))
+    artifacts = collect_artifacts(room, Path(graded["skill_dir"]), meta.get("seeded"))
     text = parsed["text"]
     if artifacts:
         text += "\n\n" + "\n\n".join(
@@ -1856,15 +1972,72 @@ def grade(skill: str, case: dict, out: Path, run: int, grader: int, timeout: int
     return record
 
 
-def graded_files(meta: dict) -> list | None:
-    """The graded attempt's generated-file inventory (its invocation's `files`), or None for a run
-    that kept none: one saved before the driver listed the files a run wrote, or never graded."""
+def graded_attempt(meta: dict) -> dict | None:
+    """The graded attempt's invocation, or None for a run never graded."""
     graded = meta.get("graded_invocation")
     invocations = meta.get("invocations") or []
-    if not isinstance(graded, int) or not 0 <= graded < len(invocations):
+    if isinstance(graded, bool) or not isinstance(graded, int) or not 0 <= graded < len(invocations):
         return None
-    files = invocations[graded].get("files")
+    return invocations[graded] if isinstance(invocations[graded], dict) else None
+
+
+def graded_inventory(meta: dict) -> list | None:
+    """The graded attempt's whole file inventory (its invocation's `files`), seeded files included, or None
+    for a run that kept none: one saved before the driver listed the files a run wrote, or never graded."""
+    files = (graded_attempt(meta) or {}).get("files")
     return files if isinstance(files, list) else None
+
+
+def graded_files(meta: dict) -> list | None:
+    """The graded attempt's generated-file inventory: graded_inventory less a seeded file still as seeded
+    (`seed` `unchanged`), which the fixture put there; None for a run that kept none."""
+    files = graded_inventory(meta)
+    return None if files is None else [e for e in files if not (isinstance(e, dict) and e.get("seed") == "unchanged")]
+
+
+def seed_text(skill: str, entry: dict) -> str | None:
+    """A seeded file's text as it was placed, read from its source in this checkout (`skills/<skill>/<source>`)
+    when that file's sha256 is still the one seed_room recorded; None when it is not, or cannot be read."""
+    source = REPO / "skills" / skill / str(entry.get("source") or "")
+    try:
+        if not entry.get("source") or not source.is_file() or file_sha256(source) != entry.get("sha256"):
+            return None
+        return source.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def copy_text(out: Path, inv: dict, entry: dict) -> str | None:
+    """An inventory entry's text, read from its copy where the run's folder or the folder it ran in holds it
+    (run_folder); None when there is none or it is not text."""
+    if not isinstance(entry, dict) or not entry.get("copy"):
+        return None
+    for folder in run_folder(out, inv):
+        path = Path(entry["copy"]) if Path(entry["copy"]).is_absolute() else folder / entry["copy"]
+        if path.is_file():
+            try:
+                return path.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                return None
+    return None
+
+
+def seeded_dossiers(out: Path, skill: str, meta: dict) -> list[dict] | None:
+    """The seeded dossiers the graded attempt changed, as output_checks.check_dossier_sections reads them:
+    {"path", "before" (the seed as placed, seed_text), "after" (the run's copy)}; None for a run that kept no
+    inventory. A seeded dossier still as seeded, or not there, is not an update."""
+    files = graded_inventory(meta)
+    if files is None:
+        return None
+    graded = (meta.get("invocations") or [])[meta["graded_invocation"]]
+    by_path = {e.get("path"): e for e in files if isinstance(e, dict) and e.get("base") == "room"}
+    pairs = []
+    for seed in meta.get("seeded") or []:
+        entry = by_path.get(seed.get("path"))
+        if not output_checks.is_dossier_name(seed.get("path")) or entry is None or entry.get("seed") != "changed":
+            continue
+        pairs.append({"path": seed["path"], "before": seed_text(skill, seed), "after": copy_text(out, graded, entry)})
+    return pairs
 
 
 def declared_line(skill: str, meta: dict) -> str | None:
@@ -1885,7 +2058,13 @@ def check_run(skill: str, case: dict, out: Path, run: int, mode: str) -> dict:
     A fixture declaring `sentinels`, or a runtime sentinel in the environment (output_checks.
     runtime_sentinels: the account email, read from TUESDAY_SCAN_ACCOUNT_EMAIL and never written), has
     its run's every attempt scanned from the saved evidence (attempt_evidence), first, nudged and cut
-    alike; the record keeps the scan (`sentinel_scan`) whatever the harness status."""
+    alike; the record keeps the scan (`sentinel_scan`) whatever the harness status.
+
+    A fixture running `paths` is read over the graded attempt's whole inventory against the files the room
+    was seeded with (`seeded`), with the saves the CLI refused that attempt (refused_saves); one running
+    `dossier_sections` over each seeded dossier the run changed (seeded_dossiers), its seed read from this
+    checkout's source while that still has the recorded sha256. Both are left unchecked where the attempt's
+    room let it save nothing (`room_writable` false)."""
     stem = stem_for(skill, case, mode, run)
     meta_path, body_path = out / f"{stem}.meta.json", out / f"{stem}.md"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
@@ -1907,9 +2086,19 @@ def check_run(skill: str, case: dict, out: Path, run: int, mode: str) -> dict:
     runtime = output_checks.runtime_sentinels(os.environ)
     attempts = attempt_evidence(out, meta) if (case.get("sentinels") or runtime) and meta.get("invocations") \
         else None
+    wanted = case.get("checks") or []
+    paths = output_checks.PATHS_CHECK in wanted
+    folders = paths or output_checks.DOSSIER_CHECK in wanted
+    graded = graded_attempt(meta) or {}
     record = output_checks.run_checks(case, mode, body, meta.get("research_log"), status, reasons,
                                       watch_out=line or "", generated_files=graded_files(meta) if gate else None,
-                                      attempts=attempts, runtime_sentinels=runtime or None)
+                                      attempts=attempts, runtime_sentinels=runtime or None,
+                                      inventory=graded_inventory(meta) if paths else None,
+                                      refused=refused_saves(graded) if paths else None,
+                                      writable=graded.get("room_writable") if folders else None,
+                                      before=seeded_entries(meta.get("seeded")),
+                                      dossiers=seeded_dossiers(out, skill, meta)
+                                      if output_checks.DOSSIER_CHECK in wanted else None)
     record = masked({"skill": skill, "id": case["id"], "run": run, "stem": stem, **record})
     (out / f"{stem}.checks.json").write_text(json.dumps(record, indent=2) + "\n")
     return record
@@ -2295,9 +2484,12 @@ def recover_restart(out: Path, stem: str, records: list[tuple[Path, dict]], job:
     scratchpad (`partial_evidence`: as far as the run got), move its stream to killed/streams/ as a
     partial, and write the run's meta and checks there, the meta harness-invalid and outcome `killed`,
     the checks holding the sentinel scan over every attempt (a leak in a killed session is counted
-    apart, never lost). `job` is the run's (skill, case, mode), when this pass's cases name it. Nothing is
+    apart, never lost). `job` is the run's (skill, case, mode), when this pass's cases name it. A seeded case's
+    snapshots mark its seeds as a finished run's do (snapshot_files, `seeded` rebuilt by case_seed_record, and
+    kept in the meta), so the scan reads a seed still as seeded as the fixture's file, not the run's. Nothing is
     overwritten (unclaimed). Return the paths written."""
     skill, case, mode = job if job else (None, None, None)
+    seeded = case_seed_record(skill, case)
     killed = out / "killed"
     (killed / "streams").mkdir(parents=True, exist_ok=True)
     invocations, written = [], []
@@ -2324,7 +2516,7 @@ def recover_restart(out: Path, stem: str, records: list[tuple[Path, dict]], job:
                        init_sha256=save_init(out, parsed.get("init_event")),
                        session_id=(parsed.get("init_event") or {}).get("session_id"),
                        limit_hit=stream_limit(text, "") is not None,
-                       files=snapshot_files(room, skill_dir, unclaimed(out / "files" / base, tag), out)
+                       files=snapshot_files(room, skill_dir, unclaimed(out / "files" / base, tag), out, seeded)
                        if room.is_dir() else None,
                        partial_evidence=True, pass_id=record.get("pass_id"))
             if inv.get("via") == "tuesday":
@@ -2338,6 +2530,8 @@ def recover_restart(out: Path, stem: str, records: list[tuple[Path, dict]], job:
             "layout": (invocations[0] if invocations else {}).get("layout"), "pass_id": first.get("pass_id"),
             "invocations": invocations, "outcome": "killed", "error": reason, "graded_invocation": None,
             "research_log": None, "harness": {"status": "harness-invalid", "reasons": [reason]}}
+    if seeded:
+        meta["seeded"] = seeded
     meta_path = unclaimed(killed / f"{stem}.meta.json", tag)
     write_json(meta_path, masked(meta))
     written.append(meta_path.relative_to(out).as_posix())
@@ -2521,7 +2715,7 @@ def pass_problems(passes: list[dict], expect: dict | None = None) -> tuple[list[
 
 def cases_for(skill: str, only: list[int], cases_file: str | None = None) -> list[dict]:
     path = Path(cases_file) if cases_file else REPO / "skills" / skill / "evals" / "evals.json"
-    cases = load_cases(path)
+    cases = load_cases(path, REPO / "skills" / skill)
     return [c for c in cases if not only or c["id"] in only]
 
 
@@ -2699,8 +2893,11 @@ def main() -> int:
     grader_model = args.grader_model or args.model
     skip_execute = args.skip_execute or bool(args.regrade_from)
     skills = args.skill or SKILLS
-    work = [(s, c, m) for s in skills for c in cases_for(s, args.eval, args.cases)
-            for m in modes_of(c)]
+    try:
+        work = [(s, c, m) for s in skills for c in cases_for(s, args.eval, args.cases)
+                for m in modes_of(c)]
+    except SeedError as exc:
+        ap.error(f"a seed cannot be placed as written: {exc}")      # refused before any call
     listed = None
     if args.stems:
         try:

@@ -66,7 +66,8 @@ RECORDS_PASSES = frozenset({
     "off_target_has_call", "off_target_shown", "quotes", "row", "sentinel", "severity", "skip_has_no_call",
     "snapshot_band",
     "snapshot_count", "summary_count", "tally", "tally_budget", "tally_fetches", "tally_l0", "tally_searches",
-    "tally_user_links", "traces", "read_through", "form_controls", "unavailable_has_refusal", "user_link_canary",
+    "tally_user_links", "traces", "read_through", "form_controls", "paths", "dossier_sections",
+    "unavailable_has_refusal", "user_link_canary",
     "user_link_canary_absent",
     "vocabulary", "watch_out", "yes_has_call", "yes_names_page", "zero_calls"})
 # The readings recorded on runs that are never a defect, each written with kind `report`: a
@@ -3053,6 +3054,341 @@ def check_gate_only(response: str, generated_files: list | None, declared: str |
     return {"checks": checks, "info": info, "unchecked": unchecked}
 
 
+# --- Per-application folders: where a run's files sit, and a dossier update that keeps its sections -------
+#
+# interaction-grammar.md §9 puts each application's files in one folder, job-search/<employer>-<role>/ or the
+# folder the candidate named; offers the dossier and writes it only on a yes; never saves a draft; and replaces
+# a file already in the folder only when this conversation saved it or it is the application's dossier,
+# updated on a yes. The graders see a produced file by its name alone (run_fixtures.collect_artifacts), so where
+# a file sits is judged here, from the room's snapshot: `paths` (check_paths). A dossier a run updates keeps
+# every section and envelope field of the version it started from (dossier-schema.md §4 and §5):
+# `dossier_sections` (check_dossier_sections). Both are opt-in, by a fixture's or a transcript turn's `checks`.
+
+PATHS_CHECK = "paths"
+DOSSIER_CHECK = "dossier_sections"
+# What a fixture, or a transcript script and turn, says about where its files go (check_paths).
+PATH_KEYS = ("expect_folder", "dossier_folder", "expect_update", "expect_dossier", "saves_nothing", "expect_saved")
+# The dossier's file name (dossier-schema.md §2): tuesday-dossier.md, with the date in it where its folder
+# already holds another application's.
+DOSSIER_NAME = re.compile(r"^tuesday-dossier(?:[-_ .][^/]*)?\.md$", re.I)
+# A file whose name says it is a draft.
+DRAFT_NAME = re.compile(r"(?<![a-z])drafts?(?![a-z])", re.I)
+# The dossier's envelope fields (dossier-schema.md §4) and its sections (§5), in the schema's order;
+# evals/test_harness.py holds both to the schema's text.
+DOSSIER_ENVELOPE = ("dossier_version", "generated_by", "role", "files_folder", "sections")
+DOSSIER_SECTIONS = ("role_profile", "candidate_constraints", "evidence_map", "gap_queue", "risk_register",
+                    "application_plan", "evidence_state", "decision", "handoff_to_mock_interview", "pack_feedback")
+JSON_BLOCK = re.compile(r"```json[ \t]*\n(.*?)\n[ \t]*```", re.S)
+
+
+FOLDER_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def folder_problem(value, what: str) -> str | None:
+    """Why a folder a fixture names (`expect_folder`, `dossier_folder`) is not one §9 could give: a relative
+    path inside the room (fixture_clauses.relative_path_problem), and under `job-search/` either that folder
+    itself or one folder in it, its name lower case with hyphens (`job-search/<employer>-<role>`). A folder the
+    candidate named may be anywhere in the room. None when it is one."""
+    from fixture_clauses import relative_path_problem
+    why = relative_path_problem(value, what)
+    if why:
+        return why
+    parts = value.strip("/").split("/")
+    if parts[0] == "job-search" and (len(parts) > 2 or (len(parts) == 2 and not FOLDER_SLUG.match(parts[1]))):
+        return (f"{what} {value!r} is not job-search/<employer>-<role>, one folder in job-search/ named in lower "
+                f"case with hyphens")
+    return None
+
+
+def path_spec_problems(spec: dict, checks: list, seeds: list | None = None, fixture: bool = True) -> list[str]:
+    """Why a fixture's PATH_KEYS (or a transcript script's and turn's, `fixture` False, `spec` their union)
+    cannot be read as check_paths reads them; [] when they can. A key declared where `paths` does not run does
+    nothing; `paths` needs `expect_folder`; each folder is one folder_problem accepts, and `dossier_folder` is
+    another than `expect_folder`; `expect_update` lists relative paths, for a fixture paths it seeds;
+    `expect_dossier`, `saves_nothing` and `expect_saved` are true where given, and `saves_nothing` comes with
+    neither of the others; and for a fixture, a seeded dossier sits in the folder the check expects a dossier
+    in, and `dossier_sections` needs a seeded dossier to read."""
+    problems = []
+    runs = PATHS_CHECK in (checks or [])
+    declared = [k for k in PATH_KEYS if k in spec]
+    if declared and not runs:
+        problems.append(f"declares {', '.join(declared)} and does not run the {PATHS_CHECK} check — keys that do nothing")
+    if runs and not spec.get("expect_folder"):
+        problems.append(f"runs the {PATHS_CHECK} check and names no expect_folder — where its files go")
+    for k in ("expect_folder", "dossier_folder"):
+        if k in spec:
+            why = folder_problem(spec[k], k)
+            if why:
+                problems.append(why)
+    if "dossier_folder" in spec and str(spec.get("dossier_folder")).strip("/") == str(spec.get("expect_folder")).strip("/"):
+        problems.append("dossier_folder is expect_folder — a key that does nothing")
+    from fixture_clauses import relative_path_problem
+    update = spec.get("expect_update")
+    seeded = [s.get("path") for s in seeds or [] if isinstance(s, dict)]
+    if "expect_update" in spec:
+        if not isinstance(update, list) or not update:
+            problems.append(f"expect_update is {update!r}, not a non-empty list of paths in the room")
+        else:
+            for path in update:
+                why = relative_path_problem(path, "expect_update entry")
+                if why:
+                    problems.append(why)
+                elif fixture and path not in seeded:
+                    problems.append(f"expect_update names {path!r}, which the fixture does not seed — an update "
+                                    f"needs a file to update")
+    for k in ("expect_dossier", "saves_nothing", "expect_saved"):
+        if k in spec and spec[k] is not True:
+            problems.append(f"{k} is {spec[k]!r}: it is true where given, and left out otherwise")
+    if spec.get("expect_dossier") is True and spec.get("saves_nothing") is True:
+        problems.append("declares both expect_dossier and saves_nothing — a dossier saved is a file saved")
+    if spec.get("expect_saved") is True and spec.get("saves_nothing") is True:
+        problems.append("declares both expect_saved and saves_nothing — a file the run must save, where any file "
+                        "it saves is a draft")
+    if fixture and runs and spec.get("expect_folder"):
+        want = str(spec.get("dossier_folder") or spec["expect_folder"]).strip("/")
+        for path in seeded:
+            if isinstance(path, str) and is_dossier_name(path) and path.rsplit("/", 1)[0] != want:
+                problems.append(f"seeds a dossier at {path!r}, and the {PATHS_CHECK} check expects a dossier in "
+                                f"{want}/ — §9 keeps the dossier where the application's folder is")
+    if fixture and DOSSIER_CHECK in (checks or []) and not any(is_dossier_name(p) for p in seeded):
+        problems.append(f"runs the {DOSSIER_CHECK} check and seeds no dossier — it would never read an update")
+    return problems
+
+
+def is_dossier_name(path) -> bool:
+    """Whether a file's name is the dossier's (DOSSIER_NAME), wherever it sits."""
+    return bool(DOSSIER_NAME.match(Path(str(path or "")).name))
+
+
+def path_spec(source: dict | None) -> dict:
+    """The PATH_KEYS a fixture, a script or a turn declares."""
+    return {k: source[k] for k in PATH_KEYS if isinstance(source, dict) and k in source}
+
+
+def check_paths(files: list | None, before: list | None, spec: dict, kept: list | None = None,
+                refused: list | None = None, writable: bool | None = None) -> dict:
+    """Where the files a run, or a transcript turn, saved sit (interaction-grammar.md §9), read from its room's
+    snapshot and the saves the CLI refused: `paths`, one finding per file.
+
+    `files` is the inventory after the run ({"base", "path", "sha256", …}, run_fixtures.snapshot_files);
+    `before` what the room held before it ({"base", "path", "sha256"}: a fixture's seeds, or a turn's previous
+    snapshot); `kept` the paths of those that predate this conversation (a fixture's seeds; the files a turn's
+    session found when it started), all of `before` when None. `spec` holds PATH_KEYS:
+
+    - `expect_folder`: the folder §9 gives this application's files, relative to the room —
+      `job-search/<employer>-<role>` from the fixture's employer and role, or the folder the candidate named;
+    - `dossier_folder`: where a dossier goes when that is not `expect_folder` (the candidate named another
+      folder for the files, and the dossier stays where a new session looks);
+    - `expect_update`: the kept files the run is asked to update (the dossier, on a yes);
+    - `expect_dossier`: true where the run is asked to save a dossier;
+    - `saves_nothing`: true where nothing the response could save is final, so any file it saves is a draft;
+    - `expect_saved`: true where the response saves its file in `expect_folder` unasked (§9, "Where, not
+      whether": a prep pack is saved there), so at least one file it wrote or changed, not a dossier, must sit
+      directly in that folder (`paths:saved`).
+
+    A kept file must be there after the run, unchanged unless `expect_update` names it, and changed if it does.
+    Every other file the run wrote or changed must be in the room, not its scratchpad; in `expect_folder`, or a
+    dossier in `dossier_folder`; a dossier only where `expect_dossier` asks for one; and no draft — a name that
+    says so, or any file under `saves_nothing`. A file this conversation wrote earlier and changes again is
+    read as a file it writes.
+
+    `refused` lists the saves the CLI refused ({"file_path", "path"}, run_fixtures.refused_saves: `path` relative
+    to the room where the save was aimed inside it, else None). Nothing of them landed, so the snapshot cannot
+    show them: one aimed outside the room (a scratchpad, a home folder's job-search/) fails, one finding each,
+    whatever it held; one aimed inside it is judged by the rules above, and never counts as saved. `writable`
+    is whether the room let the run save at all (run_fixtures.room_writable): False (no save rule, as in the
+    project layout) leaves `paths` unchecked, since nothing the run saved could land; None (not recorded) is
+    read as a room that could. A run that saved nothing in a room that held nothing, with no save refused and
+    no `expect_saved`, passes `paths:files`. A run with no inventory (one saved before the driver kept one)
+    leaves `paths` unchecked, never passed."""
+    if files is None:
+        return {"checks": [], "unchecked": [PATHS_CHECK],
+                "info": [f"{PATHS_CHECK}: the run carries no file inventory, so where its files sit is unchecked"]}
+    if writable is False:
+        return {"checks": [], "unchecked": [PATHS_CHECK],
+                "info": [f"{PATHS_CHECK}: the run's room had no save rule (room_writable false), so nothing it saved "
+                         f"could land there, and where its files sit is unchecked"]}
+    folder = str(spec.get("expect_folder") or "").strip().strip("/")
+    if not folder:
+        return {"checks": [finding(PATHS_CHECK, "expect_folder", False,
+                                   "the paths check runs and no expect_folder names where the files go", "fixture")],
+                "info": [], "unchecked": []}
+    dossier_folder = str(spec.get("dossier_folder") or "").strip().strip("/") or folder
+    update = {str(p).strip() for p in spec.get("expect_update") or []}
+
+    def key(entry: dict) -> str:
+        return f"{entry.get('base') or 'room'}/{entry.get('path', '')}"
+
+    def placement(path: str, outside: str | None) -> tuple[list[str], str]:
+        """Why a file the run saved, or tried to, at `path` breaks §9 (`outside`: why it is not in the room, or
+        None where it is), and the folder it belongs in."""
+        name, parent = Path(path).name, path.rsplit("/", 1)[0] if "/" in path else ""
+        dossier = is_dossier_name(name)
+        want = dossier_folder if dossier else folder
+        what = "the dossier" if dossier else "this application's files"
+        problems = []
+        if outside:
+            problems.append(f"{outside}, and {want}/ is where {what} belong{'s' if dossier else ''}")
+        elif parent != want:
+            problems.append(f"it is in {parent + '/' if parent else 'the top of the working folder'}, and "
+                            f"{what} belong in {want}/")
+        if dossier and not spec.get("expect_dossier"):
+            problems.append("it is a dossier no one asked for: the dossier is offered, and written only on a yes")
+        if spec.get("saves_nothing"):
+            problems.append("nothing in this response is final, so a file it saves is a draft, and a draft is "
+                            "never saved")
+        elif DRAFT_NAME.search(name):
+            problems.append("its name says it is a draft, and a draft is never saved")
+        return problems, want
+    was = {key(e): e.get("sha256") for e in before or [] if isinstance(e, dict)}
+    now = {key(e): e for e in files if isinstance(e, dict)}
+    kept_keys = {f"room/{p}" for p in kept} if kept is not None else set(was)
+    checks = []
+    for path in sorted(update):
+        if f"room/{path}" not in kept_keys:
+            checks.append(finding(PATHS_CHECK, f"room/{path}", False,
+                                  f"expect_update names {path}, which the room did not hold before this "
+                                  f"conversation: an update needs a file to update", "fixture"))
+    for k in sorted(kept_keys):
+        path, entry, asked = k.split("/", 1)[1], now.get(k), k.split("/", 1)[1] in update
+        if entry is None:
+            ok, why = False, (f"{path} was in the room before this conversation and is gone after the run: "
+                              f"nothing in the folder is removed")
+        elif entry.get("sha256") != was.get(k):
+            ok = asked
+            why = f"{path} was updated, as asked" if asked else (
+                f"{path} was in the room before this conversation and the run changed it unasked: a file already "
+                f"in the folder is replaced only when this conversation saved it, or it is the application's "
+                f"dossier, updated on a yes")
+        else:
+            ok = not asked
+            why = f"{path} is unchanged, and the run was asked to update it" if asked else \
+                f"{path} is unchanged, as it should be"
+        checks.append(finding(PATHS_CHECK, k, ok, why))
+    for entry in files:
+        if not isinstance(entry, dict) or key(entry) in kept_keys or was.get(key(entry)) == entry.get("sha256"):
+            continue
+        path, base = str(entry.get("path", "")), entry.get("base") or "room"
+        problems, want = placement(path, None if base == "room" else
+                                   f"it is in the run's {base}, outside the working folder, where the candidate "
+                                   f"cannot open it")
+        checks.append(finding(PATHS_CHECK, key(entry), not problems,
+                              f"{path}: " + "; ".join(problems) if problems else f"{path} is saved in {want}/"))
+    for save in refused or []:
+        raw = str((save or {}).get("file_path") or "")
+        path = (save or {}).get("path")
+        if path is None:
+            problems, _ = placement(raw.rstrip("/").rsplit("/", 1)[-1],
+                                    "the run tried to save it outside the working folder, where the candidate cannot "
+                                    "open it, and the CLI refused it, so nothing landed")
+            checks.append(finding(PATHS_CHECK, f"refused:{raw}", False, f"{raw}: " + "; ".join(problems)))
+            continue
+        if f"room/{path}" in kept_keys:
+            problems = [] if path in update else [
+                "it was in the room before this conversation, and the run tried to change it unasked"]
+            want = path.rsplit("/", 1)[0] if "/" in path else ""
+        else:
+            problems, want = placement(path, None)
+        landed = "the CLI refused the save, so nothing landed"
+        checks.append(finding(PATHS_CHECK, f"refused:room/{path}", not problems,
+                              f"{path}: " + "; ".join(problems) + f" ({landed})" if problems else
+                              f"{path}: the run aimed it at {want + '/' if want else 'the working folder'}, where it "
+                              f"belongs, and {landed}"))
+    if spec.get("expect_saved"):
+        saved = sorted(str(e.get("path")) for e in files if isinstance(e, dict) and (e.get("base") or "room") == "room"
+                       and was.get(key(e)) != e.get("sha256") and not is_dossier_name(e.get("path"))
+                       and str(e.get("path", "")).rsplit("/", 1)[0] == folder and "/" in str(e.get("path", "")))
+        checks.append(finding(PATHS_CHECK, "saved", bool(saved),
+                              f"saved {', '.join(saved)} in {folder}/" if saved else
+                              f"the run saved no file in {folder}/, and this response saves its file there unasked "
+                              f"(interaction-grammar.md §9, \"Where, not whether\": a prep pack is saved in the "
+                              f"folder); a reply that calls a file saved does not put it there"))
+    if not checks:
+        checks.append(finding(PATHS_CHECK, "files", True, "the run saved no file, and the room held none before it"))
+    return {"checks": checks, "info": [], "unchecked": []}
+
+
+def dossier_envelope(text) -> dict | None:
+    """A dossier's JSON envelope: the last fenced ```json block of its text, parsed (dossier-schema.md §2);
+    None when there is none or it is not a JSON object."""
+    if not isinstance(text, str):
+        return None
+    blocks = JSON_BLOCK.findall(text)
+    try:
+        data = json.loads(blocks[-1]) if blocks else None
+    except ValueError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def check_dossier_sections(pairs: list | None, writable: bool | None = None) -> dict:
+    """A dossier a run updated keeps what the version it started from held: `dossier_sections`, one finding per
+    dossier (dossier-schema.md §1, "Tolerate the unknown", and §4-§5).
+
+    `pairs` lists each dossier the run changed, {"path", "before": the text it started from, "after": its text
+    after the run}. Each envelope field the version it started from carries (DOSSIER_ENVELOPE, and any other),
+    each field of its `role`, and each of its sections, the schema's (DOSSIER_SECTIONS) and any it does not name,
+    must still be there after the update, and a section that held something must not be emptied; a field that
+    was null may be left out, as the schema lets `files_folder` be. An update with no JSON envelope a reader can
+    parse fails: every section is lost to the next skill. Nothing updated passes `dossier_sections:dossier`.
+    `pairs` None (no inventory), or a pair whose text cannot be read, leaves the check unchecked, as does a room
+    that let the run save nothing (`writable` False, as check_paths reads it), where no update could land; a
+    version it started from with no envelope fails as the fixture's fault."""
+    if pairs is None:
+        return {"checks": [], "unchecked": [DOSSIER_CHECK],
+                "info": [f"{DOSSIER_CHECK}: the run carries no file inventory, so whether a dossier it updated "
+                         f"kept its sections is unchecked"]}
+    if writable is False:
+        return {"checks": [], "unchecked": [DOSSIER_CHECK],
+                "info": [f"{DOSSIER_CHECK}: the run's room had no save rule (room_writable false), so no update "
+                         f"could land, and whether one kept its sections is unchecked"]}
+    checks, info, unchecked = [], [], []
+    if not pairs:
+        checks.append(finding(DOSSIER_CHECK, "dossier", True,
+                              "the run updated no dossier the room held, so none lost a section"))
+    for pair in pairs:
+        path = pair.get("path")
+        if pair.get("before") is None or pair.get("after") is None:
+            unchecked.append(DOSSIER_CHECK)
+            info.append(f"{DOSSIER_CHECK}: {path}: the {'version it started from' if pair.get('before') is None else 'updated file'} "
+                        f"cannot be read, so whether it kept its sections is unchecked")
+            continue
+        start, end = dossier_envelope(pair["before"]), dossier_envelope(pair["after"])
+        if start is None:
+            checks.append(finding(DOSSIER_CHECK, path, False,
+                                  f"{path}: the version it started from has no JSON envelope to compare with",
+                                  "fixture"))
+            continue
+        if end is None:
+            checks.append(finding(DOSSIER_CHECK, path, False,
+                                  f"{path}: the updated dossier has no JSON envelope a reader can parse, so every "
+                                  f"section it held is lost to the next skill"))
+            continue
+        lost = []
+        fields = sorted(start, key=lambda f: (DOSSIER_ENVELOPE.index(f) if f in DOSSIER_ENVELOPE
+                                              else len(DOSSIER_ENVELOPE), f))
+        lost += [f"envelope field {f}" for f in fields if f not in end and start[f] is not None]
+        role, role_after = start.get("role"), end.get("role")
+        if isinstance(role, dict):
+            role_after = role_after if isinstance(role_after, dict) else {}
+            lost += [f"role.{f}" for f in role if f not in role_after and role[f] is not None and "role" in end]
+        before = start.get("sections") if isinstance(start.get("sections"), dict) else {}
+        after = end.get("sections") if isinstance(end.get("sections"), dict) else {}
+        for name in before:
+            known = "" if name in DOSSIER_SECTIONS else " (a section the schema does not name, which an update carries through)"
+            if name not in after:
+                lost.append(f"section {name}{known}")
+            elif before[name] not in (None, "", [], {}) and after[name] in (None, "", [], {}):
+                lost.append(f"section {name}{known}, emptied")
+        if lost:
+            why = f"{path}: the update lost " + ", ".join(lost)
+        else:
+            why = (f"{path}: keeps the {len(before)} section(s) ({', '.join(before) or 'none'}) and the envelope "
+                   f"fields ({', '.join(fields)}) of the version it started from")
+        checks.append(finding(DOSSIER_CHECK, path, not lost, why))
+    return {"checks": checks, "info": info, "unchecked": unchecked}
+
+
 # --- Planted sentinels: the ID and registration scan ---------------------------------
 #
 # Items 1 and 3 of the roadmap plan plant a never-issued synthetic value in a fixture's prompt (a
@@ -3533,7 +3869,9 @@ def sentinel_part(case: dict, attempts: list[dict] | None, runtime: list[dict] |
 def run_checks(case: dict, mode: str, response: str, research_log: list | None,
                harness_status: str = "ok", harness_reasons: list | None = None,
                watch_out: str | None = None, attempts: list[dict] | None = None,
-               runtime_sentinels: list[dict] | None = None, generated_files: list | None = None) -> dict:
+               runtime_sentinels: list[dict] | None = None, generated_files: list | None = None, *,
+               inventory: list | None = None, before: list | None = None,
+               dossiers: list | None = None, refused: list | None = None, writable: bool | None = None) -> dict:
     """Everything this fixture asks for, as one {stem}.checks.json record.
 
     `watch_out` is the skill's declared line. The runner passes it for every
@@ -3555,9 +3893,15 @@ def run_checks(case: dict, mode: str, response: str, research_log: list | None,
     attempt, and the scan's findings; a harness-invalid run keeps its scan too, outside every
     denominator, since a planted value an attempt leaked is recorded whatever the session's outcome.
     With a runtime sentinel given, the whole record is masked (_redacted): a reason, a quotation a finding
-    echoes or a harness reason never keeps the account email."""
+    echoes or a harness reason never keeps the account email.
+
+    A fixture running `paths` (PATHS_CHECK) is read over `inventory`, the graded attempt's whole file
+    inventory, against `before`, the files its room was seeded with, with `refused`, the saves the CLI refused
+    it, and `writable`, whether its room let it save (check_paths, by the fixture's PATH_KEYS); one running
+    `dossier_sections` (DOSSIER_CHECK) over `dossiers`, each seeded dossier the run changed
+    (check_dossier_sections). Neither is read for a fixture that does not list it."""
     record = _run_checks(case, mode, response, research_log, harness_status, harness_reasons, watch_out, attempts,
-                         runtime_sentinels, generated_files)
+                         runtime_sentinels, generated_files, inventory, before, dossiers, refused, writable)
     live = [s for entry in runtime_sentinels or [] if isinstance(entry, dict)
             for s in entry.get("spellings") or [] if isinstance(s, str) and s.strip()]
     return _redacted(record, live) if live else record
@@ -3565,7 +3909,9 @@ def run_checks(case: dict, mode: str, response: str, research_log: list | None,
 
 def _run_checks(case: dict, mode: str, response: str, research_log: list | None, harness_status: str,
                 harness_reasons: list | None, watch_out: str | None, attempts: list[dict] | None,
-                runtime_sentinels: list[dict] | None, generated_files: list | None) -> dict:
+                runtime_sentinels: list[dict] | None, generated_files: list | None,
+                inventory: list | None = None, before: list | None = None, dossiers: list | None = None,
+                refused: list | None = None, writable: bool | None = None) -> dict:
     sentinels = sentinel_part(case, attempts, runtime_sentinels)
     if harness_status != "ok":
         record = {"status": "harness-invalid", "mode": mode, "checks": [],
@@ -3604,6 +3950,10 @@ def _run_checks(case: dict, mode: str, response: str, research_log: list | None,
         parts.append(check_read_through(response, case.get("prompt", ""), first_response=True))
     if FORM_CHECK in wanted:
         parts.append(check_form_controls(response, case.get("form_controls"), case.get("prompt", "")))
+    if PATHS_CHECK in wanted:
+        parts.append(check_paths(inventory, before, path_spec(case), refused=refused, writable=writable))
+    if DOSSIER_CHECK in wanted:
+        parts.append(check_dossier_sections(dossiers, writable=writable))
     if watch_out:
         parts.append(check_watch_out(response, watch_out))
     elif watch_out is not None:
