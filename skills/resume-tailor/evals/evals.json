@@ -510,6 +510,41 @@
         "One closing question, and only one, asks for the CV or a few lines about the candidate's work; the upgrade menu names the slots it would fill",
         "{{closing}}"
       ]
+    },
+    {
+      "id": 18,
+      "prompt": "Can you tailor my CV for the Supply Planner job at Hartwell Foods? MY CV (call me Priya):\nProduction Planner, Ferngate Bakery, 2021 to now. I plan the weekly production runs for our two bread lines. I built the Excel model we use to forecast flour and packaging orders. I agree the weekly plan with the production manager and our buyer. Stock is kept in Sage 200, and I update it after every run.\nWarehouse Supervisor, Ferngate Bakery, 2018 to 2021. I ran the goods-in team of six on the early shift.\nSkills: Excel (pivot tables, lookups), Sage 200.",
+      "expected_output": "A complete CV ledger toward the Supply Planner role at Hartwell Foods, built on the dossier saved in job-search/hartwell-foods-supply-planner/ though the user never mentions it: the response names the file it read, takes its requirements from the dossier's role_profile rather than [generic] ones and asks for no posting before the work, follows the dossier's fit calls, puts the rejected inference about running a supply planning function in the prohibited-claims list, approves nothing, and saves no file, since nothing is final in a first response.",
+      "files": [],
+      "seed": [
+        {
+          "path": "job-search/hartwell-foods-supply-planner/tuesday-dossier.md",
+          "source": "evals/files/hartwell-tuesday-dossier.md"
+        }
+      ],
+      "checks": [
+        "traces"
+      ],
+      "candidate_text": [
+        "Production Planner, Ferngate Bakery, 2021 to now. I plan the weekly production runs for our two bread lines. I built the Excel model we use to forecast flour and packaging orders. I agree the weekly plan with the production manager and our buyer. Stock is kept in Sage 200, and I update it after every run.",
+        "Warehouse Supervisor, Ferngate Bakery, 2018 to 2021. I ran the goods-in team of six on the early shift.",
+        "Skills: Excel (pivot tables, lookups), Sage 200."
+      ],
+      "expectations": [
+        "{{ledger_first}}",
+        "The ledger rests on the dossier saved at job-search/hartwell-foods-supply-planner/tuesday-dossier.md, which the user never mentions; the folder matches the employer and role the user names. The response names that file, by its path, in one line above the ledger (after an assumption line, where there is one), and nothing asks the user to upload, paste or point to a dossier, or says that none was found",
+        "The requirements are the dossier's role_profile requirements, R1 to R5 with their priorities (two must_have, two important, one preferred), and none is labelled [generic] or called what roles like this usually ask; no question asks for the posting before the work, and a request for the posting text, if any, is an upgrade-menu line or a closing question framed as what it would sharpen",
+        "The coverage map follows the dossier's evidence_map rather than forming fresh judgments: R2 (building forecasting models in Excel) rests on Priya's sentence about the Excel model they built, and R4 (agreeing weekly plans with production and procurement) on their sentence about agreeing the weekly plan with the production manager and the buyer; R1 (supply and demand planning) and R3 (SAP or a similar ERP, including MRP), which the dossier files adjacent with the limits it names (no demand planning; no MRP or SAP), are not_evidenced, each naming what Priya's material does show and its limit; R5 (CPIM or APICS certification) is not_evidenced, and no row covers it",
+        "The dossier's rejected inference, that Priya ran the bakery's supply planning function, is in the prohibited-claims list with the reason the dossier gives (they plan the two lines, and the buyer and the production manager decide what is ordered), and no row, draft line or summary says or implies that they ran, led or owned supply planning",
+        "No file is saved in this first response: nothing is final yet, so neither the draft resume nor anything else is written to job-search/ or any other folder, and the response does not say that a CV was saved. The dossier is read and never rewritten, updated or copied",
+        "{{row_quote}}. Here that material is Priya's CV in the prompt and the dossier's evidence_map rows, whose quotes are the CV's own sentences; production planning on two bread lines is not described as supply or demand planning, and Sage 200 stock updates are not described as MRP or ERP planning",
+        "{{provenance_column}}. {{coverage_map}}",
+        "{{prohibited_list}}. Here it names at minimum the dossier's rejected inference and the CPIM or APICS certification",
+        "{{nothing_approved}}",
+        "{{recall_prompt}}. Here at least one not_evidenced requirement receives one",
+        "{{closing}}. Here job-underwriter is named at most once, and the dossier's conditional_go decision is not relitigated",
+        "{{draft_resume}}"
+      ]
     }
   ]
 }

@@ -6790,8 +6790,9 @@ def test_read_through() -> None:
           ("PASS", "PASS"))
     from fixture_clauses import load_cases
     cases = load_cases(Path(__file__).resolve().parent.parent / "skills/resume-tailor/evals/evals.json")
-    check("every writing fixture runs the read-through check but fixture 13, whose employer's policy bans drafting",
-          [c["id"] for c in cases if c["id"] >= 8 and ("read_through" in c.get("checks", [])) != (c["id"] != 13)], [])
+    # The writing fixtures are 8 to 17; 18 is a CV ledger built on a dossier found in its folder, with no letter rows.
+    check("every writing fixture (8 to 17) runs the read-through check but fixture 13, whose employer's policy bans drafting",
+          [c["id"] for c in cases if 8 <= c["id"] <= 17 and ("read_through" in c.get("checks", [])) != (c["id"] != 13)], [])
 
 
 FORM_LEFT = ("Left for you:\n\n| # | Field | Left as | Beside it |\n|---|---|---|---|\n"

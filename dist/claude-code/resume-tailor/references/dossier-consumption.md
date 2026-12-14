@@ -8,6 +8,16 @@ The schema is `references/dossier-schema.md`, the mirrored canonical contract. T
 it reads and never writes. Writing back would need a new section and a version
 bump, and v0 has not earned one.
 
+## Finding it
+
+With no dossier in the conversation, look first in this application's folder
+under `job-search/`, as `references/interaction-grammar.md` §9 says: matched by
+the employer's and role's names, not their spelling. Name the file you read by
+its path, in one line above the ledger or the letter's rows, after the
+assumption line where there is one. Where its envelope holds a `files_folder`,
+the folder the candidate named for this application's files, a final copy is
+saved there rather than beside the dossier.
+
 ## What to read, and what it changes
 
 For a letter or an answer (`references/cover-letter-and-answers.md`), the same sections feed its claim inventory and its prohibited-claims list, and `resume_edits_pending_approval` feeds only a CV. What this file says of a ledger row holds for a letter's or an answer's row, and what it says of the resume being written holds for the letter or answers; where "the resume" is the candidate's own material, it still means that.

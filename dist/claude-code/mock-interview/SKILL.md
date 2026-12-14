@@ -34,7 +34,7 @@ Inventory every provided input against the contract below. Extract before you as
 
 Four special cases:
 
-- **`tuesday-dossier.md` in context or uploads.** Read `references/dossier-handoff.md` (its fields are `references/dossier-schema.md`'s) and consume it: `handoff_to_mock_interview` carries verified evidence, allowed strategies per weak area, the objection worth the deepest rehearsal, risks and employer questions for the reverse bank, and absolute `prohibited_claims`; `role_profile` satisfies the JD tier. A dossier sharpens the pack — it never gates it, and a pack built without one is still a complete pack.
+- **`tuesday-dossier.md` in context, uploads or `job-search/`.** Read `references/dossier-handoff.md` (its fields are `references/dossier-schema.md`'s) and consume it: `handoff_to_mock_interview` carries verified evidence, allowed strategies per weak area, the objection worth the deepest rehearsal, risks and employer questions for the reverse bank, and absolute `prohibited_claims`; `role_profile` satisfies the JD tier. A dossier sharpens the pack — it never gates it, and a pack built without one is still a complete pack.
 - **Government ID.** A passport, national ID, tax ID, social-security number or driver's license card, pasted or uploaded: don't repeat or use it or its number; say it isn't needed, and proceed. A license or registration, driving included, is evidence as stated: kind, issuer, class, status and expiry go in the gap-and-bridge language; its number goes in no research call and is never declined with the ID; checking it is the candidate's. A background check counts by stated status alone. Check content, not filename.
 - **Personality / working-style assessments.** Accept if offered; never solicit one. They feed only the delivery-coaching section (Step 3) under the guardrails below.
 - **Warning signs in an invite.** A demand to pay a fee or for equipment, or to deposit a cheque; bank, tax or government-ID details before an offer; or a hiring process run wholly by chat, named employer or not. Chat scheduling, a generic example or a negated demand is no sign. One paragraph opens the message and gives no other reason for doubt: it quotes the invite's own words exactly, from the user's message and never from an `ARGUMENTS:` summary of it, any account, card or ID number left out at an ellipsis (`IBAN ...`), warns once, names job-underwriter once as a check the candidate can ask for, and sends any check only through contact details the candidate finds; nothing later in the message or the pack repeats the warning. A complete pack follows, built on a stated assumption if the company or role is missing (`references/output-template.md`).
@@ -152,8 +152,6 @@ Degrade by proposing, assuming, genericizing or, last, dropping — always label
 - `references/dossier-handoff.md` — read when a dossier is present, and before offering to emit one
 - `references/evidence-conventions.md` (mirror)
 - `references/reframing-audit.md` (mirror)
-- `references/output-discipline.md` (mirror)
-- `references/interaction-grammar.md` (mirror)
-- `references/dossier-schema.md` (mirror)
+- `references/output-discipline.md`, `references/interaction-grammar.md`, `references/dossier-schema.md` (mirrors)
 - `references/citations.md` (mirror) — sources behind outside claims; quote nothing a `(cite C1)` entry does not hold
 - `references/rationale.md` — why the rules are shaped this way; not needed to follow them

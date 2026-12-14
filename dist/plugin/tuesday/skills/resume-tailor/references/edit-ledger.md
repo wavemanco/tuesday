@@ -131,6 +131,11 @@ approval` or `proposed`. It carries no row ID, marker or slot, it is the only
 version labelled final, and the message presenting it names the rows still
 `pending your approval` or `proposed` that no later row has replaced, and any slot still to fill in them.
 
+The clean copy shown in chat is also saved in the application's folder
+(`interaction-grammar.md` §9) as `cv-YYYY-MM-DD.md`, with the date it is saved,
+and the message presenting it names that path. Only the clean copy is saved; the
+draft resume never is.
+
 ## Recording approval
 
 Approval is per row and attaches to specific language, not to the idea behind it.

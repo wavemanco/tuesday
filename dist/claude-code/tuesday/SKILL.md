@@ -74,7 +74,9 @@ target, is not such a request: the last row answers it directly.
 ## 4. What holds across modules
 
 - Each module runs standalone from raw inputs. A `tuesday-dossier.md` is read if
-  present and an append is offered, but no module requires one.
+  present, in the conversation or in `job-search/`, and an append is offered, but
+  no module requires one. Where files are saved and found is
+  `references/interaction-grammar.md` section 9.
 - One module's output per turn, with that module's closing order and its own
   watch-out line.
 - Candidate-side only. An employer who wants to screen candidates is declined, with

@@ -6,7 +6,7 @@ The invariant that outranks everything here: **the dossier is an enhancer, never
 
 ## Reading it — the intake check
 
-At Step 0, check context and uploads for `tuesday-dossier.md` (or a pasted JSON envelope carrying `dossier_version`). If present, parse the envelope and consume the sections below. If the envelope's major version is higher than this skill knows (currently 1.x), say so plainly in the pack's Sources section and build standalone rather than guessing at renamed fields. Unrecognized sections are ignored, not errors — forward compatibility is the default posture.
+At Step 0, check context and uploads for `tuesday-dossier.md` (or a pasted JSON envelope carrying `dossier_version`), and, with none there, this application's folder under `job-search/`, as `references/interaction-grammar.md` §9 says: matched by the employer's and role's names, not their spelling, and named by its path in the pack's Sources. If present, parse the envelope and consume the sections below. If the envelope's major version is higher than this skill knows (currently 1.x), say so plainly in the pack's Sources section and build standalone rather than guessing at renamed fields. Unrecognized sections are ignored, not errors — forward compatibility is the default posture.
 
 What this skill reads, and what each section replaces:
 
@@ -19,6 +19,7 @@ What this skill reads, and what each section replaces:
 | `evidence_state` | Its `rejected_inferences` — claims the candidate already corrected — are entries in the prohibited list (template section 13), with the basis and honest form `references/question-rubric.md` gives them |
 | `risk_register` | Unresolved opportunity risks; feeds reverse questions alongside `opportunity_risks_to_validate` |
 | `decision` | Context only. A `no_go` is not this skill's business to relitigate — if the candidate is prepping anyway, prep them |
+| `files_folder` (envelope) | The folder the candidate named for this application's files: the pack is saved there, not beside the dossier (`references/output-template.md`, File conventions) |
 
 One writer per section: this skill **reads** job-underwriter's sections and never rewrites them. Corrections route to the owner — if rehearsal contradicts an evidence-map row, that belongs in `pack_feedback`, not in an edited row.
 
@@ -42,13 +43,13 @@ These are what a handoff actually buys. Each replaces guesswork with something t
 
 5. **`prohibited_claims` are hard guardrails on every guidance cell.** Absolute, and they beat every other label in this skill. No question's guidance, no values-story mapping, no reverse question, no answer slot, and no drill feedback may assert a prohibited claim, soften it, or coach an answer that implies it — and a slot that names one implies it. When a question's natural answer would brush one, coach the honest alternative and say why the line exists — a candidate who understands the boundary holds it under follow-up pressure.
 
-Say in the pack's Sources section that a dossier was consumed and which sections it supplied, so the candidate can see which parts of the pack rest on their own confirmed evidence versus the pack's inference.
+Say in the pack's Sources section that a dossier was consumed, which sections it supplied and, where it was read from a folder, its path, so the candidate can see which parts of the pack rest on their own confirmed evidence versus the pack's inference.
 
 ## Writing back — `pack_feedback`
 
 Preparation exposes things underwriting cannot: what happens when the candidate tries to *tell* the story out loud. That is genuinely new information, and the dossier's reverse channel exists to carry it back.
 
-Offer to emit or update the dossier with a `pack_feedback` section at the end of a pack, and again after any drill — one line, no pressure, same posture as the Word-conversion offer. Emit it only if the candidate wants it.
+Offer to emit or update the dossier with a `pack_feedback` section at the end of a pack, and again after any drill — one line, no pressure, same posture as the Word-conversion offer, naming the path it would be saved to: `job-search/<employer>-<role>/tuesday-dossier.md`, or the file it was read from (`references/interaction-grammar.md` §9). Emit it only if the candidate wants it. Where they named another folder for this application's files, the dossier still goes to that path and records their folder in the envelope's `files_folder` (`dossier-schema.md` §4), and the offer says so; asked for the dossier itself elsewhere, it goes there, and the message says a new session will not find it unless pointed to it. In chat, which saves only to downloads, the offer says a new conversation needs the file uploaded again.
 
 ```yaml
 pack_feedback:
@@ -66,6 +67,6 @@ Rules for writing it honestly:
 - **`new_evidence_leads` are leads, not evidence.** Anything the candidate said mid-rehearsal is a self-report made under practice pressure. Record it as a lead for the underwriter to verify. Never phrase it as established, and never let a lead you recorded feed back into this same pack's guidance as though it were confirmed.
 - **A claim the candidate reports making is a record, not a lead** (fields in `dossier-schema.md` §7). When the candidate reports a claim they made to an interviewer, that claim, or any paraphrase of it, goes only in `surfaced_objections`. Attribute it to the candidate's report and set it beside the CV's own wording and the correction to prepare. It never enters `new_evidence_leads` or `rehearsal_gaps`. A first-person fact they offer separately may be a `new_evidence_leads` entry at its stated scope.
 - **Nothing personal.** Rehearsal reveals nerves, hesitation, and self-doubt. None of that belongs in a file the candidate carries between sessions and may hand to a tool later. Record requirements and stories, never assessments of the person.
-- **Write only this section.** `pack_feedback` is this skill's only writable section. Carry every other section through unchanged, including sections this skill doesn't recognize. Its lines in the report on top are rendered from the JSON section (`dossier-schema.md` §2); this skill adds no report-only part.
+- **Write only this section.** `pack_feedback` is this skill's only writable section, and `files_folder` the one envelope field it sets beyond `role` and `generated_by`. Carry every other section through unchanged, including sections this skill doesn't recognize. Its lines in the report on top are rendered from the JSON section (`dossier-schema.md` §2); this skill adds no report-only part.
 
-When updating an existing dossier, preserve its envelope version and its other sections verbatim; when emitting a fresh dossier that carries only `pack_feedback` (the mock-interview-first ordering, where no underwriting has happened yet), fill `role` and `generated_by` from what this engagement knows and leave the underwriter's sections absent rather than stubbed — an absent section is honest, an empty one invites a consumer to think it was assessed.
+When updating an existing dossier, preserve its envelope version and its other sections verbatim, except that setting `files_folder` raises the version to `1.3`; when emitting a fresh dossier that carries only `pack_feedback` (the mock-interview-first ordering, where no underwriting has happened yet), fill `role` and `generated_by` from what this engagement knows and leave the underwriter's sections absent rather than stubbed — an absent section is honest, an empty one invites a consumer to think it was assessed.

@@ -256,6 +256,14 @@ It is the only version labelled final. For a form, the message presenting it als
 names what is still left for them. The letter carries no watch-out line; the
 message presenting it ends with one (`output-discipline.md` rule 7).
 
+**The saved copy.** The final copy shown in chat is also saved in the
+application's folder (`interaction-grammar.md` §9), dated in its file name:
+`cover-letter-YYYY-MM-DD.md`, `application-answers-YYYY-MM-DD.md` or
+`statement-YYYY-MM-DD.md`, with the date it is saved. The file holds the letter
+or the answers as shown, without the line labelling them final, and the message
+names its path. Only a final copy is saved, never a read-through, a full copy
+asked for before approval or any other draft.
+
 ## Approval
 
 Per paragraph, on the candidate's word, by row ID. `references/edit-ledger.md`
