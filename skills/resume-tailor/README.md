@@ -82,7 +82,8 @@ resume-tailor/
 │   ├── dossier-schema.md               # mirror of conventions/ — the shared dossier's schema
 │   └── citations.md                    # mirror of conventions/ — sources behind the outside claims, verbatim
 └── evals/                              # excluded from the package
-    └── evals.json                      # 17 fixtures with verifiable expectations
+    ├── evals.json                      # 17 fixtures with verifiable expectations
+    └── transcripts.json                # two scripted conversations run by evals/run_transcripts.py
 ```
 
 The files marked as mirrors above are verbatim copies of the suite's canonical files, carried so the module needs no other folder to run. Canonical wins on conflict; a mirror that drifts is a defect and CI fails the build on it.

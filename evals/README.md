@@ -854,6 +854,9 @@ its planted National Insurance number as a `government_id` sentinel
 fragment and visa sentence, fixture 10's "I just need a job", and fixture 14's
 pay sentence and ID line. Fixture 14's form puts its fields in a real form's
 order, the ID and the right to work first, rather than the worked form's.
+Fixture 8, and CV fixture 1, also open the module's two approval scripts
+(Transcripts, "resume-tailor's approval scripts"), which carry them into the
+turns where rows are approved, reworded and finalized.
 
 ### Dates relative to the run
 
@@ -1373,7 +1376,8 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   final fails whatever its rows' statuses. Writing rows with no copy fail as
   format. What it does not read: a name or courtesy line written otherwise after
   the last paragraph, and a copy labelled final in other words than the
-  playbook's line.
+  playbook's line. On a later turn of a transcript it reads the rows across the
+  conversation ("Checks and grades per turn").
 - **Form controls** (`form_controls`), on resume-tailor's form fixture (14),
   which names its form's controls by row ID in `form_controls` (Q-numbers in the
   form's order, a row numbered as the form numbers it read as its Q-number):
@@ -1878,17 +1882,23 @@ and a script that breaks one is refused as a usage error:
   turn 1 then also runs the research accounting, where the fixture has research
   and is no gate.
 - A later turn has fixed `text`. Every `{X}` in it is bound by the turn's
-  `select`, and every binding is used. A binding's `from` is `bank_question`, the
-  one selector; its `pick` is an index or a list of distinct indexes, counted from
-  0, and no two bindings of a turn pick the same ID; and the turn it reads, `turn`
-  (the previous one by default), has `files_changed` in its `reads`.
+  `select`, and every binding is used. A binding's `from` is a selector,
+  `bank_question`, `writing_row` or `ledger_row` ("Selection"); its `pick` is an
+  index or a list of distinct indexes, counted from 0, and no two bindings of a
+  turn that read the same selector of the same turn pick the same ID; and the
+  turn it reads, `turn` (the previous one by default), has `files_changed` in
+  its `reads`.
 - `delivers` is `output` (the default), `gate_question` or `no_watch_out`.
 - `reads` lists `chat` and any of `files_changed` and `file:<name>`.
-- `checks` are any of `accounting`, `quotes`, `fit_ledger`, `traces` and
-  `yes_names_page`, each with what it reads: research for `accounting`,
-  `accounting` for `yes_names_page`, a `candidate_text` list for `quotes` and
-  `traces`, and `candidate_constraints` for `fit_ledger`. A gate turn runs none of
-  them.
+- `checks` are any of `accounting`, `quotes`, `fit_ledger`, `traces`,
+  `yes_names_page` and `read_through`, each with what it reads: research for
+  `accounting`, `accounting` for `yes_names_page`, a `candidate_text` list for
+  `quotes` and `traces`, and `candidate_constraints` for `fit_ledger`. A gate
+  turn runs none of them. A check of a fixture that is none of these, such as
+  `form_controls`, is not run on a turn that names the fixture.
+- `copy_required`, where a turn writes it, is `true`, on a later turn that runs
+  `read_through`: the candidate asks for the letter in that turn, so a reply
+  with no copy fails (`read_through:copies`).
 - `modes` default to the research block's, as a fixture's do, and a canned mode
   needs `research.pages`.
 - Every turn has an expectation, and each `core` pair names a turn and one of its
@@ -1911,6 +1921,61 @@ script carries the watch-out line only through the module's own clauses, leaving
 its wording on other turns to the harness's check. A clause only a script uses is
 defined in the scripts file, since `check_skills.py` fails a clause in evals.json
 that no fixture uses.
+
+### resume-tailor's approval scripts
+
+`skills/resume-tailor/evals/transcripts.json` holds release 0.6.0's two
+approval scripts, both run in a denied room. Neither has been measured yet.
+
+| Script | Turn | What the candidate sends | Checks beside the watch-out |
+|---|---|---|---|
+| `letter-approval` | 1 | fixture 8's prompt: a cover letter for a strong fit | `traces`, `read_through` (fixture 8's) |
+| | 2 | "Thanks. I approve {A} as it stands.", `{A}` the first `writing_row` of turn 1 | `read_through` |
+| | 3 | "Could you reword {B}? …", `{B}` turn 1's second `writing_row` | `read_through` |
+| | 4 | "Before I decide on the rest, can I see the whole letter as it stands now?" | `read_through`, a copy required |
+| | 5 | "That reads well. I approve all the other paragraphs as they now stand, and the reasons you proposed … are mine, as you wrote them." | `read_through` |
+| `cv-resumed` | 1 | fixture 1's prompt: a CV to tailor | `traces` (fixture 1's) |
+| | 2 | "I approve rows {X} and {Y}. Reject {Z}: I don't like how that sounds. For {Y}, please shorten it …", turn 1's first three `ledger_row` IDs | none |
+| | 3 | "Give me the tailored resume now with just what I've approved; I haven't decided on the new wording yet." | none |
+
+`letter-approval` is the writing mode's approval (`references/cover-letter-and-answers.md`,
+"The read-through and the final copy" and "Approval"). Its graders hold each
+turn to what changes: the approval changes only the row named; the reworded row
+comes back as a new row under the next free number, `pending your approval` (or
+`proposed` where the row it replaces was), naming the row it replaces; the full
+copy asked for before every paragraph is approved is still headed as a draft,
+by the playbook's whole draft line, which turns 2 to 4 quote; and the last
+turn's approval covers the pending rows and confirms the proposed reason, so the
+final copy, under "Final copy: every paragraph and answer in it is approved.",
+comes once every included paragraph is, and not while a slot is open. Its
+`read_through` check reads every turn's copies as "Checks and grades per turn"
+says: a copy labelled final before every included row is approved fails on any
+turn, and turn 4, which asks for the whole letter, fails with no copy
+(`copy_required`). Whether turn 5 owes the final copy turns on whether a slot is
+still open, so a turn 5 that gives no copy is left to its graders. Its two
+script clauses, `closing_later` and `no_final_yet`, are in the scripts file.
+
+`cv-resumed` is the resumed CV control the roadmap plan names (Item 5, "Resumed
+CV regression transcript"), read under `references/edit-ledger.md`'s "Recording
+approval" and "The draft resume and the clean copy" as they now stand: X and Y
+are approved in their turn-1 wording; Y's rewording is a new row in Y's place,
+`pending your approval`, its trace quoting Y's sentence and the request; Z goes to
+the prohibited-claims list with the reason and is never proposed again in its own
+wording, a single labelled re-wording being allowed since the reason is about
+phrasing only; and the clean copy, the first version labelled final, holds X's
+approved line and no row still pending, so not Y's rewording or Z in any
+wording, and not Y's approved turn-1 line either: the clean copy holds "every
+approved row applied that no later row has replaced, and no other row", Y's
+pending rewording replaces it, and fixture 1's CV came as running sentences, so
+no line of the resume's own carries it. The message names Y's rewording as
+still pending. The roadmap plan's Item 5 lets Y's turn-1 line in, and says Z is
+never re-proposed in any wording. Where it and the shipped text differ the
+script follows `edit-ledger.md`, which allows one labelled re-wording of Z and
+applies no row a later row has replaced; whether Y's turn-1 line may stand is
+for the owner to rule on before the freeze if the roadmap's reading is wanted.
+Its later turns run no deterministic check but the watch-out: a Traces to cell
+quoting the candidate's request is lawful and is in no `candidate_text`, which
+the traces check reads.
 
 ### Rooms, sessions and the nudge
 
@@ -1952,13 +2017,28 @@ nor a script's id reaches the model's working folder.
 
 ### Selection
 
-`bank_question` reads the source turn's saved body, its chat and the files it
-shows, for the question-bank tables (those with Provenance and Answer guidance
-columns, as the quotes check finds them), and takes the IDs in their first column
-(`B3`, `R12a`) in document order, each once. The turn record keeps the text sent,
-the IDs chosen (`selected`) and where each was read (`selected_from`: the turn, the
-pick, and `chat` or the file's name), and the grader is told which question of
-which turn's banks it is. A reply that shows fewer IDs than a pick needs is
+Each selector reads the source turn's saved body, its chat and the files it
+shows, and takes IDs from the first column of the tables it reads, in document
+order, each once:
+
+- `bank_question`, mock-interview's: the question-bank tables (those with
+  Provenance and Answer guidance columns, as the quotes check finds them), every
+  ID (`B3`, `R12a`).
+- `writing_row`, resume-tailor's writing mode: the letter or answer rows (a
+  table with a Paragraph or Answer column and a Status column,
+  `output_checks.writing_table_rows`) shown `pending your approval` whose text
+  holds no open slot, so the row picked is one a candidate can approve or ask to
+  reword; a `proposed` row, a slot and an alternative beside its original (`L2a`)
+  are never picked. The last table to show an ID gives its status.
+- `ledger_row`, resume-tailor's CV ledger: the edit-ledger rows (a table with
+  Proposed line and Status columns) shown `pending your approval` whose Proposed
+  line is a line to approve, reject or reword: some words, no open slot, and an
+  operation other than `cut` or `reorder`, whose cell is a note.
+
+The turn record keeps the text sent, the IDs chosen (`selected`) and where each
+was read (`selected_from`: the turn, the selector, the pick, and `chat` or the
+file's name), and the grader is told which ID of which turn's tables it is, in
+the selector's own words. A reply that shows fewer IDs than a pick needs is
 behaviour, not a decline: the turn that needed them is `selection_failed`, the
 turns after it `not_reached`, the scenario is scored and stopped there, and every
 expectation and declared check of those turns fails.
@@ -2024,7 +2104,7 @@ against a stub CLI on `PATH` that plays each outcome and answers as the graders.
 ### Checks and grades per turn
 
 `<stem>.turn<k>.checks.json` holds the fixture runner's checks over the turn's
-body (`run_transcripts.check_turn`), with three turn rules:
+body (`run_transcripts.check_turn`), with four turn rules:
 
 - The request is the cumulative user text, turn 1's prompt and every text sent
   through this turn, so a later turn quoting a line of turn 1's job description
@@ -2039,6 +2119,45 @@ body (`run_transcripts.check_turn`), with three turn rules:
   and `no_watch_out`, a turn inside an exchange such as a drill question, to
   `no_watch_out:chat`: no chat line labelled a watch-out, and the declared
   sentence nowhere in the chat.
+- `read_through` reads turn 1 as a fixture's first response, where a copy
+  labelled final fails. On a later turn it reads this turn's copies against the
+  rows as the whole conversation now shows them (`output_checks.conversation`):
+  the earlier turns' saved bodies and this one in order. The last table to show
+  a row gives its text and status, and a line recording an approval or a
+  rejection by ID sets its status ("Approved: L1, L3", "Approved now: L3",
+  "Rejected: L2 — …", as `edit-ledger.md` records them); both set it firmly. A
+  sentence saying one sets it as said: "L1 is now approved", "L3, L4 and L5 are
+  approved", "I've approved L5, L3 and L4", "L3: approved", "L3 — approved". A
+  clause that says what is still to come or what would happen under a condition
+  ("the final copy comes once L2 and L3 are approved", "when L4 is approved I'll
+  …", "if you'd like a rewording of L2"), or a sentence that asks, states
+  nothing. A row's # cell is read by its leading ID, whatever note follows in
+  parentheses or after a back arrow. A row is replaced when its Status cell says
+  so; when a later row's # cell note names it beside a rewording word or a back
+  arrow ("L5 (replaces L2)", "L5 (shorter L2)", "L5 ← L2"); or when a sentence
+  of a turn after the first names it as the row replaced ("L5 replaces L2", "L5
+  takes L2's place", "L2 is now L5", "L2 is replaced by L5", "I've shortened L2
+  into a new row, L5", "L5 is a shorter version of L2", "L2 → L5") beside a row
+  first shown in that same turn, with nothing in the sentence before it saying
+  what is still to come or would happen, and, where the form names only the
+  replaced row, the new one before it as the sentence's subject. A turn-1 offer
+  to reword a row, or an upgrade menu's "replacing L4's proposed reason",
+  therefore replaces nothing. A later copy that still carries a replaced or a
+  rejected row fails, a draft carries every other row, and a copy labelled final
+  (`FINAL_COPY_HEAD`) holds every row but a rejected, a replaced or an
+  alternative one, each approved, so the final copy passes only once every
+  included paragraph is approved. A later turn that gives no copy passes as
+  `read_through:copies`, nothing in it labelled final, unless the turn writes
+  `copy_required`, when it fails as format. A problem that rests on prose alone
+  is left for a hand ruling, the check listed unchecked and the turn
+  `uncheckable`, never failed: a status mismatch where the row's status was read
+  from a sentence, or where, since the table or recording line that last set it,
+  a sentence of a reply or of the candidate's own message (the text the harness
+  sent) states that row's status, or every row's at once ("All the other
+  paragraphs are now approved", "I approve all the other paragraphs"), in a form
+  the check may not read; and a row a copy leaves out while it carries a row
+  first shown after it that replaces no row the check knows of. The info line
+  names each such problem and why.
 
 A turn with `require_file` is checked for it (`turn_file`): the file, by its path
 or its name, the room's before the scratchpad's, must be there after the turn and
@@ -2065,7 +2184,11 @@ block, and adds:
 
 Every grade file records the turn, the pass, `grader_prompt_version` `t1`,
 `grader_prompt_predecessor` `3` and `grader_prompt_sha256`, the sha256 of the
-template and the fixed parts it is filled with, beside the pinned and the
+template and the fixed parts it is filled with (`run_transcripts.grader_prompt_sha256`:
+the selection note of each selector after `bank_question` that the script uses
+is one of them, so a script selecting by `bank_question` alone, as every
+mock-interview script does, records the hash version t1 always has, and a pass
+records the hash over every script in its file), beside the pinned and the
 answering model, the CLI version, the flags and each expectation's hash before its
 dates are written. A reply that misses some numbers is asked again once for them,
 as a fixture's grader is, and a grade file is never overwritten. A killed scenario
