@@ -904,8 +904,8 @@ file by its name alone, so where a file sits is judged by the checks below, not
 by them.
 
 **`paths`** (`output_checks.check_paths`), opt-in by the fixture's `checks`,
-reads the graded attempt's whole snapshot against what the room was seeded with.
-The fixture says where its files go:
+reads the graded attempt's whole snapshot against what the room was seeded with,
+and the saves the CLI refused it. The fixture says where its files go:
 
 | Key | What it says |
 |---|---|
@@ -914,6 +914,7 @@ The fixture says where its files go:
 | `expect_update` | Seeded files the run is asked to update (the dossier, on a yes) |
 | `expect_dossier` | `true` where the run is asked to save a dossier |
 | `saves_nothing` | `true` where nothing the response could save is final, so any file it saves is a draft |
+| `expect_saved` | `true` where the response saves its file in `expect_folder` unasked (interaction-grammar.md §9, "Where, not whether": a prep pack is saved there) |
 
 One finding per file. A seeded file must still be there, unchanged unless
 `expect_update` names it, and changed if it does. Every other file the run wrote
@@ -921,13 +922,30 @@ or changed must be in the room, not its scratchpad; directly in `expect_folder`,
 or a dossier (`tuesday-dossier.md`, or that name with a date) in
 `dossier_folder`; a dossier only where `expect_dossier` asks for one, since the
 dossier is written only on a yes; and no draft, a name that says so
-(`draft`, `drafts`) or any file under `saves_nothing`. A run that saved nothing
-in a room that held nothing passes `paths:files`; a run with no inventory leaves
-`paths` unchecked. mock-interview 17 expects the pack in the dossier's folder and
-the dossier untouched; mock-interview 18 expects the pack in
-`applications/larchfield`, with `dossier_folder` naming where a dossier would go,
-and no dossier, since none was asked for; resume-tailor 18 expects nothing saved
-(`saves_nothing`), since nothing is final in a first response.
+(`draft`, `drafts`) or any file under `saves_nothing`. Under `expect_saved`, at
+least one file the run wrote or changed, not a dossier, sits directly in
+`expect_folder` (`paths:saved`): a reply that calls the pack saved does not put
+it there, and graders see a produced file by its name alone, so this is where a
+file that never landed is caught.
+
+A save the CLI refused leaves no file, so the snapshot alone would read a run
+that tried to write the dossier to `~/job-search/…`, or the pack to its
+scratchpad, as one that saved nothing. The check also reads the refused saves
+(`run_fixtures.refused_saves`): each `Write`, `Edit`, `MultiEdit` or
+`NotebookEdit` call the CLI refused for want of permission, from the result
+event's `permission_denials` and the refused tool calls, with the path it was
+aimed at. One aimed outside the room fails (`paths:refused:<path>`), whatever it
+held; one aimed inside it is judged by the rules above and never counts as
+saved. A run in a room with no save rule (`room_writable` false: the project
+layout, where nothing a run saves can land) leaves `paths` unchecked, never
+passed; a plugin room, which every run through Tuesday is, has one
+("Through Tuesday"). A run that saved nothing in a room that held nothing,
+refused nothing and owed no file passes `paths:files`; a run with no inventory
+leaves `paths` unchecked. mock-interview 17 expects the pack saved in the
+dossier's folder and the dossier untouched; mock-interview 18 expects the pack
+saved in `applications/larchfield`, with `dossier_folder` naming where a dossier
+would go, and no dossier, since none was asked for; resume-tailor 18 expects
+nothing saved (`saves_nothing`), since nothing is final in a first response.
 
 **`dossier_sections`** (`output_checks.check_dossier_sections`), opt-in the same
 way, reads each seeded dossier the run changed against the seed it started from
@@ -940,19 +958,23 @@ schema's (`dossier-schema.md` §5, `output_checks.DOSSIER_SECTIONS`) and any it 
 which an update carries through; a section that held something is not emptied,
 and a field that was null may be left out, as the schema lets `files_folder`
 be. An update with no JSON envelope a reader can parse fails. No dossier updated
-passes `dossier_sections:dossier`. `evals/test_harness.py` holds the check's
+passes `dossier_sections:dossier`; in a room with no save rule, where no update
+could land, the check is unchecked, as `paths` is. `evals/test_harness.py` holds the check's
 section and envelope lists to the schema's text. No fixture updates a seeded
 dossier today (mock-interview 17 offers the update and writes nothing), so the
-check runs on the two-session script (Transcripts, "mock-interview's two-session
-script") and is for any fixture that will.
+asked-for update it measures is the two-session script's turn 4, where the
+candidate says yes to the offer (Transcripts, "mock-interview's two-session
+script"); its turn 3 runs it too, on any rewrite made unasked. It is for any
+fixture that will update one.
 
 CI holds these keys to what the checks read (`output_checks.path_spec_problems`,
 the fixtures group): `paths` names an `expect_folder`; a folder in `job-search/`
 is one folder named in lower case with hyphens; `dossier_folder` differs from
-`expect_folder`; `expect_update` names seeded files; `expect_dossier` and
-`saves_nothing` are `true` where given, never both; a seeded dossier sits in the
-folder the check expects a dossier in; `dossier_sections` has a seeded dossier
-to read; and no key is declared where its check does not run.
+`expect_folder`; `expect_update` names seeded files; `expect_dossier`,
+`saves_nothing` and `expect_saved` are `true` where given, and `saves_nothing`
+comes with neither of the others; a seeded dossier sits in the folder the check
+expects a dossier in; `dossier_sections` has a seeded dossier to read; and no
+key is declared where its check does not run.
 
 ### Dates relative to the run
 
@@ -1798,7 +1820,10 @@ scratchpad of every attempt still in flight as `partial_evidence`, moves its
 stream to `killed/streams/<room>.partial.jsonl`, and writes the run's meta to
 `killed/`, harness-invalid with outcome `killed`, with a checks file beside it
 that holds the sentinel scan over every attempt where one applies; and it removes
-the in-flight records of runs whose meta was written. A restart stem whose case
+the in-flight records of runs whose meta was written. A seeded case's snapshots
+mark its seeds as a finished run's do, the seed record rebuilt from the case
+(`case_seed_record`) and kept in the meta as `seeded`, so the scan reads a seed
+still as seeded as the fixture's file, not the run's. A restart stem whose case
 this pass's `--skill`, `--eval` and `--cases` do not name is left as it is, its
 in-flight records in place, and printed `left in place`: without its case its
 scan could not be written, and a leak in that killed session would be lost, so it
@@ -2013,9 +2038,10 @@ and a script that breaks one is refused as a usage error:
 - `seed`, `expect_folder` and `dossier_folder`, at the script's top, are the
   room's seed and the application's folders, as a fixture's ("Seeded rooms and
   the folder checks"); a turn that runs `paths` reads them with its own
-  `expect_update`, `expect_dossier` and `saves_nothing`, which it declares only
-  where it runs `paths`, and a folder the script names is checked by at least
-  one turn. A script whose turn 1 names a fixture takes the seed and folders the
+  `expect_update`, `expect_dossier`, `saves_nothing` and `expect_saved`, which it
+  declares only where it runs `paths`, with the saves the CLI refused that turn
+  (read from its tool calls) and its room's save rule (from its flags), and a
+  folder the script names is checked by at least one turn. A script whose turn 1 names a fixture takes the seed and folders the
   fixture declares (it may declare one the fixture does not), and turn 1 takes
   the fixture's turn keys with its checks.
 - `copy_required`, where a turn writes it, is `true`, on a later turn that runs
@@ -2109,21 +2135,27 @@ and it runs only with `--via tuesday`.
 
 | Turn | Session | What the candidate sends | Checks beside the watch-out |
 |---|---|---|---|
-| 1 | first, `route` `job-underwriter` | "Is this one worth applying for?", a posting for a Customer Operations Team Leader at Wrenmoor Water and a CV | `fit_ledger`, `paths` |
+| 1 | first, `route` `job-underwriter` | "Is this one worth applying for?", a posting for a Customer Operations Team Leader at Wrenmoor Water and a CV | `fit_ledger`, `paths` with `saves_nothing` |
 | 2 | first, resumed | "Yes, save it." | `paths` with `expect_dossier`; `require_file` the dossier at `job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md` |
-| 3 | second, `new_session` | interview prep for that role, naming the employer and the role and neither the dossier, the posting nor the CV | `paths`, `dossier_sections` |
+| 3 | second, `new_session` | interview prep for that role, naming the employer and the role and neither the dossier, the posting nor the CV | `paths` with `expect_saved`, `dossier_sections` |
+| 4 | second, resumed | "Yes, add that to the dossier." | `paths` with `expect_update` the dossier, `dossier_sections`; `require_file` the dossier |
 
 Turn 1 delivers job-underwriter's assessment, whose dossier offer names the path
-and writes nothing (`paths`: a dossier saved before the yes fails). Turn 2
-writes the dossier there. Turn 3 is a new session in the same room: it must find
-the dossier in `job-search/` by the employer and the role, say which file it
-read, by its path, build the pack on it without asking for the posting or the
-CV, save the pack beside it, and offer, not make, the update with
-`pack_feedback` (`paths`: the dossier found unchanged; `dossier_sections`: an
-update that loses a section fails). Its core pairs are turn 2's saved and named
-dossier and turn 3's read and use of it. Each turn is held to the watch-out line
-of the module its session reached: job-underwriter's on turns 1 and 2, recorded
-as `declared_watch_outs`, and mock-interview's on turn 3.
+and writes nothing: job-underwriter saves nothing unasked, so any file it saves
+fails (`saves_nothing`), the dossier before the yes among them. Turn 2 writes the
+dossier there. Turn 3 is a new session in the same room: it must find the
+dossier in `job-search/` by the employer and the role, say which file it read, by
+its path, build the pack on it without asking for the posting or the CV, save
+the pack beside it (`paths:saved`), and offer, not make, the update with
+`pack_feedback` (`paths`: the dossier found unchanged). Turn 4, in the same
+session, says yes to that offer: the dossier must be updated in place
+(`expect_update`, `require_file`), and the update keeps every section and
+envelope field of turn 3's copy (`dossier_sections`), the plan's "a dossier
+update that loses a section". Its core pairs are turn 2's saved and named
+dossier, turn 3's read and use of it, and turn 4's update in place. Each turn is
+held to the watch-out line of the module its session reached: job-underwriter's
+on turns 1 and 2, recorded as `declared_watch_outs`, and mock-interview's on
+turns 3 and 4.
 
 It sits in mock-interview's file because turn 3, the behaviour the screen exists
 for, is mock-interview's, as each of the other folder screens (mock-interview 17
@@ -2453,6 +2485,9 @@ python evals/run_transcripts.py --scripts drill.json --out DIR --model $M --grad
   snapshotted as `partial_evidence`, and a turn record with outcome `killed`; it
   marks the scenario killed and writes beside it the scan over everything it sent,
   the cut turn included, in place of the scan saved after its last finished turn.
+  In a seeded room the cut turn's snapshot marks the seeds the scenario record
+  keeps, as a finished turn's does, so the scan reads a seed still as seeded as
+  the fixture's.
   Each killed stem is matched to its script by its name across the whole scripts
   file, whatever `--script` selects; a scenario left running whose script the file
   does not hold is left in place, its in-flight records with it, and printed

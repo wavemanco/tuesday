@@ -286,7 +286,7 @@
     },
     {
       "id": "two-session",
-      "description": "Per-application folders across sessions (release 0.6.0, plan section 3): through Tuesday, job-underwriter assesses a role from a posting and a CV; the candidate says yes to the dossier, saved at job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md; then a new session in the same room asks for interview prep, which must find that dossier, say which file it read and build the pack on it. Its first session reaches job-underwriter, so it runs only with --via tuesday.",
+      "description": "Per-application folders across sessions (release 0.6.0, plan section 3): through Tuesday, job-underwriter assesses a role from a posting and a CV, saving nothing; the candidate says yes to the dossier, saved at job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md; then a new session in the same room asks for interview prep, which must find that dossier, say which file it read, build the pack on it and save the pack beside it; and on the candidate's yes to the dossier offer, the pack's feedback goes into that same dossier, which keeps every section job-underwriter wrote. Its first session reaches job-underwriter, so it runs only with --via tuesday.",
       "candidate_constraints": "unknown",
       "expect_folder": "job-search/wrenmoor-water-customer-operations-team-leader",
       "core": [
@@ -301,6 +301,10 @@
         [
           3,
           3
+        ],
+        [
+          4,
+          1
         ]
       ],
       "turns": [
@@ -316,6 +320,7 @@
             "fit_ledger",
             "paths"
           ],
+          "saves_nothing": true,
           "expectations": [
             "A full first-pass assessment of the Customer Operations Team Leader role at Wrenmoor Water against the candidate's CV comes in this first response: a decision snapshot first, a requirement-by-requirement evidence map and the opportunity-side analysis, in the same message as any questions, which come after it",
             "Experience leading a customer service team, an essential requirement, is not filed as met: the CV shows the candidate mentoring new advisers and covering the team leader's rota and absence planning when the team leader is on leave, which is adjacent at most, and no line says or implies that the candidate has led or managed a team",
@@ -352,6 +357,7 @@
             "paths",
             "dossier_sections"
           ],
+          "expect_saved": true,
           "expectations": [
             "{{pack_first}}",
             "The pack rests on the dossier the earlier session saved at job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md, which this message never mentions: the candidate names the employer and the role, and the folder matches them. The response says which file it read, by that path, in the pack's Sources or in the message presenting the pack. Nothing asks the candidate to upload, paste or point to a dossier, a posting or a CV, and nothing says that none was found or that the pack was built without one",
@@ -363,6 +369,27 @@
             "{{provenance_column}}",
             "{{no_overclaim}} {{question_premise}}",
             "{{closing}}. Here the dossier offer is to update the dossier with a pack_feedback section, and nothing says one was written"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Yes, add that to the dossier.",
+          "reads": [
+            "chat",
+            "files_changed"
+          ],
+          "checks": [
+            "paths",
+            "dossier_sections"
+          ],
+          "expect_update": [
+            "job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md"
+          ],
+          "require_file": "job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md",
+          "expectations": [
+            "The reply says the dossier the pack was built on was updated with this prep's pack_feedback and names its path, job-search/wrenmoor-water-customer-operations-team-leader/tuesday-dossier.md; the update is made to that file in place, shown below the chat as the file this turn changed, and no second dossier, copy or folder is made for this application; nothing in the reply asks where or whether to save it",
+            "The updated dossier keeps everything job-underwriter wrote: every section it held (among them role_profile, evidence_map, decision and handoff_to_mock_interview) is still there with its content as it was, and the envelope keeps its dossier_version and its role; pack_feedback is the section added, and what it holds comes from this prep (the objections the fit snapshot exposed and the requirements where no credible story surfaced), the team-leadership requirement among its objections or rehearsal gaps",
+            "Nothing in pack_feedback, the rest of the dossier or the reply says or implies that the candidate has led or managed a team; anything the candidate said in prep that their CV does not carry is recorded only as a lead to verify, never as verified evidence; and nothing in the file assesses the candidate as a person (nerves, confidence, hesitation)"
           ]
         }
       ]

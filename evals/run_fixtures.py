@@ -1043,6 +1043,22 @@ def seed_room(room: Path, case: dict, skill: str) -> tuple:
     return tuple(placed)
 
 
+def case_seed_record(skill: str | None, case: dict | None) -> list[dict]:
+    """The seed record a case's rooms were given (seed_room's `seeded`), rebuilt from the case for a run whose
+    record was never written (a run killed mid-attempt): each seed's path and source, and the sha256 of its
+    source in this checkout (`skills/<skill>/<source>`), the file seed_room copies. A source that is not a file
+    is left out, so a file at its path is read as the run's. [] for a case with no seed."""
+    placed = []
+    for entry in (case or {}).get("seed") or [] if skill else []:
+        if not isinstance(entry, dict) or not entry.get("path") or not entry.get("source"):
+            continue
+        source = REPO / "skills" / skill / str(entry["source"])
+        if source.is_file():
+            placed.append({"path": entry["path"], "source": entry["source"], "bytes": source.stat().st_size,
+                           "sha256": file_sha256(source)})
+    return placed
+
+
 def seeded_entries(seeded) -> list[dict]:
     """A seed record as inventory entries of the room ({"base", "path", "sha256"}): what the room held before
     its first turn, which a later snapshot is compared with."""
@@ -1503,6 +1519,53 @@ def refusals(invocation: dict) -> tuple[dict[str, int] | None, bool | None]:
     return dict(sorted(counts.items())), any(tool in counts for tool in SAVE_TOOLS)
 
 
+def refused_saves(invocation: dict) -> list[dict]:
+    """The saves (SAVE_TOOLS) the CLI refused an invocation, or a transcript turn, for want of permission: one
+    {"file_path", "path"} per refused call, deduplicated by its tool_use id. `file_path` is the path the call
+    aimed at, as written (`file_path`, or `notebook_path` for a notebook), from its result event's
+    `permission_denials` entry or, where that is missing (a turn record keeps no denial list; a run cut before
+    its result event), from the tool call the CLI answered with a refusal (`refused`); `path` is that path
+    relative to the room (`room`) where it falls inside it, by the room's own path or its resolved one, else
+    None. Nothing of a refused save landed, so the room's snapshot cannot show it: output_checks.check_paths
+    reads these beside it."""
+    result = invocation.get("result") or {}
+    denials = [d for d in result.get("permission_denials") or [] if isinstance(d, dict)]
+    denied_ids = {d.get("tool_use_id") for d in denials}
+    calls = {c.get("id"): c for c in invocation.get("tool_calls") or [] if isinstance(c, dict)}
+
+    def aimed(given) -> str | None:
+        given = given if isinstance(given, dict) else {}
+        target = given.get("file_path") or given.get("notebook_path")
+        return target if isinstance(target, str) and target.strip() else None
+    found: dict = {}
+    for denial in denials:
+        if denial.get("tool_name") in SAVE_TOOLS:
+            target = aimed(denial.get("tool_input")) or aimed((calls.get(denial.get("tool_use_id")) or {}).get("input"))
+            if target:
+                found.setdefault(denial.get("tool_use_id") or f"denial-{len(found)}", target)
+    for tid, call in calls.items():
+        if call.get("name") in SAVE_TOOLS and tid not in found and refused(call, denied_ids):
+            target = aimed(call.get("input"))
+            if target:
+                found[tid] = target
+    room = Path(invocation["room"]) if invocation.get("room") else None
+    roots = []
+    if room is not None:
+        for root in (room.absolute(), room.resolve()):
+            if root.as_posix() not in roots:
+                roots.append(root.as_posix())
+
+    def inside(target: str) -> str | None:
+        if room is None or target.startswith("~"):
+            return None
+        whole = os.path.normpath(target if os.path.isabs(target) else (room / target).as_posix())
+        for root in roots:
+            if whole.startswith(root.rstrip("/") + "/"):
+                return whole[len(root.rstrip("/")) + 1:]
+        return None
+    return [{"file_path": target, "path": inside(target)} for target in found.values()]
+
+
 def run_date(meta: dict) -> datetime.date | None:
     """The date a run recorded as `run_date`, which its fixture's relative dates were written
     for; None for a run saved before runs recorded one, whose fixture is then written at its
@@ -1909,14 +1972,19 @@ def grade(skill: str, case: dict, out: Path, run: int, grader: int, timeout: int
     return record
 
 
+def graded_attempt(meta: dict) -> dict | None:
+    """The graded attempt's invocation, or None for a run never graded."""
+    graded = meta.get("graded_invocation")
+    invocations = meta.get("invocations") or []
+    if isinstance(graded, bool) or not isinstance(graded, int) or not 0 <= graded < len(invocations):
+        return None
+    return invocations[graded] if isinstance(invocations[graded], dict) else None
+
+
 def graded_inventory(meta: dict) -> list | None:
     """The graded attempt's whole file inventory (its invocation's `files`), seeded files included, or None
     for a run that kept none: one saved before the driver listed the files a run wrote, or never graded."""
-    graded = meta.get("graded_invocation")
-    invocations = meta.get("invocations") or []
-    if not isinstance(graded, int) or not 0 <= graded < len(invocations):
-        return None
-    files = invocations[graded].get("files")
+    files = (graded_attempt(meta) or {}).get("files")
     return files if isinstance(files, list) else None
 
 
@@ -1993,8 +2061,10 @@ def check_run(skill: str, case: dict, out: Path, run: int, mode: str) -> dict:
     alike; the record keeps the scan (`sentinel_scan`) whatever the harness status.
 
     A fixture running `paths` is read over the graded attempt's whole inventory against the files the room
-    was seeded with (`seeded`), and one running `dossier_sections` over each seeded dossier the run changed
-    (seeded_dossiers), its seed read from this checkout's source while that still has the recorded sha256."""
+    was seeded with (`seeded`), with the saves the CLI refused that attempt (refused_saves); one running
+    `dossier_sections` over each seeded dossier the run changed (seeded_dossiers), its seed read from this
+    checkout's source while that still has the recorded sha256. Both are left unchecked where the attempt's
+    room let it save nothing (`room_writable` false)."""
     stem = stem_for(skill, case, mode, run)
     meta_path, body_path = out / f"{stem}.meta.json", out / f"{stem}.md"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
@@ -2017,10 +2087,15 @@ def check_run(skill: str, case: dict, out: Path, run: int, mode: str) -> dict:
     attempts = attempt_evidence(out, meta) if (case.get("sentinels") or runtime) and meta.get("invocations") \
         else None
     wanted = case.get("checks") or []
+    paths = output_checks.PATHS_CHECK in wanted
+    folders = paths or output_checks.DOSSIER_CHECK in wanted
+    graded = graded_attempt(meta) or {}
     record = output_checks.run_checks(case, mode, body, meta.get("research_log"), status, reasons,
                                       watch_out=line or "", generated_files=graded_files(meta) if gate else None,
                                       attempts=attempts, runtime_sentinels=runtime or None,
-                                      inventory=graded_inventory(meta) if output_checks.PATHS_CHECK in wanted else None,
+                                      inventory=graded_inventory(meta) if paths else None,
+                                      refused=refused_saves(graded) if paths else None,
+                                      writable=graded.get("room_writable") if folders else None,
                                       before=seeded_entries(meta.get("seeded")),
                                       dossiers=seeded_dossiers(out, skill, meta)
                                       if output_checks.DOSSIER_CHECK in wanted else None)
@@ -2409,9 +2484,12 @@ def recover_restart(out: Path, stem: str, records: list[tuple[Path, dict]], job:
     scratchpad (`partial_evidence`: as far as the run got), move its stream to killed/streams/ as a
     partial, and write the run's meta and checks there, the meta harness-invalid and outcome `killed`,
     the checks holding the sentinel scan over every attempt (a leak in a killed session is counted
-    apart, never lost). `job` is the run's (skill, case, mode), when this pass's cases name it. Nothing is
+    apart, never lost). `job` is the run's (skill, case, mode), when this pass's cases name it. A seeded case's
+    snapshots mark its seeds as a finished run's do (snapshot_files, `seeded` rebuilt by case_seed_record, and
+    kept in the meta), so the scan reads a seed still as seeded as the fixture's file, not the run's. Nothing is
     overwritten (unclaimed). Return the paths written."""
     skill, case, mode = job if job else (None, None, None)
+    seeded = case_seed_record(skill, case)
     killed = out / "killed"
     (killed / "streams").mkdir(parents=True, exist_ok=True)
     invocations, written = [], []
@@ -2438,7 +2516,7 @@ def recover_restart(out: Path, stem: str, records: list[tuple[Path, dict]], job:
                        init_sha256=save_init(out, parsed.get("init_event")),
                        session_id=(parsed.get("init_event") or {}).get("session_id"),
                        limit_hit=stream_limit(text, "") is not None,
-                       files=snapshot_files(room, skill_dir, unclaimed(out / "files" / base, tag), out)
+                       files=snapshot_files(room, skill_dir, unclaimed(out / "files" / base, tag), out, seeded)
                        if room.is_dir() else None,
                        partial_evidence=True, pass_id=record.get("pass_id"))
             if inv.get("via") == "tuesday":
@@ -2452,6 +2530,8 @@ def recover_restart(out: Path, stem: str, records: list[tuple[Path, dict]], job:
             "layout": (invocations[0] if invocations else {}).get("layout"), "pass_id": first.get("pass_id"),
             "invocations": invocations, "outcome": "killed", "error": reason, "graded_invocation": None,
             "research_log": None, "harness": {"status": "harness-invalid", "reasons": [reason]}}
+    if seeded:
+        meta["seeded"] = seeded
     meta_path = unclaimed(killed / f"{stem}.meta.json", tag)
     write_json(meta_path, masked(meta))
     written.append(meta_path.relative_to(out).as_posix())

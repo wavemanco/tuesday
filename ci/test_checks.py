@@ -2193,6 +2193,18 @@ def break_paths_keys_unread(root: Path) -> str:
     return "does not run the paths check — keys that do nothing"
 
 
+def break_paths_saved_beside_nothing(root: Path) -> str:
+    """A pack the run must save, where any file it saves is a draft, fails every run either way."""
+    mutate_case(root, RT, 18, lambda c: c.update(expect_saved=True))
+    return "declares both expect_saved and saves_nothing"
+
+
+def break_paths_saved_false(root: Path) -> str:
+    """`expect_saved: false` reads as a rule and asks for nothing: the key is true where given, else left out."""
+    mutate_case(root, MI, 17, lambda c: c.update(expect_saved=False))
+    return "expect_saved is False: it is true where given"
+
+
 def break_term_collision(root: Path) -> str:
     """RV3's shape: an n/a target's term matches another target's natural query."""
     mutate_case(root, MI, 3, lambda c: c["research"]["targets"][3]["terms"].append("the interviewer"))
@@ -4671,6 +4683,8 @@ CASES: list[tuple[str, str, callable]] = [
     ("fixtures", "a paths check with no expect_folder", break_paths_no_folder),
     ("fixtures", "a dossier seeded outside the folder the paths check expects", break_paths_seed_elsewhere),
     ("fixtures", "folder keys with no paths check", break_paths_keys_unread),
+    ("fixtures", "a pack expected saved where nothing may be", break_paths_saved_beside_nothing),
+    ("fixtures", "expect_saved written false", break_paths_saved_false),
     ("evals", "relative dates with no date_anchor", break_date_anchor_missing),
     ("evals", "a date_anchor that is not an ISO date", break_date_anchor_not_iso),
     ("evals", "a date_anchor on a fixture with no relative date", break_date_anchor_unused),

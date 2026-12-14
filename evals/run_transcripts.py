@@ -123,7 +123,7 @@ TRANSCRIPT_KEYS = {"id", "description", "modes", "candidate_text", "candidate_co
                    "date_anchor", "core", "turns", "seed", "expect_folder", "dossier_folder"}
 TURN_KEYS = {"n", "prompt", "from_fixture", "text", "select", "delivers", "reads", "checks", "expectations",
              "require_file", "copy_required", "new_session", "route", "expect_update", "expect_dossier",
-             "saves_nothing"}
+             "saves_nothing", "expect_saved"}
 # What a script whose turn 1 names a fixture takes from it, and so may not declare itself.
 INHERITED = ("candidate_text", "candidate_constraints", "research", "sentinels", "date_anchor")
 # The application's folder and the room's seed (evals/README.md, "Seeded rooms"): a script whose turn 1 names a
@@ -131,7 +131,7 @@ INHERITED = ("candidate_text", "candidate_constraints", "research", "sentinels",
 FOLDER_INHERITED = ("seed", "expect_folder", "dossier_folder")
 # What the paths check reads of one turn (output_checks.PATH_KEYS less the script's folders); turn 1 takes them
 # from the fixture it names, with its checks.
-TURN_PATH_KEYS = ("expect_update", "expect_dossier", "saves_nothing")
+TURN_PATH_KEYS = ("expect_update", "expect_dossier", "saves_nothing", "expect_saved")
 SCRIPT_PATH_KEYS = ("expect_folder", "dossier_folder")
 
 
@@ -1269,7 +1269,8 @@ def check_turn(script: dict, k: int, mode: str, body: str, request: str, turn_lo
                all_log: list | None, files: list[dict], changed: list[str], declared: str | None,
                earlier: list[str] | None = None, asked: list[str | None] | None = None, *,
                before: list[dict] | None = None, kept: list[str] | None = None,
-               dossiers: list[dict] | None = None) -> dict:
+               dossiers: list[dict] | None = None, refused: list[dict] | None = None,
+               writable: bool | None = None) -> dict:
     """One turn's deterministic checks, as a fixture run's (output_checks.run_checks) with four turn rules:
     the request is the cumulative user text (cumulative_request), so a later turn quoting a turn-1 line quotes
     the request, and the candidate's material is the candidate_text entries said by this turn; the research
@@ -1281,9 +1282,10 @@ def check_turn(script: dict, k: int, mode: str, body: str, request: str, turn_lo
     and this one show them, the candidate's message before each (`asked`) read for what it says of a row's
     status, and a turn with `copy_required` failing with no copy. A turn requiring a file (`require_file`) is
     checked for it (check_turn_file). A turn running `paths` is read over its snapshot (`files`) against the
-    room before it (`before`), the paths its session found when it started (`kept`) and the script's and the
-    turn's PATH_KEYS (output_checks.check_paths); one running `dossier_sections` over each dossier it changed
-    that the room held before it (`dossiers`, output_checks.check_dossier_sections)."""
+    room before it (`before`), the paths its session found when it started (`kept`), the saves the CLI refused
+    it (`refused`), whether its room let it save (`writable`) and the script's and the turn's PATH_KEYS
+    (output_checks.check_paths); one running `dossier_sections` over each dossier it changed that the room held
+    before it (`dossiers`, output_checks.check_dossier_sections)."""
     spec = script["turns"][k - 1]
     wanted = spec["checks"]
     research = script.get("research") or {}
@@ -1320,9 +1322,10 @@ def check_turn(script: dict, k: int, mode: str, body: str, request: str, turn_lo
                                                       asked=list(asked) if asked is not None else None))
     if output_checks.PATHS_CHECK in wanted:
         parts.append(output_checks.check_paths(files, before, {**output_checks.path_spec(script),
-                                                                **output_checks.path_spec(spec)}, kept))
+                                                                **output_checks.path_spec(spec)}, kept,
+                                               refused=refused, writable=writable))
     if output_checks.DOSSIER_CHECK in wanted:
-        parts.append(output_checks.check_dossier_sections(dossiers))
+        parts.append(output_checks.check_dossier_sections(dossiers, writable=writable))
     if spec.get("require_file"):
         parts.append(check_turn_file(spec["require_file"], files, changed))
     checks, info, unchecked = [], [], []
@@ -1393,7 +1396,8 @@ def check_scenario(out: Path, script: dict, stem: str) -> list[dict]:
                                 turn.get("files_changed") or [], line, earlier=list(bodies),
                                 asked=[*asked, sent.get(k)], before=previous, kept=found,
                                 dossiers=updated_dossiers(out, skill, seeded, previous, turn)
-                                if output_checks.DOSSIER_CHECK in spec["checks"] else None)
+                                if output_checks.DOSSIER_CHECK in spec["checks"] else None,
+                                refused=run_fixtures.refused_saves(turn), writable=turn_writable(turn))
             bodies.append(body)
             asked.append(sent.get(k))
         else:
@@ -1406,6 +1410,15 @@ def check_scenario(out: Path, script: dict, stem: str) -> list[dict]:
             previous = turn["files"]
     scan_scenario(out, script, record)
     return written
+
+
+def turn_writable(turn: dict) -> bool | None:
+    """Whether a turn's room let it save (run_fixtures.room_writable), read from the flags and room its record
+    keeps; None for a record that keeps neither."""
+    flags, room = turn.get("flags"), turn.get("room")
+    if not isinstance(flags, list) or not isinstance(room, str) or not room:
+        return None
+    return run_fixtures.room_writable(flags, Path(room))
 
 
 def updated_dossiers(out: Path, skill: str, seeded: list, previous: list[dict], turn: dict) -> list[dict] | None:
@@ -1772,10 +1785,11 @@ def survey(out: Path, expected: list[str]) -> dict:
     return found
 
 
-def inflight_turn(out: Path, killed: Path, marker: dict, tag: str) -> dict:
+def inflight_turn(out: Path, killed: Path, marker: dict, tag: str, seeded: list | None = None) -> dict:
     """A turn the driver was sending when it ended, kept as evidence: its stream moved to killed/streams/ as a
     partial (or, where the attempt had ended, kept where it is), its room's and scratchpad's files snapshotted
-    as `partial_evidence`, and a turn record with outcome `killed`."""
+    as `partial_evidence`, a seed still as seeded marked so (`seeded`, the scenario record's), and a turn
+    record with outcome `killed`."""
     inv = dict(marker.get("invocation") or {})
     inv.pop("inflight", None)
     label = marker.get("label") or ""
@@ -1793,8 +1807,8 @@ def inflight_turn(out: Path, killed: Path, marker: dict, tag: str) -> dict:
         text = run_fixtures.read_back(dest)
         parsed = run_fixtures.parse_stream(text.splitlines(), inv.get("installed") or "")
         skill_dir = Path(inv.get("skill_dir") or room / "none")
-        files = run_fixtures.snapshot_files(room, skill_dir, run_fixtures.unclaimed(out / "files" / base, tag), out) \
-            if room.is_dir() else None
+        files = run_fixtures.snapshot_files(room, skill_dir, run_fixtures.unclaimed(out / "files" / base, tag), out,
+                                            seeded) if room.is_dir() else None
         inv.update(stream=dest.relative_to(out).as_posix(), stream_sha256=run_fixtures.file_sha256(dest),
                    init_sha256=run_fixtures.save_init(out, parsed.get("init_event")), files=files,
                    init=parsed["init"], tool_calls=parsed["tool_calls"], result=parsed["result"],
@@ -1845,7 +1859,7 @@ def recover_move(out: Path, found: dict, scripts: dict[str, dict], tag: str,
         # An attempt whose turn record was saved before the driver ended (its in-flight record not yet cleared)
         # is not kept twice.
         saved = {t.get("stream") for t in turns}
-        flying = [inflight_turn(out, killed, m, tag) for _, m in markers.get(stem, [])
+        flying = [inflight_turn(out, killed, m, tag, record.get("seeded")) for _, m in markers.get(stem, [])
                   if not (m.get("state") == "ended" and (m.get("invocation") or {}).get("stream") in saved)]
         placed = {}
         for name in run_fixtures.stem_files(out, stem):

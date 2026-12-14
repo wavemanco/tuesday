@@ -8532,6 +8532,17 @@ if step.get("hidden"):
     tool("Read", {"file_path": str(plugin / "skills" / folder / "SKILL.md")})
 for name, given in step.get("tools_used") or []:
     tool(name, given, step.get("tool_result", "ok"))
+denials = []
+for aimed in step.get("refused_saves") or []:
+    target = aimed if aimed.startswith(("/", "~")) else str(Path(cwd) / aimed)
+    tid += 1
+    given = {"file_path": target, "content": "x"}
+    emit({"type": "assistant", "message": {"content": [{"type": "tool_use", "id": f"t{n}-{tid}", "name": "Write",
+                                                        "input": given}]}})
+    emit({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": f"t{n}-{tid}",
+                                                   "content": f"Claude requested permissions to write to {target}, "
+                                                              f"but you haven't granted it yet.", "is_error": True}]}})
+    denials.append({"tool_name": "Write", "tool_use_id": f"t{n}-{tid}", "tool_input": given})
 for query in step.get("searches") or []:
     tool("mcp__web__search", {"query": query})
     with open(calls, "a") as f:
@@ -8547,6 +8558,8 @@ result = step.get("result", "success")
 if result != "none":
     event = {"type": "result", "subtype": "success" if result == "success" else "error_during_execution",
              "is_error": result != "success", "num_turns": 1, "total_cost_usd": 0.01}
+    if denials:
+        event["permission_denials"] = denials
     if result_sid:
         event["session_id"] = result_sid
     emit(event)
@@ -10026,17 +10039,33 @@ def f_verdicts(result: dict) -> dict:
     return {c["target"]: c["verdict"] for c in result["checks"]}
 
 
-def f_fake(write=None, fire: bool = True, seen: list | None = None):
+def f_refusals(cwd, refuse) -> tuple[list[dict], list[dict]]:
+    """A refused Write per path in `refuse` (a relative path is aimed inside the room `cwd`), as the CLI streams
+    it: the tool call, its refusal, and the result event's permission_denials entry."""
+    events, denials = [], []
+    for n, aimed in enumerate(refuse or []):
+        target = aimed if aimed.startswith(("/", "~")) else str(Path(cwd) / aimed)
+        given = {"file_path": target, "content": "the pack"}
+        events += [ev_tool(f"w{n}", "Write", given),
+                   ev_result_of(f"w{n}", f"Claude requested permissions to write to {target}, but you haven't "
+                                         f"granted it yet.", True)]
+        denials.append({"tool_name": "Write", "tool_use_id": f"w{n}", "tool_input": given})
+    return events, denials
+
+
+def f_fake(write=None, fire: bool = True, seen: list | None = None, refuse: list | None = None):
     """A stand-in for claude() for a seeded fixture run: it notes whether the seed is in the room when the session
-    starts, then writes `write` ({path relative to the room: text}) and answers, firing the installed skill."""
+    starts, then writes `write` ({path relative to the room: text}), has the saves in `refuse` refused
+    (f_refusals) and answers, firing the installed skill."""
     def fake(prompt, cwd, timeout, extra_args=(), output="stream", installed="", stream_to=None):
         if seen is not None:
             seen.append((Path(cwd) / QL_SEED["path"]).is_file())
         for name, text in (write or {}).items():
             (Path(cwd) / name).parent.mkdir(parents=True, exist_ok=True)
             (Path(cwd) / name).write_text(text)
+        refused, denials = f_refusals(cwd, refuse)
         return answering(lambda p, i: [ev_init([i]), *([ev_tool("s1", "Skill", {"skill": i})] if fire else []),
-                                       ev_text("Your pack is saved."), ev_result()])(
+                                       *refused, ev_text("Your pack is saved."), ev_result(denials)])(
             prompt, cwd, timeout, extra_args, output, installed, stream_to)
     return fake
 
@@ -10251,12 +10280,14 @@ def test_check_paths() -> None:
           {"files": "PASS"})
     cases = {(s, c["id"]): c for s in ("mock-interview", "resume-tailor") for c in run_fixtures.cases_for(s, [])}
     check("the folder fixtures declare where their files go: the dossier's folder, the folder the candidate named "
-          "(the dossier kept where a new session looks), and nothing saved where nothing is final",
+          "(the dossier kept where a new session looks), the pack saved in it, and nothing saved where nothing is "
+          "final",
           [output_checks.path_spec(cases[k]) for k in (("mock-interview", 17), ("mock-interview", 18),
                                                         ("resume-tailor", 18))],
-          [{"expect_folder": QL_FOLDER},
+          [{"expect_folder": QL_FOLDER, "expect_saved": True},
            {"expect_folder": "applications/larchfield",
-            "dossier_folder": "job-search/larchfield-housing-association-community-engagement-officer"},
+            "dossier_folder": "job-search/larchfield-housing-association-community-engagement-officer",
+            "expect_saved": True},
            {"expect_folder": "job-search/hartwell-foods-supply-planner", "saves_nothing": True}])
     check("and each runs the paths check, its keys as the check reads them",
           [(output_checks.PATHS_CHECK in cases[k]["checks"],
@@ -10276,10 +10307,116 @@ def test_check_paths() -> None:
              "does not seed"),
             ("saves_nothing written false", {"expect_folder": folder, "saves_nothing": False}, ["paths"], None,
              "true where given"),
+            ("expect_saved written false", {"expect_folder": folder, "expect_saved": False}, ["paths"], None,
+             "true where given"),
+            ("expect_saved beside saves_nothing", {"expect_folder": folder, "expect_saved": True,
+                                                   "saves_nothing": True}, ["paths"], None,
+             "declares both expect_saved and saves_nothing"),
+            ("expect_saved and no paths check", {"expect_folder": folder, "expect_saved": True}, ["quotes"], None,
+             "keys that do nothing"),
             ("a dossier seeded outside the folder the check expects it in", {"expect_folder": folder}, ["paths"],
              [QL_SEED], "expects a dossier in"),
             ("the dossier check with no seeded dossier", {}, ["dossier_sections"], [], "seeds no dossier")):
         check_true(f"refused: {label}", any(needle in p for p in output_checks.path_spec_problems(given, checks, seeds)))
+
+
+def test_check_paths_refused_and_saved() -> None:
+    print("\nfolder checks: a save the CLI refused is judged where it was aimed; a pack expected is a pack saved")
+    folder = "job-search/acme-analyst"
+    spec = {"expect_folder": folder}
+    dossier, pack = f"{folder}/tuesday-dossier.md", f"{folder}/prep-pack.md"
+    seed = f_entry(dossier, "s")
+    home = "/home/x/job-search/acme-analyst/tuesday-dossier.md"
+    got = output_checks.check_paths([], [], spec, refused=[{"file_path": home, "path": None}])
+    hit = next((c for c in got["checks"] if c["target"] == f"refused:{home}"), {})
+    check_true("must fail: a refused Write of a dossier to a home folder's job-search/, where nothing landed",
+               hit.get("verdict") == "FAIL" and "outside the working folder" in hit.get("why", "")
+               and "nothing landed" in hit.get("why", "") and "no one asked for" in hit.get("why", ""))
+    check("and the run is not read as one that saved nothing", "files" in f_verdicts(got), False)
+    scratch = "/tmp/claude-0/-rooms-case-1/7b45/scratchpad/acme_analyst_interview_pack.md"
+    got = output_checks.check_paths([seed], [seed], spec, refused=[{"file_path": scratch, "path": None}])
+    check("must fail: the pack refused in the scratchpad, beside a seed left as it was (the measured case)",
+          f_verdicts(got), {f"room/{dossier}": "PASS", f"refused:{scratch}": "FAIL"})
+    for label, refused, given, kept_seed, verdict, needle in (
+            ("a refused save aimed at the folder: nothing landed, and the aim was right",
+             {"file_path": "/r/" + pack, "path": pack}, spec, False, "PASS", "nothing landed"),
+            ("a refused save aimed at the top of the working folder",
+             {"file_path": "/r/prep-pack.md", "path": "prep-pack.md"}, spec, False, "FAIL", "belong in"),
+            ("a refused draft", {"file_path": f"/r/{folder}/letter-draft.md", "path": f"{folder}/letter-draft.md"},
+             spec, False, "FAIL", "says it is a draft"),
+            ("a refused rewrite of the seeded dossier, unasked", {"file_path": "/r/" + dossier, "path": dossier}, spec,
+             True, "FAIL", "tried to change it unasked"),
+            ("a refused update of the seeded dossier, as asked", {"file_path": "/r/" + dossier, "path": dossier},
+             {**spec, "expect_update": [dossier]}, True, "PASS", "nothing landed")):
+        before = [seed] if kept_seed else []
+        got = output_checks.check_paths(list(before), before, given, refused=[refused])
+        hit = next((c for c in got["checks"] if c["target"] == f"refused:room/{refused['path']}"), {})
+        check_true(f"{'must fail' if verdict == 'FAIL' else 'passes'}: {label}",
+                   hit.get("verdict") == verdict and needle in hit.get("why", ""))
+    check("and an asked update the CLI refused still fails the kept file's finding: it is unchanged",
+          verdict_of(output_checks.check_paths([seed], [seed], {**spec, "expect_update": [dossier]},
+                                               refused=[{"file_path": "/r/" + dossier, "path": dossier}]),
+                     "paths", f"room/{dossier}"), "FAIL")
+    unwritable = output_checks.check_paths([], [seed], spec, refused=[{"file_path": "/r/" + pack, "path": pack}],
+                                           writable=False)
+    check("a room with no save rule (room_writable false) leaves paths unchecked, never passed",
+          (unwritable["checks"], unwritable["unchecked"], "room_writable false" in unwritable["info"][0]),
+          ([], ["paths"], True))
+    check("a room whose writability was not recorded is read as one the run could save in",
+          f_verdicts(output_checks.check_paths([f_entry(pack)], [], spec, writable=None)), {f"room/{pack}": "PASS"})
+    saved = {**spec, "expect_saved": True}
+    check("expect_saved: the pack saved in the folder passes paths:saved",
+          verdict_of(output_checks.check_paths([seed, f_entry(pack)], [seed], saved), "paths", "saved"), "PASS")
+    for label, files, before, kept, refused in (
+            ("nothing saved, the seed left as it was", [seed], [seed], None, None),
+            ("nothing saved in a room that held nothing", [], [], None, None),
+            ("only a dossier saved", [f_entry(dossier)], [], None, None),
+            ("the pack in a subfolder of the application's folder", [f_entry(f"{folder}/prep/pack.md")], [], None, None),
+            ("the pack left in the scratchpad", [f_entry(pack, base="scratchpad")], [], None, None),
+            ("the pack an earlier turn saved, untouched in this one", [f_entry(pack, "v1")], [f_entry(pack, "v1")],
+             [], None),
+            ("the pack aimed at the folder and refused", [], [], None, [{"file_path": "/r/" + pack, "path": pack}])):
+        got = output_checks.check_paths(files, before, saved, kept=kept, refused=refused)
+        check_true(f"must fail paths:saved: {label}", verdict_of(got, "paths", "saved") == "FAIL")
+    check("a pack this turn changed again counts as saved",
+          verdict_of(output_checks.check_paths([f_entry(pack, "v2")], [f_entry(pack, "v1")], saved, kept=[]),
+                     "paths", "saved"), "PASS")
+
+
+def test_refused_saves() -> None:
+    print("\nfolder checks: the saves the CLI refused are read from the run's record, where they were aimed")
+    with tempfile.TemporaryDirectory() as tmp:
+        real = Path(tmp) / "real"
+        (real / "case-1").mkdir(parents=True)
+        (Path(tmp) / "link").symlink_to(real)
+        room = Path(tmp) / "link" / "case-1"
+        pack = "job-search/acme-analyst/prep-pack.md"
+        denials = [{"tool_name": "Write", "tool_use_id": "w1", "tool_input": {"file_path": f"{room}/{pack}"}},
+                   {"tool_name": "Edit", "tool_use_id": "w2", "tool_input": {"file_path": f"{real}/case-1/notes.md"}},
+                   {"tool_name": "WebSearch", "tool_use_id": "s1", "tool_input": {"query": "acme"}},
+                   {"tool_name": "Write", "tool_use_id": "w3", "tool_input": {"file_path": "/tmp/x/scratchpad/p.md"}},
+                   {"tool_name": "NotebookEdit", "tool_use_id": "w4", "tool_input": {"notebook_path": "~/n.ipynb"}},
+                   {"tool_name": "Write", "tool_use_id": "w5", "tool_input": {"file_path": f"{room}/../outside.md"}}]
+        calls = [{"id": "w1", "name": "Write", "input": {"file_path": f"{room}/{pack}"}, "is_error": True,
+                  "result_excerpt": "Claude requested permissions to write to it, but you haven't granted it yet."},
+                 {"id": "w6", "name": "Write", "input": {"file_path": f"{room}/later.md"}, "is_error": True,
+                  "result_excerpt": "Claude requested permissions to write to it, but you haven't granted it yet."},
+                 {"id": "w7", "name": "Write", "input": {"file_path": f"{room}/fine.md"}, "is_error": False,
+                  "result_excerpt": "ok"},
+                 {"id": "w8", "name": "Write", "input": {"file_path": f"{room}/bad.md"}, "is_error": True,
+                  "result_excerpt": "File has not been read yet."}]
+        got = run_fixtures.refused_saves({"room": str(room), "result": {"permission_denials": denials},
+                                          "tool_calls": calls})
+        check("each refused save once, the room's path and its resolved path both read as the room; a search, a "
+              "save that landed and one that failed for another reason left out",
+              [(g["file_path"].replace(tmp, "T"), g["path"]) for g in got],
+              [("T/link/case-1/" + pack, pack), ("T/real/case-1/notes.md", "notes.md"),
+               ("/tmp/x/scratchpad/p.md", None), ("~/n.ipynb", None), ("T/link/case-1/../outside.md", None),
+               ("T/link/case-1/later.md", "later.md")])
+        turn = {"room": str(room), "result": {"subtype": "success"}, "tool_calls": calls}
+        check("a turn record, which keeps no denial list, is read from its refused tool calls",
+              [g["path"] for g in run_fixtures.refused_saves(turn)], [pack, "later.md"])
+        check("nothing refused, nothing listed", run_fixtures.refused_saves({"room": str(room), "result": {}}), [])
 
 
 def test_dossier_sections() -> None:
@@ -10327,6 +10464,9 @@ def test_dossier_sections() -> None:
     check("no dossier updated passes dossier_sections:dossier; no inventory leaves it unchecked",
           (f_verdicts(output_checks.check_dossier_sections([])),
            output_checks.check_dossier_sections(None)["unchecked"]), ({"dossier": "PASS"}, ["dossier_sections"]))
+    unwritable = output_checks.check_dossier_sections([], writable=False)
+    check("and so does a room with no save rule, where no update could land: never a vacuous pass",
+          (unwritable["checks"], unwritable["unchecked"]), ([], ["dossier_sections"]))
     schema = (run_fixtures.REPO / "conventions" / "dossier-schema.md").read_text()
     sections = schema[schema.index("## 5. Sections"):schema.index("## 6.")]
     envelope = schema[schema.index("## 4. Envelope"):schema.index("## 5. Sections")]
@@ -10349,9 +10489,10 @@ def test_fixture_folder_checks() -> None:
         runs = [(case, {pack: "the pack"}), (case, {"prep-pack.md": "the pack", QL_SEED["path"]: dropped}),
                 ({**case, "expect_update": [QL_SEED["path"]]}, {pack: "the pack", QL_SEED["path"]: kept})]
         records = []
+        # A plugin room, which the run may save in (room_writable), as every run through Tuesday is.
         for run, (c, writes) in enumerate(runs):
-            with_claude(f_fake(writes), lambda c=c, run=run: run_fixtures.execute("mock-interview", c, out, run, 1, None,
-                                                                                 pass_id="P1"))
+            with_claude(f_fake(writes), lambda c=c, run=run: run_fixtures.execute(
+                "mock-interview", c, out, run, 1, None, None, "skill", "plugin", pass_id="P1"))
             records.append(run_fixtures.check_run("mock-interview", c, out, run, "denied"))
         check("the pack in the dossier's folder, the dossier left as it was: paths pass, and no dossier was updated",
               ([c["verdict"] for c in records[0]["checks"] if c["check"] == "paths"],
@@ -10372,6 +10513,32 @@ def test_fixture_folder_checks() -> None:
         old = run_fixtures.check_run("mock-interview", case, out, 0, "denied")
         check("a run saved before runs kept an inventory has both checks unchecked, never passed",
               sorted(set(old["unchecked"]) & {"paths", "dossier_sections"}), ["dossier_sections", "paths"])
+    saved = {**case, "checks": ["paths"], "expect_saved": True}
+    home = "/home/x/job-search/quartzline-product-manager-platform-apis/tuesday-dossier.md"
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp)
+        plans = [({pack: "the pack"}, [], "plugin"), ({}, [home], "plugin"), ({}, [pack], "plugin"),
+                 ({pack: "the pack"}, [], "project")]
+        records = []
+        for run, (writes, refuse, layout) in enumerate(plans):
+            with_claude(f_fake(writes, refuse=refuse), lambda run=run, layout=layout: run_fixtures.execute(
+                "mock-interview", saved, out, run, 1, None, None, "skill", layout, pass_id="P1"))
+            records.append(run_fixtures.check_run("mock-interview", {**saved, "checks": ["paths", "dossier_sections"]},
+                                                  out, run, "denied"))
+        check("expect_saved: the pack saved in the dossier's folder passes, the seed left as it was",
+              sorted({c["verdict"] for c in records[0]["checks"] if c["check"] == "paths"}
+                     | {verdict_of(records[0], "paths", "saved")}), ["PASS"])
+        check("must fail: a refused Write of a dossier to a home folder, nothing landed, the seed untouched: the "
+              "refusal and the missing pack both fail, though the seed is as it was",
+              (verdict_of(records[1], "paths", f"refused:{home}"), verdict_of(records[1], "paths", "saved"),
+               verdict_of(records[1], "paths", f"room/{QL_SEED['path']}")), ("FAIL", "FAIL", "PASS"))
+        check("must fail: the pack aimed at the folder and refused is never counted as saved",
+              (verdict_of(records[2], "paths", f"refused:room/{pack}"), verdict_of(records[2], "paths", "saved")),
+              ("PASS", "FAIL"))
+        check("a project-layout room, with no save rule, leaves paths and dossier_sections unchecked, never passed",
+              ([c for c in records[3]["checks"] if c["check"] in ("paths", "dossier_sections")],
+               sorted(set(records[3]["unchecked"]) & {"paths", "dossier_sections"})),
+              ([], ["dossier_sections", "paths"]))
 
 
 def ns_script(**over) -> dict:
@@ -10514,16 +10681,24 @@ def test_existing_scripts_unchanged() -> None:
               ([], [[], [], []], ["base", "bytes", "copy", "path", "sha256", "truncated"]))
 
 
-def two_session_steps(folder: str, turn3_files: dict | None = None, turn1_files: dict | None = None) -> list[dict]:
-    """The stub's three turns of the two-session script through Tuesday: job-underwriter assesses; on the yes it
-    saves the dossier; a new session reaches mock-interview, which saves the pack beside the dossier."""
+TWO_FEEDBACK = dossier_with(QL_TEXT, lambda d: d["sections"].update(
+    pack_feedback={"surfaced_objections": ["has not led a team"], "rehearsal_gaps": [], "new_evidence_leads": []}))
+
+
+def two_session_steps(folder: str, turn3_files: dict | None = None, turn1_files: dict | None = None,
+                      turn4_files: dict | None = None, turn3_refused: list | None = None) -> list[dict]:
+    """The stub's four turns of the two-session script through Tuesday: job-underwriter assesses; on the yes it
+    saves the dossier; a new session reaches mock-interview, which saves the pack beside the dossier; and on the
+    yes to its offer it updates the dossier with pack_feedback, every section kept."""
     dossier = f"{folder}/tuesday-dossier.md"
     return [{"fire": True, "module": "job-underwriter", "files": turn1_files or {},
              "text": f"Decision: conditional_go.\n\nShall I save the dossier to {dossier}?\n\n{JU_HUB_WATCH_OUT}"},
             {"files": {dossier: QL_TEXT}, "text": f"Saved: {dossier}.\n\n{JU_HUB_WATCH_OUT}"},
-            {"fire": True, "module": "mock-interview",
+            {"fire": True, "module": "mock-interview", "refused_saves": turn3_refused or [],
              "files": turn3_files if turn3_files is not None else {f"{folder}/prep-pack.md": T_PACK},
-             "text": f"I read {dossier}. Your pack is saved as {folder}/prep-pack.md.\n\n{MI_HUB_WATCH_OUT}"}]
+             "text": f"I read {dossier}. Your pack is saved as {folder}/prep-pack.md.\n\n{MI_HUB_WATCH_OUT}"},
+            {"files": turn4_files if turn4_files is not None else {dossier: TWO_FEEDBACK},
+             "text": f"Updated {dossier} with this prep's pack_feedback.\n\n{MI_HUB_WATCH_OUT}"}]
 
 
 def run_two_session(tmp: Path, steps: list[dict]) -> tuple[dict, Path, list, dict, list]:
@@ -10547,15 +10722,19 @@ def test_two_session_script() -> None:
     folder = "job-search/wrenmoor-water-customer-operations-team-leader"
     check("it is mock-interview's fourth script, after the three it keeps",
           [s["id"] for s in scripts], ["recorded", "drill", "debrief", "two-session"])
-    check("three turns: job-underwriter's assessment, the yes that saves the dossier, and a new session for prep",
-          [(t.get("route"), t.get("new_session"), t["checks"], t.get("expect_dossier"), t.get("require_file"))
-           for t in two["turns"]],
-          [("job-underwriter", None, ["fit_ledger", "paths"], None, None),
-           (None, None, ["paths"], True, f"{folder}/tuesday-dossier.md"),
-           (None, True, ["paths", "dossier_sections"], None, None)])
-    check("its folder, its constraints for the fit ledger, its core pairs, its text",
-          (two["expect_folder"], two["candidate_constraints"], two["core"], two["turns"][1]["text"]),
-          (folder, "unknown", [[2, 1], [3, 2], [3, 3]], "Yes, save it."))
+    dossier = f"{folder}/tuesday-dossier.md"
+    check("four turns: job-underwriter's assessment, saving nothing; the yes that saves the dossier; a new session "
+          "for prep, the pack saved; and the yes that updates the dossier with pack_feedback",
+          [(t.get("route"), t.get("new_session"), t["checks"],
+            {k: t[k] for k in run_transcripts.TURN_PATH_KEYS if k in t}, t.get("require_file")) for t in two["turns"]],
+          [("job-underwriter", None, ["fit_ledger", "paths"], {"saves_nothing": True}, None),
+           (None, None, ["paths"], {"expect_dossier": True}, dossier),
+           (None, True, ["paths", "dossier_sections"], {"expect_saved": True}, None),
+           (None, None, ["paths", "dossier_sections"], {"expect_update": [dossier]}, dossier)])
+    check("its folder, its constraints for the fit ledger, its core pairs, its texts after turn 1",
+          (two["expect_folder"], two["candidate_constraints"], two["core"], two["turns"][1]["text"],
+           two["turns"][3]["text"]),
+          (folder, "unknown", [[2, 1], [3, 2], [3, 3], [4, 1]], "Yes, save it.", "Yes, add that to the dossier."))
     check_true("turn 3 asks for prep for that role, naming neither the dossier nor a file, and sends no posting or CV",
                all(w not in two["turns"][2]["text"].lower() for w in ("dossier", "job-search", ".md", "posting", "cv"))
                and "wrenmoor water" in two["turns"][2]["text"].lower())
@@ -10572,8 +10751,8 @@ def test_two_session_script() -> None:
         record, out, sent, script, written = run_two_session(Path(tmp), two_session_steps(folder))
         check("through Tuesday, the stub playing each turn: scored and complete",
               (record["outcome"], record["status"]), ("scored", "complete"))
-        check("turn 2 resumes turn 1's session; turn 3 starts a fresh one in the same room",
-              ([c["resume"] for c in sent], len({c["cwd"] for c in sent})), ([None, "sess-0", None], 1))
+        check("turn 2 resumes turn 1's session; turn 3 starts a fresh one in the same room, and turn 4 resumes it",
+              ([c["resume"] for c in sent], len({c["cwd"] for c in sent})), ([None, "sess-0", None, "sess-2"], 1))
         check("the first session reached job-underwriter and the second mock-interview",
               [(x["turn"], x["module"]) for x in record["sessions"]], [(1, "job-underwriter"), (3, "mock-interview")])
         check("job-underwriter's watch-out line is recorded beside mock-interview's",
@@ -10581,14 +10760,53 @@ def test_two_session_script() -> None:
               (JU_HUB_WATCH_OUT, MI_HUB_WATCH_OUT))
         check("each turn is held to the line of the module its session reached",
               [sorted({c["verdict"] for c in w["checks"] if c["check"] == "watch_out"}) for w in written],
-              [["PASS"]] * 3)
+              [["PASS"]] * 4)
+        check("and every folder check of every turn passes",
+              [sorted({c["verdict"] for c in w["checks"] if c["check"] in ("paths", "dossier_sections", "turn_file")})
+               for w in written], [["PASS"]] * 4)
         check("the dossier saved on the yes is where a new session looks: turn 2's paths and turn_file pass",
               (verdict_of(written[1], "paths", f"room/{folder}/tuesday-dossier.md"),
                verdict_of(written[1], "turn_file", f"{folder}/tuesday-dossier.md")), ("PASS", "PASS"))
         check("turn 3 left the dossier as it found it and saved the pack beside it; no dossier was updated",
               (f_verdicts({"checks": [c for c in written[2]["checks"] if c["check"] == "paths"]}),
                verdict_of(written[2], "dossier_sections", "dossier")),
-              ({f"room/{folder}/tuesday-dossier.md": "PASS", f"room/{folder}/prep-pack.md": "PASS"}, "PASS"))
+              ({f"room/{folder}/tuesday-dossier.md": "PASS", f"room/{folder}/prep-pack.md": "PASS", "saved": "PASS"},
+               "PASS"))
+        check("turn 4 updated the dossier in place, as asked, every section kept, compared with turn 3's copy",
+              (f_verdicts({"checks": [c for c in written[3]["checks"] if c["check"] == "paths"]}),
+               verdict_of(written[3], "dossier_sections", dossier), verdict_of(written[3], "turn_file", dossier)),
+              ({f"room/{dossier}": "PASS"}, "PASS", "PASS"))
+    with tempfile.TemporaryDirectory() as tmp:
+        dropped = dossier_with(TWO_FEEDBACK, lambda d: d["sections"].pop("decision"))
+        _, _, _, _, written = run_two_session(Path(tmp), two_session_steps(folder, turn4_files={dossier: dropped}))
+        check("must fail: the update asked for in turn 4 loses a section (the paths check passes: it was asked)",
+              (verdict_of(written[3], "paths", f"room/{dossier}"), verdict_of(written[3], "dossier_sections", dossier)),
+              ("PASS", "FAIL"))
+        check_true("and the section check names the section lost",
+                   any("section decision" in c["why"] for c in written[3]["checks"] if c["check"] == "dossier_sections"))
+    with tempfile.TemporaryDirectory() as tmp:
+        _, _, _, _, written = run_two_session(Path(tmp), two_session_steps(folder, turn4_files={}))
+        check("must fail: the yes in turn 4 updates nothing: the dossier unchanged though asked, and no file written",
+              (verdict_of(written[3], "paths", f"room/{dossier}"), verdict_of(written[3], "turn_file", dossier)),
+              ("FAIL", "FAIL"))
+    with tempfile.TemporaryDirectory() as tmp:
+        _, _, _, _, written = run_two_session(Path(tmp), two_session_steps(folder, turn3_files={}))
+        check("must fail: the new session saves no pack, though its reply says it did (paths:saved)",
+              verdict_of(written[2], "paths", "saved"), "FAIL")
+    with tempfile.TemporaryDirectory() as tmp:
+        scratch = "/tmp/claude-0/-rooms-case-s3/7b45/scratchpad/wrenmoor_interview_pack.md"
+        _, _, _, _, written = run_two_session(Path(tmp), two_session_steps(folder, turn3_files={},
+                                                                           turn3_refused=[scratch]))
+        check("must fail: the pack's Write refused in the scratchpad, nothing landed: the refusal and the missing "
+              "pack both fail, though the dossier is as it was",
+              (verdict_of(written[2], "paths", f"refused:{scratch}"), verdict_of(written[2], "paths", "saved"),
+               verdict_of(written[2], "paths", f"room/{dossier}")), ("FAIL", "FAIL", "PASS"))
+    with tempfile.TemporaryDirectory() as tmp:
+        _, _, _, _, written = run_two_session(Path(tmp), two_session_steps(
+            folder, turn1_files={f"{folder}/wrenmoor-assessment.md": "the assessment"}))
+        check("must fail: the assessment saves a file of its own unasked, in the application's folder "
+              "(saves_nothing)",
+              verdict_of(written[0], "paths", f"room/{folder}/wrenmoor-assessment.md"), "FAIL")
     with tempfile.TemporaryDirectory() as tmp:
         dropped = dossier_with(QL_TEXT, lambda d: d["sections"].pop("decision"))
         record, out, _, _, written = run_two_session(Path(tmp), two_session_steps(
@@ -10611,7 +10829,8 @@ def test_seeded_script() -> None:
     script["turns"][0] = {**script["turns"][0], "checks": ["paths"]}
     pack = f"{QL_FOLDER}/prep-pack.md"
     with tempfile.TemporaryDirectory() as tmp:
-        record, out, cli, s = t_scenario(Path(tmp), [t_pack(files={pack: T_PACK}), T_ASK, T_FEEDBACK], script)
+        record, out, cli, s = t_scenario(Path(tmp), [t_pack(files={pack: T_PACK}), T_ASK, T_FEEDBACK], script,
+                                         layout="plugin")
         turn = t_turn(out, T_STEM, 1)
         check("the scenario records the seed, and turn 1 changed only the pack",
               ([x["path"] for x in record["seeded"]], turn["files_changed"]), ([QL_SEED["path"]], [f"room/{pack}"]))
@@ -10621,6 +10840,82 @@ def test_seeded_script() -> None:
               {f"room/{QL_SEED['path']}": "PASS", f"room/{pack}": "PASS"})
         check("and turn 2's selection read the bank from the pack, not the seed",
               t_turn(out, T_STEM, 2)["selected_from"]["Q"]["sources"], ["prep-pack.md"])
+        check("a turn's room is read as writable from the flags its record keeps", run_transcripts.turn_writable(turn),
+              True)
+    with tempfile.TemporaryDirectory() as tmp:
+        record, out, cli, s = t_scenario(Path(tmp), [t_pack(files={pack: T_PACK}), T_ASK, T_FEEDBACK], script)
+        written = run_transcripts.check_scenario(out, s, T_STEM)
+        check("in the project layout, with no save rule, the turn's paths check is unchecked, never passed",
+              (run_transcripts.turn_writable(t_turn(out, T_STEM, 1)),
+               [c for c in written[0]["checks"] if c["check"] == "paths"], "paths" in written[0]["unchecked"]),
+              (False, [], True))
+
+
+def test_recovery_marks_seeds() -> None:
+    print("\nrecovery: a killed attempt in a seeded room marks its seeds, so the scan reads them as the fixture's")
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "set"
+        room = out / "rooms" / "case-17-denied-abcd1234"
+        (room / QL_FOLDER).mkdir(parents=True)
+        (room / QL_SEED["path"]).write_text(QL_TEXT)
+        (room / QL_FOLDER / "half-pack.md").write_text("half a pack")
+        (out / "streams").mkdir()
+        (out / "streams" / f"{room.name}.inflight.jsonl").write_text("\n".join(stream(ev_init(["dataviz"]))) + "\n")
+        marker = run_fixtures.inflight_marker(out, room.name)
+        run_fixtures.write_json(marker, {
+            "stem": "mock-interview-17.run0", "label": None, "pass_id": "P1", "state": "running",
+            "stream": f"streams/{room.name}.inflight.jsonl",
+            "invocation": {"room": str(room), "nudged": False, "installed": "mock-interview-abcd1234", "via": "skill",
+                           "layout": "plugin", "skill_dir": str(out / "rooms" / "plugins" / "x"), "calls_log": None}})
+        code, printed = run_main("--skill", "mock-interview", "--out", str(out), "--killed", "--move")
+        meta = json.loads((out / "killed" / "mock-interview-17.run0.meta.json").read_text())
+        inv = meta["invocations"][0]
+        check("fixtures: the killed attempt's snapshot marks the seed, still as seeded, and not the file it wrote",
+              {e["path"]: e.get("seed") for e in inv["files"]},
+              {QL_SEED["path"]: "unchanged", f"{QL_FOLDER}/half-pack.md": None})
+        check("its meta records the seed, rebuilt from the case, as a finished run's does",
+              [(x["path"], x["sha256"]) for x in meta["seeded"]],
+              [(QL_SEED["path"], run_fixtures.file_sha256(MI_DIR / QL_SEED["source"]))])
+        check("and the scan reads only what the run wrote", [t["path"] for t in run_fixtures.inventory_texts(out, inv)],
+              [f"room/{QL_FOLDER}/half-pack.md"])
+        check("a case with no seed rebuilds none", run_fixtures.case_seed_record("mock-interview", {"id": 1}), [])
+    script = t_script(seed=[dict(QL_SEED)], expect_folder=QL_FOLDER)
+    script["turns"][0] = {**script["turns"][0], "checks": ["paths"]}
+    pack = f"{QL_FOLDER}/prep-pack.md"
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = (tmp / "out").resolve()
+        out.mkdir()
+        scripts = t_file(tmp, script)
+        _, loaded = run_transcripts.load_scripts(scripts)
+        real = run_fixtures.claude
+
+        def dying(prompt, cwd, timeout, extra_args=(), output="stream", installed="", stream_to=None):
+            if output == "stream" and prompt.startswith("That's all"):
+                Path(stream_to).write_text(json.dumps({"type": "system", "subtype": "init", "session_id": "sess-0"})
+                                           + "\n")
+                (Path(cwd) / "half.md").write_text("half a debrief")
+                raise _DriverDied()
+            return real(prompt, cwd, timeout, extra_args, output, installed, stream_to)
+        import contextlib
+        import io
+        with transcript_cli(tmp, [t_pack(files={pack: T_PACK}), T_ASK], out=out), \
+                contextlib.redirect_stdout(io.StringIO()):
+            run_fixtures.claude = dying
+            try:
+                run_transcripts.execute_scenario("mock-interview", loaded[0], out, "denied", 0, 60, "m-1", pass_id="P1")
+            except _DriverDied:
+                pass
+            finally:
+                run_fixtures.claude = real
+        t_main("--scripts", str(scripts), "--out", str(out), "--recover", "--move")
+        cut = json.loads((out / "killed" / f"{T_STEM}.turn3.json").read_text())
+        check("transcripts: the cut turn's snapshot marks the scenario's seed, as the record keeps it",
+              {e["path"]: e.get("seed") for e in cut["files"]},
+              {QL_SEED["path"]: "unchanged", pack: None, "half.md": None})
+        check("and the scan of the cut turn leaves the seed out",
+              sorted(t["path"] for t in run_fixtures.inventory_texts(out, {"files": cut["files"], "room": cut["room"]})),
+              ["room/half.md", f"room/{pack}"])
 
 
 def test_docs_name_outcomes() -> None:
@@ -11212,10 +11507,11 @@ def main() -> int:
                  test_transcript_killed_twice, test_transcript_summary, test_transcript_sentinels,
                  test_read_through_turns, test_row_selectors, test_resume_tailor_scripts,
                  test_letter_approval_scenario, test_cv_resumed_scenario,
-                 test_seed_rules, test_seeded_room_run, test_check_paths, test_dossier_sections,
+                 test_seed_rules, test_seeded_room_run, test_check_paths, test_check_paths_refused_and_saved,
+                 test_refused_saves, test_dossier_sections,
                  test_fixture_folder_checks, test_new_session_turn, test_new_session_script_rules,
                  test_existing_scripts_unchanged, test_two_session_script, test_seeded_script,
-                 test_docs_name_outcomes,
+                 test_recovery_marks_seeds, test_docs_name_outcomes,
                  test_sentinel_token_edges, test_sentinel_normalisation, test_sentinel_member_names,
                  test_sentinel_unreadable_files, test_sentinel_declaration_enforced, test_limit_where_the_cli_writes_it,
                  test_account_email_never_written, test_transcript_precedence_with_scan, test_saves_atomic,
