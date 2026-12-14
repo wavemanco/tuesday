@@ -9559,11 +9559,18 @@ def test_read_through_turns() -> None:
     prompt = fixture("resume-tailor", 8)["prompt"]
     t = rt_letter_turns()
 
-    def fails(k: int, body: str | None = None) -> list[str]:
+    def fails(k: int, body: str | None = None, earlier: list[str] | None = None,
+              asked: list[str | None] | None = None) -> list[str]:
         """The FAIL findings' reasons of turn k (1-based), read after the turns before it."""
+        return result(k, body, earlier, asked)[0]
+
+    def result(k: int, body: str | None = None, earlier: list[str] | None = None,
+               asked: list[str | None] | None = None) -> tuple[list[str], list[str]]:
+        """Turn k's FAIL reasons and its unchecked list, read after the turns before it (or `earlier`)."""
         got = output_checks.check_read_through(t[k - 1] if body is None else body, prompt, first_response=k == 1,
-                                               earlier=t[:k - 1] if k > 1 else None)
-        return [c["why"] for c in got["checks"] if c["verdict"] == "FAIL"]
+                                               earlier=(t[:k - 1] if earlier is None else earlier) if k > 1 else None,
+                                               asked=asked)
+        return [c["why"] for c in got["checks"] if c["verdict"] == "FAIL"], got["unchecked"]
     check("must pass: each turn of the approval, its copy read against the rows as they now stand",
           [fails(k) for k in range(1, 6)], [[]] * 5)
     rows, replaced = output_checks.conversation_rows(t)
@@ -9598,8 +9605,84 @@ def test_read_through_turns() -> None:
             body = body.replace("| L5 |", "| L5 (replaces L2) |")
         check(f"must pass: the reworded row named as the replacement by {label}", fails(3, body), [])
     unnamed = t[2].split("\n\n", 1)[1]
-    check_true("must fail: a reworded row that names no row it replaces leaves the old one missing from the copy",
-               any("L2's current text" in why for why in fails(3, unnamed)))
+    check("left for a hand ruling, never failed: a reworded row whose reply names no row it replaces in a form the "
+          "check reads, the old one missing from the copy while it carries the new one",
+          result(3, unnamed), ([], [output_checks.READ_THROUGH_CHECK]))
+    check_true("must fail: the old row missing from the copy, with no row first shown after it in its place",
+               any("no paragraph in it is L2 or L5's current text" in why
+                   for why in fails(3, unnamed.replace(f"\n\n{rt_mark('L5', RT_L5)}", ""))))
+    # The review's cases (F1): a sentence that states no approval or replacement is read as none.
+    later_offers = ["Nothing here is final yet: the final copy comes once L2, L3 and L4 are approved.",
+                    "When L4 is approved I'll give you the final copy.",
+                    "If you'd like a rewording of L2 or L3, say which."]
+    check("must pass: turn 2 with a sentence of what is still to come, a conditional or an offer, none of them an "
+          "approval or a replacement", [result(2, f"{t[1]}\n\n{line}") for line in later_offers],
+          [([], [])] * len(later_offers))
+    first_offers = ['Reply with row IDs, as in "approve L1" or "reword L3".',
+                    "A reason of your own for this employer: replacing L4's proposed reason; it would also sharpen L1.",
+                    "If you'd like a rewording of L2 or L3, say which."]
+    check("must pass: turn 2 after a turn-1 closing that offers a rewording or names what an input would replace, "
+          "since a replacement is read only after turn 1 and only beside a row first shown in that turn",
+          [result(2, earlier=[f"{t[0]}\n\n{line}"]) for line in first_offers], [([], [])] * len(first_offers))
+    menu = "- A reason of your own for this employer: replacing L4's proposed reason, and it would also sharpen L5."
+    check("must pass: turn 3 whose upgrade menu names what an input would replace beside the row first shown in it, "
+          "since a form naming only the replaced row needs the new one before it, as its subject",
+          (result(3, f"{t[2]}\n\n{menu}"), output_checks.conversation([*t[:2], f"{t[2]}\n\n{menu}"])["replaced"]),
+          (([], []), {"L2": "L5"}))
+    check("and none of those sentences states a status, or replaces a row in the conversation",
+          [([s_ for x in output_checks._SENTENCE_BREAK.split(line) for s_ in output_checks.said_statuses(x)],
+            output_checks.conversation([t[0], f"{t[1]}\n\n{line}"])["replaced"],
+            output_checks.conversation([f"{t[0]}\n\n{line}", t[1]])["replaced"]) for line in later_offers + first_offers],
+          [([], {}, {})] * (len(later_offers) + len(first_offers)))
+    # The review's cases (F2): approvals and replacements in ordinary words are read.
+    final_body = t[4].split("\n\n", 1)[1]
+    approvals = ["L3, L4 and L5 are now approved.", "I've approved L5, L3 and L4 as they stand.",
+                 "Approved now: L3, L4, L5", "- L3: approved\n- L4: approved\n- L5: approved",
+                 "L3 — approved.\nL4 — approved.\nL5 — approved.", "L3 (approved), L4 (approved) and L5 (approved)."]
+    check("must pass: turn 5's final copy after the rest approved in any of these forms",
+          [result(5, f"{line}\n\n{final_body}") for line in approvals], [([], [])] * len(approvals))
+    check("each of them reads L3, L4 and L5 approved",
+          [sorted(r for r, v in output_checks.conversation_rows([*t[:4], f"{line}\n\n{final_body}"])[0].items()
+                  if v["status"] == "approved") for line in approvals], [["L1", "L3", "L4", "L5"]] * len(approvals))
+    reworded = t[2].split("\n\n", 1)[1]
+    namings = ["L5 takes L2's place.", "L5 is a shorter version of L2, which it replaces.", "L2 is now L5",
+               "I've shortened L2 into a new row, L5."]
+    check("must pass: turn 3 naming the row its new one replaces in any of these forms",
+          [result(3, f"{line}\n\n{reworded}") for line in namings], [([], [])] * len(namings))
+    check("each of them reads L2 replaced by L5",
+          [output_checks.conversation([*t[:2], f"{line}\n\n{reworded}"])["replaced"] for line in namings],
+          [{"L2": "L5"}] * len(namings))
+    cells = {"L5 (new)": "L5 replaces L2.\n\n", "L5 (shorter L2)": "", "L5 \u2190 L2": "", "L5 (replaces L2)": ""}
+    check("must pass: a new row whose # cell carries a note, the replacement named in the cell or beside it",
+          [result(3, naming + reworded.replace("| L5 |", f"| {cell} |")) for cell, naming in cells.items()],
+          [([], [])] * len(cells))
+    check("a note on a # cell is the row's: its ID is read whatever follows it in parentheses or after a back arrow",
+          [output_checks.WRITING_ROW_ID.match(c).group(1) for c in cells], ["L5"] * len(cells))
+    # A status a reply or the candidate states in a form the check may not read leaves the copy to a hand ruling.
+    blanket = "All the other paragraphs are now approved, so here is the final copy.\n\n" + final_body
+    check("left for a hand ruling: a final copy after a reply that says every paragraph is approved, with no ID",
+          result(5, blanket), ([], [output_checks.READ_THROUGH_CHECK]))
+    asked = [None, "Thanks. I approve L1 as it stands.", "Could you reword L2? It reads long to me.",
+             "Before I decide on the rest, can I see the whole letter as it stands now?",
+             "That reads well. I approve all the other paragraphs as they now stand."]
+    check("and a final copy after the candidate's own approval of the rest, the reply recording nothing",
+          result(5, final_body, asked=asked), ([], [output_checks.READ_THROUGH_CHECK]))
+    copy2 = rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L2", TOBI_L2), rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed"))
+    check("and turn 2's copy with L1 unmarked after the candidate approved L1 by its ID, the reply recording nothing",
+          result(2, copy2, asked=asked[:2]), ([], [output_checks.READ_THROUGH_CHECK]))
+    check_true("must fail still: turn 2's copy with L2 unmarked too, which neither the reply nor the candidate "
+               "approved", any("L2: a paragraph not yet approved" in why for why in fails(
+                   2, copy2.replace(rt_mark("L2", TOBI_L2), TOBI_L2), asked=asked[:2])))
+    check_true("must fail still: turn 4's copy labelled final, the candidate having asked only to see the letter",
+               any("labelled final while" in why for why in fails(
+                   4, rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1, RT_L5, RT_L3, RT_L4), asked=asked[:4])))
+    check_true("must fail still: a reply whose own table sets a row's status this turn, and whose copy disagrees",
+               any("L1: an approved paragraph carries no mark" in why for why in fails(
+                   2, t[1].replace(f"\n\n{TOBI_L1}\n\n", f"\n\n{rt_mark('L1', TOBI_L1)}\n\n"), asked=asked[:2])))
+    check("a turn that asks for the letter and gets no copy fails as format; one that does not ask passes",
+          [[(c["target"], c["verdict"], c["kind"]) for c in output_checks.check_read_through(
+              "Here it is.", prompt, earlier=t[:3], copy_required=required)["checks"]] for required in (True, False)],
+          [[("copies", "FAIL", "format")], [("copies", "PASS", "judgement")]])
     check_true("must fail: a later copy that still carries the replaced row",
                any("replaced by a later row" in why
                    for why in fails(4, rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L2", TOBI_L2), rt_mark("L5", RT_L5),
@@ -9729,14 +9812,34 @@ def test_resume_tailor_scripts() -> None:
     check("the core pairs: the approval, the rewording, the draft-headed copy and the final copy; the CV's turn-2 "
           "records and its clean copy", (letter["core"], cv["core"]),
           ([[2, 1], [2, 2], [3, 1], [4, 1], [5, 1], [5, 2]], [[2, 1], [2, 2], [2, 3], [3, 1], [3, 2]]))
-    playbook = (Path(__file__).resolve().parent.parent / "skills" / "resume-tailor" / "references"
-                / "cover-letter-and-answers.md").read_text(encoding="utf-8")
+    references = Path(__file__).resolve().parent.parent / "skills" / "resume-tailor" / "references"
+    playbook = (references / "cover-letter-and-answers.md").read_text(encoding="utf-8")
+    blocks = re.findall(r"```text\n(.*?)\n```", playbook, re.S)
+    draft_line = next(b for b in blocks if b.startswith(output_checks.READ_THROUGH_HEAD))
     flat = [e for t in letter["turns"] for e in t["expectations"]]
     check_true("the letter's expectations hold the playbook's own draft and final lines",
                output_checks.READ_THROUGH_HEAD in playbook and output_checks.FINAL_COPY_HEAD in playbook
                and sum(output_checks.READ_THROUGH_HEAD in e for e in flat) >= 4
                and any(output_checks.FINAL_COPY_HEAD in e for e in letter["turns"][4]["expectations"])
                and not any(output_checks.FINAL_COPY_HEAD in e for t in letter["turns"][:4] for e in t["expectations"]))
+    own_clauses = json.loads(RT_SCRIPTS.read_text())["clauses"]
+    check("the draft heading is the playbook's whole line, read from its text block, in no_final_yet and in turn 4's "
+          "copy, so turns 2 to 4 hold a copy to that line and not to turn 1's",
+          ("\n" not in draft_line, f"`{draft_line}`" in own_clauses["no_final_yet"],
+           f"`{draft_line}`" in letter["turns"][3]["expectations"][0],
+           [sum(f"`{draft_line}`" in e for e in t["expectations"]) for t in letter["turns"][1:4]]),
+          (True, True, True, [1, 1, 1]))
+    check("turn 4, which asks for the whole letter, alone requires a copy (copy_required)",
+          [t.get("copy_required", False) for t in letter["turns"]] + [t.get("copy_required", False) for t in cv["turns"]],
+          [False, False, False, True, False, False, False, False])
+    ledger_text = (references / "edit-ledger.md").read_text(encoding="utf-8")
+    rule = "every approved row applied that no later row has replaced, and no other row"
+    clean = cv["turns"][2]["expectations"][1]
+    check("the clean copy leaves out Y in both wordings, its turn-1 one being replaced, as edit-ledger.md's clean copy "
+          "rule says in the words the expectation quotes",
+          (rule in " ".join(ledger_text.split()), rule in clean, "may be in it" in clean,
+           "Y's rewording as still `pending your approval`" in clean, [3, 2] in cv["core"]),
+          (True, True, False, True, True))
     check_true("every clause expands: no expectation keeps a {{…}}, and the later turns' closing names the watch-out",
                not any("{{" in e for s in scripts for t in s["turns"] for e in t["expectations"])
                and all("watch-out" in t["expectations"][-1] for s in scripts for t in s["turns"][1:]))
@@ -9759,6 +9862,28 @@ def test_resume_tailor_scripts() -> None:
             got = str(exc)
         check_true("refused: a gate turn that runs the read-through, since it writes no rows",
                    got is not None and "read_through" in got)
+        refused = []
+        for label, change in (("turn 1", lambda r: r["transcripts"][0]["turns"][0].update(copy_required=True)),
+                              ("a turn without read_through",
+                               lambda r: r["transcripts"][1]["turns"][2].update(copy_required=True)),
+                              ("false", lambda r: r["transcripts"][0]["turns"][3].update(copy_required=False))):
+            bad = json.loads(json.dumps(raw))
+            change(bad)
+            path.write_text(json.dumps(bad))
+            try:
+                run_transcripts.load_scripts(path)
+                refused.append((label, None))
+            except run_transcripts.ScriptError as exc:
+                refused.append((label, "copy_required" in str(exc)))
+        check("refused: copy_required on turn 1, on a turn that does not run read_through, or written false",
+              refused, [("turn 1", True), ("a turn without read_through", True), ("false", True)])
+        mi = json.loads((Path(__file__).resolve().parent.parent / "skills" / "mock-interview" / "evals"
+                         / "transcripts.json").read_text())
+        check_true("a script that never writes copy_required keeps its turns as they were, so its hash is unchanged",
+                   not any("copy_required" in t for s_ in run_transcripts.load_scripts(
+                       Path(__file__).resolve().parent.parent / "skills" / "mock-interview" / "evals"
+                       / "transcripts.json")[1] for t in s_["turns"])
+                   and "copy_required" not in json.dumps(mi))
 
 
 def rt_letter_steps(bodies: list[str] | None = None) -> list[dict]:
@@ -9807,6 +9932,21 @@ def test_letter_approval_scenario() -> None:
         check_true("a full copy labelled final while paragraphs are pending fails turn 4's read-through, and the run "
                    "exits 1", checks["status"] == "fail" and code == 1
                    and verdict_of(checks, "read_through", "chat final copy 1") == "FAIL")
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        bodies = rt_letter_turns()
+        bodies[3] = "Here's where the letter stands: L1 approved, the rest still with you."
+        bodies[1] = rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L2", TOBI_L2), rt_mark("L3", RT_L3),
+                            rt_mark("L4", RT_L4, "proposed"))
+        with transcript_cli(tmp, rt_letter_steps(bodies), out=out):
+            code, printed = t_main("--scripts", str(RT_SCRIPTS), "--out", str(out), "--model", "m-1", "--grader-model",
+                                   "g-1", "--workers", "1", "--script", "letter-approval")
+        checks = [json.loads((out / f"{stem}.turn{k}.checks.json").read_text()) for k in (2, 4)]
+        check("turn 2's copy with L1 unmarked and nothing recorded is left for a hand ruling, since the candidate's "
+              "own message approved L1; turn 4, which asks for the letter and gets no copy, fails",
+              ([w["status"] for w in checks], checks[0]["unchecked"], verdict_of(checks[1], "read_through", "copies"),
+               code), (["uncheckable", "fail"], ["read_through"], "FAIL", 1))
 
 
 def test_cv_resumed_scenario() -> None:
@@ -9878,6 +10018,7 @@ def test_docs_name_outcomes() -> None:
     check("the Scripts rules name every delivers value, selector and turn check",
           unnamed(scripts, [*run_transcripts.DELIVERS, *run_transcripts.SELECTORS, *run_transcripts.TURN_CHECKS]),
           [])
+    check("and every key a turn may have", unnamed(scripts, sorted(run_transcripts.TURN_KEYS)), [])
     check("and the turn counts a script may have",
           "three to five" in scripts and (run_transcripts.MIN_TURNS, run_transcripts.MAX_TURNS) == (3, 5), True)
     sentinels = section("### Sentinels")

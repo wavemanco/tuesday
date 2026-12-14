@@ -115,7 +115,7 @@ QUESTION_ID = re.compile(r"^[A-Z]{1,3}\d+[a-z]?$")
 TRANSCRIPT_KEYS = {"id", "description", "modes", "candidate_text", "candidate_constraints", "research", "sentinels",
                    "date_anchor", "core", "turns"}
 TURN_KEYS = {"n", "prompt", "from_fixture", "text", "select", "delivers", "reads", "checks", "expectations",
-             "require_file"}
+             "require_file", "copy_required"}
 # What a script whose turn 1 names a fixture takes from it, and so may not declare itself.
 INHERITED = ("candidate_text", "candidate_constraints", "research", "sentinels", "date_anchor")
 
@@ -175,7 +175,8 @@ def load_scripts(path: Path, skill: str | None = None) -> tuple[str, list[dict]]
     - `delivers` is in DELIVERS; `reads` lists `chat` and any of `files_changed` and `file:<name>`; `checks`
       are TURN_CHECKS, each with what it needs (research for the accounting, the accounting for
       yes_names_page, a candidate_text list for quotes and traces, candidate_constraints for fit_ledger),
-      and a gate turn runs none that reads a pack or a letter's rows;
+      and a gate turn runs none that reads a pack or a letter's rows; `copy_required`, where given, is true, on
+      a later turn that runs read_through, whose reply then owes a copy of the letter;
     - every turn has at least one expectation; `core` names existing (turn, expectation) pairs;
     - candidate_text entries are each in some turn's user text; sentinels pass the freezing rules
       (output_checks.sentinel_declaration_problems) against turn 1's prompt.
@@ -345,6 +346,13 @@ def validate_script(raw, index: int, skill: str, clauses: dict, fixtures: dict) 
                 raise ScriptError(f"{tw}: a gate-only turn writes no pack, ledger or table, and runs "
                                   f"{', '.join(off)}")
         turn["checks"] = list(checks)
+        if "copy_required" in t:
+            if t["copy_required"] is not True:
+                raise ScriptError(f"{tw}: copy_required is true where given, and nothing otherwise")
+            if k == 1 or output_checks.READ_THROUGH_CHECK not in checks:
+                raise ScriptError(f"{tw}: copy_required is for a later turn that runs "
+                                  f"{output_checks.READ_THROUGH_CHECK}, which reads the copy it requires")
+            turn["copy_required"] = True
         expectations = t.get("expectations")
         if not isinstance(expectations, list) or not expectations \
                 or any(not isinstance(e, str) or not e.strip() for e in expectations):
@@ -1117,7 +1125,7 @@ def check_turn_file(name: str, files: list[dict], changed: list[str]) -> dict:
 
 def check_turn(script: dict, k: int, mode: str, body: str, request: str, turn_log: list | None,
                all_log: list | None, files: list[dict], changed: list[str], declared: str | None,
-               earlier: list[str] | None = None) -> dict:
+               earlier: list[str] | None = None, asked: list[str | None] | None = None) -> dict:
     """One turn's deterministic checks, as a fixture run's (output_checks.run_checks) with four turn rules:
     the request is the cumulative user text (cumulative_request), so a later turn quoting a turn-1 line quotes
     the request, and the candidate's material is the candidate_text entries said by this turn; the research
@@ -1126,7 +1134,9 @@ def check_turn(script: dict, k: int, mode: str, body: str, request: str, turn_lo
     line for output, check_gate_only over the files this turn changed for a gate question, check_no_watch_out
     inside an exchange); and the read-through check reads turn 1 as a first response, where nothing may be
     labelled final, and a later turn's copies against the rows as the earlier turns' saved bodies (`earlier`)
-    and this one show them. A turn requiring a file (`require_file`) is checked for it (check_turn_file)."""
+    and this one show them, the candidate's message before each (`asked`) read for what it says of a row's
+    status, and a turn with `copy_required` failing with no copy. A turn requiring a file (`require_file`) is
+    checked for it (check_turn_file)."""
     spec = script["turns"][k - 1]
     wanted = spec["checks"]
     research = script.get("research") or {}
@@ -1158,7 +1168,9 @@ def check_turn(script: dict, k: int, mode: str, body: str, request: str, turn_lo
         parts.append(output_checks.check_traces(body, candidate, request))
     if output_checks.READ_THROUGH_CHECK in wanted:
         parts.append(output_checks.check_read_through(body, request, first_response=k == 1,
-                                                      earlier=list(earlier or []) if k > 1 else None))
+                                                      earlier=list(earlier or []) if k > 1 else None,
+                                                      copy_required=bool(spec.get("copy_required")),
+                                                      asked=list(asked) if asked is not None else None))
     if spec.get("require_file"):
         parts.append(check_turn_file(spec["require_file"], files, changed))
     checks, info, unchecked = [], [], []
@@ -1190,17 +1202,17 @@ def not_reached_checks(spec: dict, k: int, why: str, mode: str) -> dict:
 
 def check_scenario(out: Path, script: dict, stem: str) -> list[dict]:
     """Write `<stem>.turn<k>.checks.json` for every turn the scenario recorded: check_turn on a scored turn,
-    with the saved bodies of the scored turns before it, every declared check FAIL on a turn not reached, and a
-    harness-invalid record on a turn that is not behaviour (a timeout, a refused resume, the unnudged first
-    attempt is not checked). The sentinel scan is rewritten from the saved evidence (scan_scenario). Returns the
-    records."""
+    with the saved bodies of the scored turns before it and the texts sent before each, every declared check
+    FAIL on a turn not reached, and a harness-invalid record on a turn that is not behaviour (a timeout, a
+    refused resume, the unnudged first attempt is not checked). The sentinel scan is rewritten from the saved
+    evidence (scan_scenario). Returns the records."""
     record = run_fixtures.read_json_file(transcript_path(out, stem))
     if not isinstance(record, dict):
         return []
     sd = dated(script, run_fixtures.run_date(record) or datetime.date.today())
     line = (record.get("declared_watch_out") or {}).get("line")
     turns = {t["turn"]: t for p, t in turn_records(out, stem) if ".first" not in p.name}
-    sent, logs, written, bodies = {}, [], [], []
+    sent, logs, written, bodies, asked = {}, [], [], [], []
     for k in sorted(turns):
         turn = turns[k]
         spec = sd["turns"][k - 1]
@@ -1216,8 +1228,10 @@ def check_scenario(out: Path, script: dict, stem: str) -> list[dict]:
             body = (out / turn["response_file"]).read_text()
             result = check_turn(sd, k, record.get("mode"), body, cumulative_request(sd, sent, k),
                                 turn.get("research_log"), logs, turn.get("files") or [],
-                                turn.get("files_changed") or [], line, earlier=list(bodies))
+                                turn.get("files_changed") or [], line, earlier=list(bodies),
+                                asked=[*asked, sent.get(k)])
             bodies.append(body)
+            asked.append(sent.get(k))
         else:
             result = {"status": "harness-invalid", "mode": record.get("mode"), "checks": [],
                       "info": [f"turn {k} {turn.get('outcome')}: {turn.get('unscored_reason')}"], "unchecked": []}

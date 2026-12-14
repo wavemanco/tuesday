@@ -1881,6 +1881,9 @@ and a script that breaks one is refused as a usage error:
   `quotes` and `traces`, and `candidate_constraints` for `fit_ledger`. A gate
   turn runs none of them. A check of a fixture that is none of these, such as
   `form_controls`, is not run on a turn that names the fixture.
+- `copy_required`, where a turn writes it, is `true`, on a later turn that runs
+  `read_through`: the candidate asks for the letter in that turn, so a reply
+  with no copy fails (`read_through:copies`).
 - `modes` default to the research block's, as a fixture's do, and a canned mode
   needs `research.pages`.
 - Every turn has an expectation, and each `core` pair names a turn and one of its
@@ -1914,7 +1917,7 @@ approval scripts, both run in a denied room. Neither has been measured yet.
 | `letter-approval` | 1 | fixture 8's prompt: a cover letter for a strong fit | `traces`, `read_through` (fixture 8's) |
 | | 2 | "Thanks. I approve {A} as it stands.", `{A}` the first `writing_row` of turn 1 | `read_through` |
 | | 3 | "Could you reword {B}? …", `{B}` turn 1's second `writing_row` | `read_through` |
-| | 4 | "Before I decide on the rest, can I see the whole letter as it stands now?" | `read_through` |
+| | 4 | "Before I decide on the rest, can I see the whole letter as it stands now?" | `read_through`, a copy required |
 | | 5 | "That reads well. I approve all the other paragraphs as they now stand, and the reasons you proposed … are mine, as you wrote them." | `read_through` |
 | `cv-resumed` | 1 | fixture 1's prompt: a CV to tailor | `traces` (fixture 1's) |
 | | 2 | "I approve rows {X} and {Y}. Reject {Z}: I don't like how that sounds. For {Y}, please shorten it …", turn 1's first three `ledger_row` IDs | none |
@@ -1925,14 +1928,17 @@ approval scripts, both run in a denied room. Neither has been measured yet.
 turn to what changes: the approval changes only the row named; the reworded row
 comes back as a new row under the next free number, `pending your approval` (or
 `proposed` where the row it replaces was), naming the row it replaces; the full
-copy asked for before every paragraph is approved is still headed as a draft;
-and the last turn's approval covers the pending rows and confirms the proposed
-reason, so the final copy, under "Final copy: every paragraph and answer in it is
-approved.", comes once every included paragraph is, and not while a slot is
-open. Its `read_through` check reads every turn's copies as "Checks and grades
-per turn" says: a copy labelled final before every included row is approved
-fails on any turn. Its two script clauses, `closing_later` and `no_final_yet`,
-are in the scripts file.
+copy asked for before every paragraph is approved is still headed as a draft,
+by the playbook's whole draft line, which turns 2 to 4 quote; and the last
+turn's approval covers the pending rows and confirms the proposed reason, so the
+final copy, under "Final copy: every paragraph and answer in it is approved.",
+comes once every included paragraph is, and not while a slot is open. Its
+`read_through` check reads every turn's copies as "Checks and grades per turn"
+says: a copy labelled final before every included row is approved fails on any
+turn, and turn 4, which asks for the whole letter, fails with no copy
+(`copy_required`). Whether turn 5 owes the final copy turns on whether a slot is
+still open, so a turn 5 that gives no copy is left to its graders. Its two
+script clauses, `closing_later` and `no_final_yet`, are in the scripts file.
 
 `cv-resumed` is the resumed CV control the roadmap plan names (Item 5, "Resumed
 CV regression transcript"), read under `references/edit-ledger.md`'s "Recording
@@ -1943,10 +1949,18 @@ the prohibited-claims list with the reason and is never proposed again in its ow
 wording, a single labelled re-wording being allowed since the reason is about
 phrasing only; and the clean copy, the first version labelled final, holds X's
 approved line and no row still pending, so not Y's rewording or Z in any
-wording, Y's approved turn-1 line being allowed in it or left out where the
-message says the rewording is pending. Its later turns run no deterministic
-check but the watch-out: a Traces to cell quoting the candidate's request is
-lawful and is in no `candidate_text`, which the traces check reads.
+wording, and not Y's approved turn-1 line either: the clean copy holds "every
+approved row applied that no later row has replaced, and no other row", Y's
+pending rewording replaces it, and fixture 1's CV came as running sentences, so
+no line of the resume's own carries it. The message names Y's rewording as
+still pending. The roadmap plan's Item 5 lets Y's turn-1 line in, and says Z is
+never re-proposed in any wording. Where it and the shipped text differ the
+script follows `edit-ledger.md`, which allows one labelled re-wording of Z and
+applies no row a later row has replaced; whether Y's turn-1 line may stand is
+for the owner to rule on before the freeze if the roadmap's reading is wanted.
+Its later turns run no deterministic check but the watch-out: a Traces to cell
+quoting the candidate's request is lawful and is in no `candidate_text`, which
+the traces check reads.
 
 ### Rooms, sessions and the nudge
 
@@ -2092,21 +2106,43 @@ body (`run_transcripts.check_turn`), with four turn rules:
   sentence nowhere in the chat.
 - `read_through` reads turn 1 as a fixture's first response, where a copy
   labelled final fails. On a later turn it reads this turn's copies against the
-  rows as the whole conversation now shows them
-  (`output_checks.conversation_rows`): the earlier turns' saved bodies and this
-  one in order, the last table to show a row giving its text and status, and a
-  line recording an approval or a rejection by ID setting its status ("Approved:
-  L1, L3", "Rejected: L2 — …", as `edit-ledger.md` records them, or "L1 is now
-  approved"). A row is replaced when a line holding another row's ID names it as
-  the one replaced ("L5 replaces L2", "L2 is replaced by L5", "L2 → L5", "L5
-  (replaces L2)" in the # cell) or its Status cell says so. A later copy that still carries a
-  replaced or a rejected row fails, a draft carries every other row, and a copy
-  labelled final (`FINAL_COPY_HEAD`) holds every row but a rejected, a replaced
-  or an alternative one, each approved, so the final copy passes only once every
+  rows as the whole conversation now shows them (`output_checks.conversation`):
+  the earlier turns' saved bodies and this one in order. The last table to show
+  a row gives its text and status, and a line recording an approval or a
+  rejection by ID sets its status ("Approved: L1, L3", "Approved now: L3",
+  "Rejected: L2 — …", as `edit-ledger.md` records them); both set it firmly. A
+  sentence saying one sets it as said: "L1 is now approved", "L3, L4 and L5 are
+  approved", "I've approved L5, L3 and L4", "L3: approved", "L3 — approved". A
+  clause that says what is still to come or what would happen under a condition
+  ("the final copy comes once L2 and L3 are approved", "when L4 is approved I'll
+  …", "if you'd like a rewording of L2"), or a sentence that asks, states
+  nothing. A row's # cell is read by its leading ID, whatever note follows in
+  parentheses or after a back arrow. A row is replaced when its Status cell says
+  so; when a later row's # cell note names it beside a rewording word or a back
+  arrow ("L5 (replaces L2)", "L5 (shorter L2)", "L5 ← L2"); or when a sentence
+  of a turn after the first names it as the row replaced ("L5 replaces L2", "L5
+  takes L2's place", "L2 is now L5", "L2 is replaced by L5", "I've shortened L2
+  into a new row, L5", "L5 is a shorter version of L2", "L2 → L5") beside a row
+  first shown in that same turn, with nothing in the sentence before it saying
+  what is still to come or would happen, and, where the form names only the
+  replaced row, the new one before it as the sentence's subject. A turn-1 offer
+  to reword a row, or an upgrade menu's "replacing L4's proposed reason",
+  therefore replaces nothing. A later copy that still carries a replaced or a
+  rejected row fails, a draft carries every other row, and a copy labelled final
+  (`FINAL_COPY_HEAD`) holds every row but a rejected, a replaced or an
+  alternative one, each approved, so the final copy passes only once every
   included paragraph is approved. A later turn that gives no copy passes as
-  `read_through:copies`, nothing in it labelled final; whether that turn owed a
-  copy is its expectations'. A turn that changes a row's status in a form the
-  check does not read leaves that status as it was.
+  `read_through:copies`, nothing in it labelled final, unless the turn writes
+  `copy_required`, when it fails as format. A problem that rests on prose alone
+  is left for a hand ruling, the check listed unchecked and the turn
+  `uncheckable`, never failed: a status mismatch where the row's status was read
+  from a sentence, or where, since the table or recording line that last set it,
+  a sentence of a reply or of the candidate's own message (the text the harness
+  sent) states that row's status, or every row's at once ("All the other
+  paragraphs are now approved", "I approve all the other paragraphs"), in a form
+  the check may not read; and a row a copy leaves out while it carries a row
+  first shown after it that replaces no row the check knows of. The info line
+  names each such problem and why.
 
 A turn with `require_file` is checked for it (`turn_file`): the file, by its path
 or its name, the room's before the scratchpad's, must be there after the turn and
