@@ -10017,12 +10017,13 @@ QL_TEXT = (MI_DIR / QL_SEED["source"]).read_text()
 HUB_REFS = run_fixtures.REPO / "skills" / "tuesday" / "references"
 JU_HUB_WATCH_OUT = output_checks.declared_watch_out((HUB_REFS / "job-underwriter.md").read_text())
 MI_HUB_WATCH_OUT = output_checks.declared_watch_out((HUB_REFS / "mock-interview.md").read_text())
-# The scripts' sha256 before release 0.6.0 added new sessions, routes, seeds and the folder checks: unchanged.
+# The scripts' sha256 before release 0.6.0 added new sessions, routes, seeds and the folder checks: unchanged. The
+# letter-approval script's is the one after the owner's letter rules (turn 3 #2 allows a "My CV lists:" line).
 PINNED_SCRIPTS = {
     ("mock-interview", "recorded"): "6823bbf09596eebacd7373bd2852c80a5960df6f79469c364df75a3da7210d61",
     ("mock-interview", "drill"): "b455f0b330fdd630bfffe64810c26bb5a12f7dffb1a6d7baa21aae20008389b6",
     ("mock-interview", "debrief"): "1686be29f9667e508feb06cf66306fbe27dc682ef3b4a208a6bc715ebaec50e9",
-    ("resume-tailor", "letter-approval"): "6a0e6306536c8ead443bdfbf47b844b0fdcb40032e3f14abed9237d073a5363c",
+    ("resume-tailor", "letter-approval"): "4c823c3489780b0de93ef95d081f1e18e36ccfd2eeec3ee6001db989c367d70e",
     ("resume-tailor", "cv-resumed"): "15c5a8e4ef82d701488eebff7cddf34d525ba26ca0c71394f0a64c25324f7b36"}
 PINNED_GRADER = {
     ("mock-interview", "recorded"): run_transcripts.TRANSCRIPT_GRADER_PROMPT_SHA256,
