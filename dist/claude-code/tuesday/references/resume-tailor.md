@@ -54,7 +54,7 @@ Copy this list and check the response against it. Each item points to its rule a
 
 Neither the **target JD** nor the **resume** is a gate: a missing one changes what the response rests on and how it is marked, never whether it arrives (`references/interaction-grammar.md` §1). Everything else is an enhancer that sharpens the work and never gates it.
 
-Read what is present before asking for anything: a `tuesday-dossier.md` in context supplies `role_profile` (satisfying the JD tier), `evidence_map`, `application_plan.resume_edits_pending_approval` and `evidence_state.rejected_inferences`. Consume it per `references/dossier-consumption.md`, with `references/dossier-schema.md` for the fields it names — it sharpens the ledger and never gates it, and a ledger built without one is still a complete ledger.
+Read what is present before asking for anything: a `tuesday-dossier.md` in context or `job-search/` supplies `role_profile` (satisfying the JD tier), `evidence_map`, `application_plan.resume_edits_pending_approval` and `evidence_state.rejected_inferences`. Consume it per `references/dossier-consumption.md`, with `references/dossier-schema.md` for the fields it names — it sharpens the ledger and never gates it, and a ledger built without one is still a complete ledger.
 
 Prose background is accepted in place of a document and counts as the resume: `cv`-equivalent self-report, unverified, its rows drafted like a resume's.
 
@@ -157,8 +157,7 @@ Each is named at the step that needs it. Mirrors copy the suite's canonical file
 - `references/dossier-consumption.md` — read when a dossier is present
 - `references/evidence-conventions.md` (mirror)
 - `references/reframing-audit.md` (mirror) — read before proposing any language
-- `references/output-discipline.md` (mirror)
-- `references/interaction-grammar.md` (mirror)
+- `references/output-discipline.md`, `references/interaction-grammar.md` (mirrors)
 - `references/dossier-schema.md` (mirror)
 - `references/citations.md` (mirror) — sources behind outside claims; quote nothing a `(cite C1)` entry does not hold
 - `references/resume-tailor-rationale.md` — why the rules are shaped this way; not needed to follow them

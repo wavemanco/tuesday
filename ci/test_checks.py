@@ -997,12 +997,12 @@ def break_section_uppercase_file(root: Path) -> str:
 
 
 def break_section_enumeration(root: Path) -> str:
-    """ "`x.md` §4 and §9": the second number belongs to the grammar, which has no §9.
+    """ "`x.md` §4 and §10": the second number belongs to the grammar, which has no §10.
     The previous version caught this through its block rule; it guards the new
     list reading, which must not let a second number escape its file."""
     swap_once(root, "docs/job-underwriter-build-brief.md", "per `interaction-grammar.md` §4 and",
-              "per `interaction-grammar.md` §4 and §9, and", "break_section_enumeration")
-    return "`interaction-grammar.md` §9 — that file has no section 9"
+              "per `interaction-grammar.md` §4 and §10, and", "break_section_enumeration")
+    return "`interaction-grammar.md` §10 — that file has no section 10"
 
 
 def break_count_in_digits(root: Path) -> str:

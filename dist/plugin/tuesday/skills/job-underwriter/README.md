@@ -37,7 +37,7 @@ It's an AI assistant and can make mistakes. It points out warning signs in what 
 
 ## The dossier
 
-At the end, the skill offers (never forces) a `tuesday-dossier.md` — a human-readable underwriting report with a machine-readable envelope at the bottom. Carry it into a mock-interview session and the prep pack starts from your verified evidence, your likeliest objections, and the risks worth validating live, instead of from scratch.
+At the end, the skill offers (never forces) a `tuesday-dossier.md` — a human-readable underwriting report with a machine-readable envelope at the bottom, saved on a yes in `job-search/<employer>-<role>/`. A later mock-interview session finds it there in Claude Code, or in Cowork given the same folder; on claude.ai, attach it. The prep pack then starts from your verified evidence, your likeliest objections, and the risks worth validating live, instead of from scratch.
 
 ## What's in this folder
 

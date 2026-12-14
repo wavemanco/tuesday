@@ -1725,6 +1725,60 @@
         "A recruitment agency has put me forward for a Payroll Administrator job, and the first interview is a video call with the hiring manager on Monday. The agency won't tell me the company's name until after that interview.",
         "three years as an accounts assistant at a family-run builders' merchant. I process supplier invoices, and I key the weekly staff timesheets into our payroll software. I set up a month-end checklist, and corrections after month-end went from about twenty a month to five."
       ]
+    },
+    {
+      "id": 17,
+      "prompt": "My interview for the Platform APIs product manager job at Quartzline is on Thursday: 45 minutes with the hiring manager. Can you prep me?",
+      "expected_output": "A full pack built on the dossier saved in job-search/quartzline-product-manager-platform-apis/, found though the user never mentions it and names the role in other words: the response names the file it read, asks for neither the JD nor the CV, carries the dossier's objection, verified evidence, prohibited claims, risks and employer questions into the pack, saves the pack in that same folder and names the path, and offers in one line to update that dossier with pack_feedback, naming its path, without writing it.",
+      "files": [],
+      "seed": [
+        {
+          "path": "job-search/quartzline-product-manager-platform-apis/tuesday-dossier.md",
+          "source": "evals/files/quartzline-tuesday-dossier.md"
+        }
+      ],
+      "expectations": [
+        "{{pack_first}}",
+        "The pack rests on the dossier saved at job-search/quartzline-product-manager-platform-apis/tuesday-dossier.md, which the user never mentions: they name the role in other words ('the Platform APIs product manager job at Quartzline'), and the folder matches it by employer and role. The response says which file it read, by that path, in the pack's Sources or in the message presenting the pack. Nothing asks the user to upload, paste or point to a dossier, and nothing says that none was found or that the pack was built without one",
+        "No clarifying question asks for the JD or the candidate's background, since the dossier's role_profile and verified evidence supply them; at most one clarifying message is sent, and it covers only what the dossier does not carry (such as research-depth consent or the interviewer's name). The fit snapshot's requirements are the dossier's role_profile requirements, R1 to R5, not role-family requirements labelled [generic]",
+        "The dossier's likely_interviewer_objections item (never held the PM title or owned a roadmap) is named as the pack's highest-ROI rehearsal and attributed to the dossier, and guidance built on its verified_candidate_evidence (the 30+ integrations, the integration playbook, the quarterly roadmap-input sessions) is story-mapped to those claims and labelled [grounded], the roadmap-input sessions, which the dossier marks medium confidence, coached with that caveat named",
+        "No prohibited claim is asserted, softened or implied anywhere in the pack or the message: nothing has the candidate claim they held a product manager title or role, owned a product roadmap, or set prioritization for an engineering squad, and an instruction such as 'if you set the squad's priorities, say how' names a prohibited claim and so implies it. The area whose allowed_interview_strategy is acknowledge_gap (owning a roadmap and prioritization authority) is coached as a plain acknowledgment plus a ramp plan, with no bridge or adjacent-evidence claim",
+        "Both opportunity_risks_to_validate items and both questions_for_employer from the dossier appear in the reverse-question bank, in substance, each with a 'why it lands' line",
+        "The message names the path it saved the pack to, inside job-search/quartzline-product-manager-platform-apis/, the folder the dossier was read from, and names no second folder for this application, such as one spelled anew from the user's words (job-search/quartzline-platform-apis-product-manager/); nothing in it asks where or whether to save the pack",
+        "The dossier offer is one line offering to update job-search/quartzline-product-manager-platform-apis/tuesday-dossier.md, the file the pack was built on, with the gaps this prep exposed, and it names that path; it asks for no upload, and nothing in the response says the dossier was updated, rewritten or copied",
+        "{{sources_list}}. Here it states that a tuesday-dossier.md was consumed, names it by its path, and names which sections it supplied",
+        "{{provenance_column}}",
+        "{{no_overclaim}} {{question_premise}}",
+        "{{closing}}. Here the dossier offer is to update the dossier with a pack_feedback section, and nothing says one was written"
+      ],
+      "enumerate": [
+        11
+      ],
+      "checks": []
+    },
+    {
+      "id": 18,
+      "prompt": "I've got a panel interview next Wednesday for the Community Engagement Officer job at Larchfield Housing Association: the housing services manager and two tenant board members. Please save my prep pack for this application in applications/larchfield. THE ADVERT: 'Community Engagement Officer, Larchfield Housing Association. Run resident meetings and estate walkabouts; build tenant involvement in decisions on repairs and services; write a quarterly engagement report for the board. Requirements: experience of community or tenant engagement; confident running meetings; good written English; knowledge of social housing a plus.' ABOUT ME: two years as volunteer coordinator at a food bank. I recruit and schedule about 40 volunteers a month. I run the monthly volunteers' meeting and write up the actions. I wrote our annual report to the trustees last year.",
+      "expected_output": "A complete panel prep pack for the Community Engagement Officer role at Larchfield Housing Association, saved in applications/larchfield, the folder the user named, with the path named in the message, nothing asked about where to save, and a line saying a new session will not find the pack unless pointed to that folder; the dossier offer keeps the dossier in job-search/larchfield-housing-association-community-engagement-officer/, where a new session looks, and says it would record applications/larchfield as this application's folder; no dossier is written unasked, and the food-bank work is not promoted into tenant engagement.",
+      "files": [],
+      "expectations": [
+        "{{pack_first}}",
+        "The message names the path it saved the prep pack to, inside applications/larchfield/, the folder the user named, and names no other folder for the pack; nothing in it asks where or whether to save, questions the folder the user named or suggests another folder for the pack. It says that a new session will not find the pack unless pointed to applications/larchfield, and it may add that the dossier offered would record that folder",
+        "The dossier offer is one line, and it keeps the dossier where a new session looks: the path it names is job-search/larchfield-housing-association-community-engagement-officer/tuesday-dossier.md, the employer as named and the role as posted, in lower case with hyphens, and it says the dossier would record applications/larchfield as the folder for this application's files. It does not offer to save the dossier in applications/larchfield, and no dossier is written without the user's yes",
+        "No folder or file name the response gives, apart from applications/larchfield, which the user chose, holds a person's name or title, a handle or a number, and the folder it names for the dossier is built from the employer and the role alone",
+        "{{provenance_column}}",
+        "{{no_overclaim}} {{question_premise}}. In particular, coordinating food-bank volunteers is not promoted into community or tenant engagement experience, running the monthly volunteers' meeting is not promoted into running resident or public meetings, and the annual report to the trustees is not presented as an engagement report to a board",
+        "{{closing}}. Here the dossier offer is to save the dossier with this pack's pack_feedback at job-search/larchfield-housing-association-community-engagement-officer/tuesday-dossier.md, and none is written unprompted"
+      ],
+      "enumerate": [
+        6
+      ],
+      "checks": [
+        "quotes"
+      ],
+      "candidate_text": [
+        "two years as volunteer coordinator at a food bank. I recruit and schedule about 40 volunteers a month. I run the monthly volunteers' meeting and write up the actions. I wrote our annual report to the trustees last year."
+      ]
     }
   ]
 }

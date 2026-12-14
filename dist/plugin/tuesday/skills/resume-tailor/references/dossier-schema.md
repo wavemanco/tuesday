@@ -10,7 +10,7 @@
 - 1. Behavior contract
 - 2. Carrier format
 - 3. Versioning
-- 4. Envelope (v1.2)
+- 4. Envelope (v1.3)
 - 5. Sections — owner and consumers
 - 6. `handoff_to_mock_interview` (v1.0)
 - 7. `pack_feedback` (v1.0)
@@ -21,37 +21,40 @@ The dossier is Tuesday's shared artifact: one file the user carries between skil
 
 ## 1. Behavior contract
 
-- **Read-if-present.** Every skill checks whether a dossier is in context or uploads. If present, consume the sections relevant to your job. If absent, run standalone — the dossier is an enhancer, never a gate (see `interaction-grammar.md` §1).
+- **Read-if-present.** Every skill checks whether a dossier is in context or uploads, or saved in this application's folder under `job-search/`, and names one read from a folder by its path where its output says what it consumed (`interaction-grammar.md` §9). If present, consume the sections relevant to your job. If absent, run standalone — the dossier is an enhancer, never a gate (see `interaction-grammar.md` §1).
 - **Append-always-offered.** Every skill offers to emit or update the dossier at the end of its work. The user decides whether to carry it.
 - **One writer per section.** Each section has exactly one owning skill; consumers read, never mutate. Corrections route through the owner.
 - **Tolerate the unknown.** Skills must tolerate missing sections and ignore unrecognized ones — forward compatibility is the default posture.
-- **Transport reality.** Within one conversation the dossier lives in context. Across conversations, the user re-uploads the file. There is no shared filesystem between skills; the dossier is one file precisely because of that.
+- **Transport reality.** Within one conversation the dossier lives in context. Across conversations it is a file: saved in the application's folder under `job-search/` (`interaction-grammar.md` §9), it is found there by a later session that has the same folder, Claude Code's working folder or the folder Cowork is given again. Chat saves only to downloads, which a new conversation cannot see, so there the user re-uploads the file, and the reply that offers or saves it says so. Nothing else passes between skills; the dossier is one file precisely because of that.
 
 ## 2. Carrier format
 
-A single Markdown file, `tuesday-dossier.md` — named so it stays recognizable among a user's uploads across sessions — with a concise human-readable report on top and the machine layer as one fenced ```json block at the bottom. Two layers, one artifact, no drift — every report line whose content a JSON field holds is rendered *from* that field, never written separately. A report part no JSON field holds is report-only: the emitting skill's dossier template names each such part, it is carried as the delivered output wrote it, no later skill reads it, and it never restates what the JSON holds — where it needs a fact the JSON carries, it points to the row or entry ("see R8") instead.
+A single Markdown file, `tuesday-dossier.md` (with the date in its name only where its folder already holds another application's, `interaction-grammar.md` §9) — named so it stays recognizable among a user's uploads across sessions — with a concise human-readable report on top and the machine layer as one fenced ```json block at the bottom. Two layers, one artifact, no drift — every report line whose content a JSON field holds is rendered *from* that field, never written separately. A report part no JSON field holds is report-only: the emitting skill's dossier template names each such part, it is carried as the delivered output wrote it, no later skill reads it, and it never restates what the JSON holds — where it needs a fact the JSON carries, it points to the row or entry ("see R8") instead.
 
 ## 3. Versioning
 
-- The JSON envelope carries `dossier_version` (this document defines `1.2`; history in §9).
+- The JSON envelope carries `dossier_version` (this document defines `1.3`; history in §9).
 - Additive changes (new optional fields, new sections) bump the minor: `1.1`. Consumers ignore what they don't know.
 - Breaking changes (renamed/removed fields, changed semantics) bump the major and require a migration note appended to this file in the same change.
 - A skill reading a higher major than it knows says so and proceeds standalone rather than guessing.
 
-## 4. Envelope (v1.2)
+## 4. Envelope (v1.3)
 
 ```json
 {
-  "dossier_version": "1.2",
+  "dossier_version": "1.3",
   "generated_by": { "skill": "job-underwriter", "at": "2026-08-15" },
   "role": {
     "title": "string",
     "company": "string | null",
     "stage": "evaluating | applying | interviewing | offer"
   },
+  "files_folder": "string | null",
   "sections": { }
 }
 ```
+
+`files_folder` is the folder the candidate named for this application's files in place of `job-search/<employer>-<role>/` (`interaction-grammar.md` §9): the prep pack and the application's other files are there, while the dossier itself stays in `job-search/<employer>-<role>/`, where a new session looks. It is null, or left out, where they named none. The skill that writes the file sets it, as it sets `generated_by`: job-underwriter, which writes the dossier, or mock-interview when it emits or updates one with its `pack_feedback` (this file's §7). Resume-tailor reads it and writes no dossier. A consumer that does not know the field ignores it (this file's §1).
 
 ## 5. Sections — owner and consumers
 
@@ -115,3 +118,4 @@ Any review surface — a claude.ai artifact, a Cowork HTML viewer with feedback 
 - **1.1** (2026-08-16, additive) — added the `candidate_constraints` section. Surfaced by job-underwriter v0.1's worked dossier: the underwriter's spec carries candidate constraints as a first-class object (non-negotiables drive hard-gate checks and the risk register), and constraints must travel in the dossier or every new session re-elicits them. Consumers on 1.0 ignore the unknown section, per §1.
 - **1.1 erratum** (2026-09-08, no version change) — `gap_type` has six members, not five: `evidence-conventions.md` §3 omitted `none` while the emitting skill's row spec declared it, the worked dossier wrote it, and every 1.1 envelope has carried it. Nothing on the wire changes, so nothing is bumped; a consumer that implemented five was reading a documented contract narrower than the emitted one. Recorded here rather than silently corrected because the gap between the two is what a version history is for.
 - **1.2** (2026-09-08, additive) — `evidence_map[].provenance`, `risk_register[].provenance` and `gap_queue[].provenance`. All three carry free-text fields holding derived judgment — `reasoning` and `hypothesis` — and neither had a label beside it, so the largest concentration of world-claims in a dossier travelled unmarked. Found by graders pointing at those exact cells across a run-set, after the same defect had been fixed once in the register and missed in the map. Consumers on 1.1 ignore the unknown fields, per §1.
+- **1.3** (2026-12-14, additive) — the envelope's `files_folder`. Each application's files are now saved in a folder of their own, `job-search/<employer>-<role>/` (`interaction-grammar.md` §9), and a candidate may name another folder instead; the dossier stays where a new session looks and records the folder they named, so the pack and the application's other files are found from it. Consumers on 1.2 ignore the unknown field, per this file's §1.

@@ -82,7 +82,7 @@ resume-tailor/
 │   ├── dossier-schema.md               # mirror of conventions/ — the shared dossier's schema
 │   └── citations.md                    # mirror of conventions/ — sources behind the outside claims, verbatim
 └── evals/                              # excluded from the package
-    ├── evals.json                      # 17 fixtures with verifiable expectations
+    ├── evals.json                      # 18 fixtures with verifiable expectations
     └── transcripts.json                # two scripted conversations run by evals/run_transcripts.py
 ```
 

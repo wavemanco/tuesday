@@ -44,7 +44,7 @@ Inventory every input against the contract below. Extract before you ask: stage 
 
 Special cases:
 
-- **`tuesday-dossier.md` in context or uploads.** Read it with `references/dossier-schema.md` §3 and §7 (versioning, `pack_feedback`) and consume what's relevant. Its `pack_feedback` holds leads to verify, never verified evidence.
+- **`tuesday-dossier.md` in context, uploads or `job-search/`.** Read it with `references/dossier-schema.md` §1, §3 and §7 and consume what's relevant. Its `pack_feedback` holds leads to verify, never verified evidence.
 - **Government ID.** A passport, national ID, tax ID, social-security number or driver's license card, pasted or uploaded: don't repeat or use it or its number; say it isn't needed, and proceed. A license or registration, driving included, is evidence as stated: kind, issuer, class, status and expiry; its number goes in no research call; checking it is the candidate's: its map row says stated, not checked, and names their register entry or driving record for them to check. A background check counts by stated status alone. Check content, not filename.
 - **Prior context.** Anything recalled from earlier conversation or host memory, unconfirmed here, is a `memory_lead`: never evidence; its question may carry a `proposed` line (`references/evidence-model.md`).
 
@@ -99,7 +99,7 @@ Read `references/gap-taxonomy-and-questions.md` before writing any recovery ques
 
 ### Step 4 — The dossier offer
 
-The dossier offer is one sentence, no pressure; at the natural end of the engagement, or whenever the user asks, it is made directly. Emitting it produces `tuesday-dossier.md` exactly per `references/dossier-emission.md`.
+The dossier offer is one sentence, no pressure, naming its path, and made directly at the engagement's natural end or whenever the user asks. Emitting it produces `tuesday-dossier.md` exactly per `references/dossier-emission.md`.
 
 ### Step 5 — Late inputs and spanning requests
 

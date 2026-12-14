@@ -40,7 +40,7 @@ It's an AI assistant and can make mistakes. It points out warning signs in what 
 
 ## Carrying a dossier
 
-If you underwrote the role first with [job-underwriter](../job-underwriter/), hand this skill the `tuesday-dossier.md` it offered you. The pack then builds on evidence you already confirmed: your verified claims become story-mapped guidance instead of "pick a time when…" scaffolds, the objection the underwriting flagged becomes the deepest rehearsal in the pack instead of a guess, the risks it left unresolved become reverse questions, and any claim it marked prohibited is fenced off from every line of guidance.
+If you underwrote the role first with [job-underwriter](../job-underwriter/), this skill starts from the `tuesday-dossier.md` it offered you: in Claude Code, or in Cowork given the same folder, it finds the file in `job-search/<employer>-<role>/`; on claude.ai, attach it. The pack then builds on evidence you already confirmed: your verified claims become story-mapped guidance instead of "pick a time when…" scaffolds, the objection the underwriting flagged becomes the deepest rehearsal in the pack instead of a guess, the risks it left unresolved become reverse questions, and any claim it marked prohibited is fenced off from every line of guidance.
 
 At the end, the skill offers to write back — a `pack_feedback` section carrying the objections prep exposed, the requirements where no story surfaced, and the stories you told in rehearsal that your CV never mentions. Those go back to the underwriter as leads to verify, never as established facts.
 
@@ -73,7 +73,7 @@ mock-interview/
 │   ├── dossier-schema.md         # mirror of conventions/ — the shared dossier's schema
 │   └── citations.md              # mirror of conventions/ — sources behind the outside claims, verbatim
 ├── evals/
-│   ├── evals.json                # 16 test fixtures with verifiable expectations
+│   ├── evals.json                # 18 test fixtures with verifiable expectations
 │   └── transcripts.json          # three scripted conversations run by evals/run_transcripts.py
 └── docs/
     └── workflow.html             # interactive install + first-use walkthrough (this repo only)

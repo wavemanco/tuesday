@@ -10,7 +10,7 @@ The fenced JSON envelope of the worked `tuesday-dossier.md` whose report is `ref
 
 ```json
 {
-  "dossier_version": "1.2",
+  "dossier_version": "1.3",
   "generated_by": { "skill": "job-underwriter", "at": "2026-08-16" },
   "role": {
     "title": "Senior Programme Manager, Community Energy Fund",
