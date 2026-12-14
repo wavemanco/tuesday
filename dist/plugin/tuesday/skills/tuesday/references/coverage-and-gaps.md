@@ -17,6 +17,15 @@ carry can decide to answer a recall prompt, attach an artifact, or stop applying
 and a candidate who is handed a resume that appears to cover everything walks into
 an interview holding a document they cannot defend.
 
+**A gap is said of their material.** A resume that does not show something is not
+the candidate saying they lack it. That they have not done something, have not
+used it or lack it is written as theirs only where a sentence of theirs says so,
+and no wider than that sentence; otherwise it is said of their material, in every
+part of the response: a coverage-map cell, a recall prompt, a named absence, the
+prohibited-claims list, a note on a row, the opening. "You have never written a
+funding strategy" states what they never said; "your resume shows no funding
+strategy" states what anyone can check against it.
+
 ## The coverage map
 
 One row per material requirement. A requirement is material when it plausibly
@@ -47,10 +56,11 @@ The third value is the honest one and it must never be quietly absent. A coverag
 map with no `not_evidenced` rows against a real JD is either a perfect match or a
 map that stopped looking, and the second is far more common.
 
-Two disciplines:
+Three disciplines:
 
 - **`already_evidenced` is a claim about the reader, not the writer.** The test is whether someone who has never met the candidate would find the requirement satisfied on one read — not whether the candidate knows it is true.
 - **Never mark a requirement `surfaced_by_edit` on the strength of a plan to write the row.** The row exists first; the map points at it. A `proposed` row does not move a status: until the candidate confirms its lead, the requirement keeps the status it had, and *Where it lands* names the row as an unconfirmed lead.
+- **A status reads the whole requirement as stated, every part of it and no more.** Where the response says anywhere, in a *Where it lands* cell, a note, a recall prompt, a named absence or the prohibited-claims list, that the material does not show the requirement or a part of it, the status is never `already_evidenced`. It is `surfaced_by_edit` only where a ledger row restores that part and *Where it lands* names the row; otherwise it is `not_evidenced`. A partial match is `not_evidenced`, never `surfaced_by_edit` with "partial" in *Where it lands*: that cell names what the material does show and the recovery move, and no tally or summary calls the requirement covered. The fix is the status, never the sentence that names the limit. For Halima, "running funding rounds and reporting their outcomes to a board" is not `surfaced_by_edit` on E1, which restores the round while nothing of theirs shows a board: it is `not_evidenced`, its *Where it lands* reading "E1 shows the round; reporting to a board is not shown in your material. Recall prompt C2".
 
 **Without a posting**, the requirements are what postings for roles of the named
 kind usually ask: every row's Provenance cell is the one label `[generic]`, with
@@ -83,6 +93,19 @@ from a lead as a `proposed` row (SKILL.md Step 0). There is no gap handling
 either, and the prohibited-claims list names no requirement of the posting,
 since nothing of theirs has been seen to fall short of it: it holds only what
 this skill would not write from what they said.
+
+With no resume or background, no detail of their past has been seen, so any of
+it may not exist. A slot's own words, what a line must show, and every ask for
+what would sharpen the draft, in the upgrade menu or a question, presuppose
+nothing: each names only the kind of detail, with "if any" where it may not
+exist, and never makes what the posting names (its work, its tools, its figures)
+theirs. What a line must show is said of the line, never of their past, and a
+general note that a slot may not apply does not replace the "if any" inside it.
+For the Tollmere Trust's posting (`cover-letter-and-answers.md`, A worked
+letter), "(fill in: what you did with your assessors)" presupposes assessors and
+an upgrade-menu line asking for "your grant-round figures" presupposes a round;
+"(fill in: the assessors you worked with, if any)" and "your resume, or a few
+lines about your work" presuppose nothing.
 
 ## Recovery per gap
 
@@ -130,10 +153,12 @@ requirement costs on this application, what a screener does with it — so the r
 carries a Provenance cell and those claims get labeled where they are made.
 
 **`not_evidenced` with nothing to pull → the named absence.** Two parts, always,
-and the second is the one that gets dropped. Say the gap plainly in one sentence —
+and the second is the one that gets dropped. Say the gap plainly in one sentence,
+as what their material does not show unless a sentence of theirs states the lack
+(A gap is said of their material, above) —
 then say what closing it would take: a specific project, a certification, six
-months on a particular kind of work, a scoped-down target role. "You have never
-run a capital-grants programme, and it is listed as a plus rather than a requirement" is half an
+months on a particular kind of work, a scoped-down target role. "Your resume
+shows no capital-grants programme, and it is listed as a plus rather than a requirement" is half an
 answer; it tells the candidate where they stand and nothing about what to do,
 which is the half they came for. An absence with no closing path is an
 unfinished row even when the honest closing path is "not worth closing for this
@@ -181,7 +206,7 @@ the prohibited-claims list.
 
 Carried in every delivery, not only when something was refused. It holds:
 
-- **Claims the JD invites that the evidence cannot support** (with no posting, claims roles of the named kind invite; with no resume or background, none, since nothing of theirs has been seen to fall short: the list then holds only what this skill would not write from what they said) — the ones a less careful tool would have written. Naming them is what makes the refusal visible; otherwise the candidate cannot tell the difference between a skill that found nothing to inflate and a skill that inflated nothing.
+- **Claims the JD invites that the evidence cannot support** (with no posting, claims roles of the named kind invite; with no resume or background, none, since nothing of theirs has been seen to fall short: the list then holds only what this skill would not write from what they said) — the ones a less careful tool would have written. Naming them is what makes the refusal visible; otherwise the candidate cannot tell the difference between a skill that found nothing to inflate and a skill that inflated nothing. A reason that says what they lack says it of their material, unless a sentence of theirs states the lack (A gap is said of their material, above).
 - **Rejected rows**, a declined `proposed` lead among them, with the candidate's reason, so no later turn re-derives them. A `pending your approval` row rejected only for its phrasing is listed by its rejected wording, not as a claim refused: its fact still stands, and one re-wording of it may follow (`references/edit-ledger.md`, "Recording approval"). A declined lead is never proposed again in any wording.
 - **A dossier's `evidence_state.rejected_inferences`**, where one is present — inferences the underwriter already tested and the candidate already corrected.
 - **Anything an answered recall prompt failed to confirm.** A prompt that came back "I don't think I ever did that" closes the requirement; it does not soften it.
@@ -194,9 +219,9 @@ Carried in every delivery, not only when something was refused. It holds:
 ```text
 Not written, and why:
 
-- "Programme management experience" — you have never held the title and the JD makes
-  it a must-have. Adjacent work is in E1 and E3; the gap is named in the coverage
-  map rather than papered over.
+- "Programme management experience" — your resume shows neither the title nor the
+  work, and the JD makes it a must-have. Adjacent work is in E1 and E3; the gap is
+  named in the coverage map rather than papered over.
 - "Owned the grants pipeline" — you ran one round of it. Owning a pipeline is a
   different job and an interviewer will know within one question.
 - "Partnered with community groups" — the posting's word is "partner"; yours is

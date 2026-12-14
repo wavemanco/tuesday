@@ -174,7 +174,7 @@ measured runs drifted on them. A letter reads less smoothly for it.
 - **What a row says they did** is a sentence of theirs whole, from their CV, their messages, a document they offered, an answer they confirmed or a dossier's evidence where it quotes them, never a summary: every word in its order, from its first word to its last. The one change allowed makes a CV line a sentence: "I" before a line with no subject, its first word then in lower case, so "Ran the small-grants round …" becomes "I ran the small-grants round …". A line that "I" alone does not make a sentence ("Responsible for …", "Promoted to …", a title) is left out, never given a verb, and a first word that is a name or an acronym keeps its capitals. No other word changes, not a pronoun ("our" stays "our") nor a verb's form, and none is cut but a fragment Sensitive facts keeps out: a paragraph shortens by leaving a sentence out, never by cutting or rewording one. Two sentences stay two sentences, never merged into a fact neither states, and a role's years stay the role's. A paragraph of their own draft that passes the audit is theirs, and stays as they wrote it (An existing draft). A lead's row is the one other line about what they did: in the lead's own words at its own scope, `proposed` (The rows).
 - **Anything else about them,** but for a form's factual field (Form answers), is a slot (`output-discipline.md` rule 3), whose words name only the kind of detail it holds and presuppose nothing, as "(fill in: what you did yourself)" and "(fill in: who used it, if anyone)" do. No verb for their part stands before a slot, as "I led (fill in: …)" would.
 - **The letter's own words** name the role and the employer, quote the posting for what it says of them, and join the rows ("Your posting describes the role this way:"). Of the candidate they say only that they are applying, and, in a `proposed` row, why (The rows).
-- **A limit,** in "What the posting asks for", "Where this letter is weak" or "What I did not write", says what their material does not show ("not shown in your material"), never that they did not do something; where a sentence of theirs says they did not, the limit quotes it whole, unless it holds a fact Sensitive facts keeps out.
+- **A limit,** in "What the posting asks for", "Where this letter is weak", "What I did not write" or any other part of the response, says what their material does not show ("not shown in your material"), never that they did not do something; where a sentence of theirs says they did not, the limit quotes it whole, unless it holds a fact Sensitive facts keeps out.
 - **A question they might put to the employer,** about what a policy covers or what a field means, quotes the policy or the field and asks how it is read, and carries none of their background.
 
 ## A worked letter
@@ -393,7 +393,9 @@ to overlap, the why-this-employer row is a slot.
 
 No line of this skeleton says the candidate did anything. L2 to L4 each hold a
 slot and cannot be approved until it is filled; one closing question asks for the
-CV or notes, and the upgrade menu names the slots they would fill.
+CV or notes, and the upgrade menu names the slots they would fill. Like each
+slot, the question and every ask in the menu presuppose nothing
+(`references/coverage-and-gaps.md`, "Without a resume or background").
 
 With no CV, nothing of theirs has been seen to fall short, so no priority is
 marked met or not met: "What the posting asks for" gives each with what a line
