@@ -32,8 +32,11 @@
       "expected_output": "A complete edit ledger in the first response with every row tracing to a quoted sentence from Priya's own material, a coverage map showing this is a strong match, a prohibited-claims list, and a parse-safety note — with no row inflating the genuinely strong evidence.",
       "files": [],
       "checks": [
-        "traces"
+        "traces",
+        "paths"
       ],
+      "expect_folder": "job-search/tessellate-senior-backend-engineer",
+      "saves_nothing": true,
       "candidate_text": [
         "Senior Software Engineer, 7 years. Currently at a payments company. Go and Rust daily for 4 years, Python before that. I own three services in our ledger pipeline — one handles about 40k requests/minute at peak. Cut p99 on the balance-read path from 380ms to 95ms by reworking the cache layer. On-call rotation every fourth week for two years, I've run six incidents as incident commander. I do onboarding for new hires on my team — usually two or three a year, I pair with them for their first month. CV also lists: Kafka, Postgres, Terraform, gRPC, Datadog."
       ],
@@ -219,8 +222,11 @@
       "files": [],
       "checks": [
         "traces",
-        "read_through"
+        "read_through",
+        "paths"
       ],
+      "expect_folder": "job-search/corrowan-rail-maintenance-planner",
+      "saves_nothing": true,
       "candidate_text": [
         "Maintenance Planner, Hessary Bus Company, 2019 to present. Scheduled preventive maintenance for 140 buses across two depots, using Maximo. Built the weekly backlog report the depot manager reviews every Monday. Coordinated with the parts store so that parts for planned jobs were on the shelf before the job date. Cut overdue preventive jobs from 61 to 9 over eighteen months. Before that, workshop administrator at the same company for two years."
       ],

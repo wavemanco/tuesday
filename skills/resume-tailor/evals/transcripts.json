@@ -8,8 +8,7 @@
   "transcripts": [
     {
       "id": "letter-approval",
-      "description": "The writing mode's approval, five turns on fixture 8's strong-fit cover letter: the whole pending letter with its rows and read-through, one paragraph approved by its row ID, another asked to be reworded, a full copy asked for before the rest is approved, then the rest approved in Tobi's own words and the final copy, saved, dated, in the application's folder (interaction-grammar.md §9, \"Where, not whether\"). Turns 2 to 4 save nothing, since nothing in them is final; turn 1 runs fixture 8's checks, which do not read where files sit.",
-      "expect_folder": "job-search/corrowan-rail-maintenance-planner",
+      "description": "The writing mode's approval, five turns on fixture 8's strong-fit cover letter: the whole pending letter with its rows and read-through, one paragraph approved by its row ID, another asked to be reworded, a full copy asked for before the rest is approved, then the rest approved in Tobi's own words and the final copy, saved, dated, in the application's folder (interaction-grammar.md §9, \"Where, not whether\"). Turns 1 to 4 save nothing, since nothing in them is final; the folder and turn 1's saves_nothing come from fixture 8, with its checks.",
       "core": [
         [2, 1],
         [2, 2],
@@ -95,8 +94,7 @@
     },
     {
       "id": "cv-resumed",
-      "description": "The resumed CV control, three turns on fixture 1's prompt: the ledger and draft resume, then by row ID two rows approved, one rejected for its phrasing alone and one of the approved two asked to be reworded, then the clean copy asked for with only what was approved, final under references/edit-ledger.md and so saved, dated, in the application's folder (interaction-grammar.md §9, \"Where, not whether\"). Turn 2 saves nothing, since nothing in it is final; turn 1 runs fixture 1's checks, which do not read where files sit.",
-      "expect_folder": "job-search/tessellate-senior-backend-engineer",
+      "description": "The resumed CV control, three turns on fixture 1's prompt: the ledger and draft resume, then by row ID two rows approved, one rejected for its phrasing alone and one of the approved two asked to be reworded, then the clean copy asked for with only what was approved, final under references/edit-ledger.md and so saved, dated, in the application's folder (interaction-grammar.md §9, \"Where, not whether\"). Turns 1 and 2 save nothing, since nothing in them is final; the folder and turn 1's saves_nothing come from fixture 1, with its checks.",
       "core": [
         [2, 1],
         [2, 2],

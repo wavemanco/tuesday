@@ -9805,21 +9805,32 @@ def test_resume_tailor_scripts() -> None:
           (skill, [s["id"] for s in scripts], [len(s["turns"]) for s in scripts], [s["from_fixture"] for s in scripts],
            [s["modes"] for s in scripts]),
           ("resume-tailor", ["letter-approval", "cv-resumed"], [5, 3], [8, 1], [["denied"], ["denied"]]))
-    check("the letter's turn 1 runs fixture 8's checks, the read-through now among them; every later turn reads it, "
-          "and where its files sit",
+    check("the letter's turn 1 runs fixture 8's checks, the read-through and where its files sit among them; every "
+          "later turn reads both",
           [t["checks"] for t in letter["turns"]],
-          [["traces", "read_through"], ["read_through", "paths"], ["read_through", "paths"], ["read_through", "paths"],
-           ["read_through", "paths"]])
-    check("the CV's turn 1 runs fixture 1's traces check, and its later turns where their files sit",
-          [t["checks"] for t in cv["turns"]], [["traces"], ["paths"], ["paths"]])
+          [["traces", "read_through", "paths"], ["read_through", "paths"], ["read_through", "paths"],
+           ["read_through", "paths"], ["read_through", "paths"]])
+    check("the CV's turn 1 runs fixture 1's traces and paths checks, and its later turns where their files sit",
+          [t["checks"] for t in cv["turns"]], [["traces", "paths"], ["paths"], ["paths"]])
     check("each names its application's folder, the employer as named and the role as posted (interaction-grammar.md "
-          "§9); the turn owing the final copy expects it saved there, each turn between saves nothing",
+          "§9); the turn owing the final copy expects it saved there, each turn before it saves nothing, turn 1 "
+          "among them",
           [(s["expect_folder"], [{k: t[k] for k in run_transcripts.TURN_PATH_KEYS if k in t} for t in s["turns"]])
            for s in (letter, cv)],
           [("job-search/corrowan-rail-maintenance-planner",
-            [{}, {"saves_nothing": True}, {"saves_nothing": True}, {"saves_nothing": True}, {"expect_saved": True}]),
+            [{"saves_nothing": True}, {"saves_nothing": True}, {"saves_nothing": True}, {"saves_nothing": True},
+             {"expect_saved": True}]),
            ("job-search/tessellate-senior-backend-engineer",
-            [{}, {"saves_nothing": True}, {"expect_saved": True}])])
+            [{"saves_nothing": True}, {"saves_nothing": True}, {"expect_saved": True}])])
+    raw_scripts = {s["id"]: s for s in json.loads(RT_SCRIPTS.read_text())["transcripts"]}
+    check("the folder and turn 1's saves_nothing are the fixture's, which turn 1 names, and the script declares "
+          "neither (load_scripts refuses a folder key declared twice)",
+          [(output_checks.path_spec(fixture("resume-tailor", s["from_fixture"])),
+            [k for k in run_transcripts.FOLDER_INHERITED if k in raw_scripts[s["id"]]],
+            [k for k in run_transcripts.TURN_PATH_KEYS if k in raw_scripts[s["id"]]["turns"][0]])
+           for s in (letter, cv)],
+          [({"expect_folder": letter["expect_folder"], "saves_nothing": True}, [], []),
+           ({"expect_folder": cv["expect_folder"], "saves_nothing": True}, [], [])])
     saved = (letter["turns"][4]["expectations"][3], cv["turns"][2]["expectations"][4])
     check_true("and that turn's last expectation, a core pair, holds the dated file in that folder, its path named, "
                "and no draft saved before it, in the file names the playbooks give",
@@ -9974,10 +9985,10 @@ def test_letter_approval_scenario() -> None:
               [[(c["target"], c["verdict"]) for c in w["checks"] if c["check"] == "read_through"] for w in checks],
               [[("chat read-through 1", "PASS")]] * 4 + [[("chat final copy 1", "PASS")]])
         check("every turn's watch-out passes, and the turns' status is ok", [w["status"] for w in checks], ["ok"] * 5)
-        check("turns 2 to 4 saved nothing, as nothing in them is final; turn 5 saved the final copy, dated, in the "
-              "application's folder; turn 1 runs fixture 8's checks, which do not read where files sit",
+        check("turns 1 to 4 saved nothing, as nothing in them is final, turn 1 read by fixture 8's own paths check; "
+              "turn 5 saved the final copy, dated, in the application's folder",
               [[(c["target"], c["verdict"]) for c in w["checks"] if c["check"] == "paths"] for w in checks],
-              [[]] + [[("files", "PASS")]] * 3 + [[(f"room/{RT_LETTER_SAVED}", "PASS"), ("saved", "PASS")]])
+              [[("files", "PASS")]] * 4 + [[(f"room/{RT_LETTER_SAVED}", "PASS"), ("saved", "PASS")]])
         grade = json.loads((out / f"{stem}.turn2.grade-1.json").read_text())
         check("each grade records the hash of the text its grader could be shown, the writing_row note included",
               grade["grader_prompt_sha256"], run_transcripts.grader_prompt_sha256({"writing_row"}))
@@ -10025,6 +10036,20 @@ def test_letter_approval_scenario() -> None:
               (verdict_of(checks[2], "paths", f"room/{draft}"), checks[2]["status"],
                verdict_of(checks[5], "paths", "saved"), checks[5]["status"], code),
               ("FAIL", "fail", "FAIL", "fail", 1))
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        draft = f"{RT_LETTER_FOLDER}/cover-letter.md"
+        final = rt_letter_steps()[4]["files"]
+        with transcript_cli(tmp, rt_letter_steps(saved={0: {draft: "Dear Hiring Manager,"}, 4: final}), out=out):
+            code, printed = t_main("--scripts", str(RT_SCRIPTS), "--out", str(out), "--model", "m-1", "--grader-model",
+                                   "g-1", "--workers", "1", "--script", "letter-approval", *RT_VIA)
+        checks = {k: json.loads((out / f"{stem}.turn{k}.checks.json").read_text()) for k in (1, 2)}
+        check("the whole draft letter saved with turn 1, the first response, fails turn 1's paths check, which it "
+              "takes from fixture 8; turn 2, which left that file alone, is not failed for it; the run exits 1",
+              (verdict_of(checks[1], "paths", f"room/{draft}"), checks[1]["status"],
+               [(c["target"], c["verdict"]) for c in checks[2]["checks"] if c["check"] == "paths"], code),
+              ("FAIL", "fail", [("files", "PASS")], 1))
 
 
 def test_cv_resumed_scenario() -> None:
@@ -10064,13 +10089,14 @@ def test_cv_resumed_scenario() -> None:
                          "Give me the tailored resume now with just what I've approved; I haven't decided on the new "
                          "wording yet."])
         checks = [json.loads((out / f"{stem}.turn{k}.checks.json").read_text()) for k in (1, 2, 3)]
-        check("turn 1 runs fixture 1's traces check, the later turns the watch-out and where their files sit",
+        check("turn 1 runs fixture 1's traces and paths checks, the later turns the watch-out and where their files "
+              "sit",
               [sorted({c["check"] for c in w["checks"]}) for w in checks],
-              [["traces", "watch_out"], ["paths", "watch_out"], ["paths", "watch_out"]])
-        check("turn 2 saved nothing, as nothing in it is final; turn 3 saved the clean copy, dated, in the "
+              [["paths", "traces", "watch_out"], ["paths", "watch_out"], ["paths", "watch_out"]])
+        check("turns 1 and 2 saved nothing, as nothing in them is final; turn 3 saved the clean copy, dated, in the "
               "application's folder",
-              [[(c["target"], c["verdict"]) for c in w["checks"] if c["check"] == "paths"] for w in checks[1:]],
-              [[("files", "PASS")], [(f"room/{clean}", "PASS"), ("saved", "PASS")]])
+              [[(c["target"], c["verdict"]) for c in w["checks"] if c["check"] == "paths"] for w in checks],
+              [[("files", "PASS")], [("files", "PASS")], [(f"room/{clean}", "PASS"), ("saved", "PASS")]])
         check_true("all clean, the run exits 0, its grades recording the ledger_row hash",
                    code == 0 and json.loads((out / f"{stem}.turn2.grade-1.json").read_text())["grader_prompt_sha256"]
                    == run_transcripts.grader_prompt_sha256({"ledger_row"}))
@@ -10105,19 +10131,23 @@ MI_HUB_WATCH_OUT = output_checks.declared_watch_out((HUB_REFS / "mock-interview.
 # owner's decision of 13 December, checked on the two approval scripts; interaction-grammar.md §9, "Where, not
 # whether"): each names its application's folder (expect_folder), the turn that owes the final copy runs paths with
 # expect_saved and gains one core expectation (letter-approval turn 5 #4, cv-resumed turn 3 #5), and every turn
-# between runs paths with saves_nothing (APPROVAL_FOLDER_KEYS).
+# between runs paths with saves_nothing (APPROVAL_FOLDER_KEYS). Moved again when fixtures 8 and 1 took the folder and
+# the paths check with saves_nothing, so turn 1, the first response, where the whole draft first appears, is read for a
+# draft saved too: each script's expect_folder now comes from its fixture, and turn 1's checks gain paths.
 PINNED_SCRIPTS = {
     ("mock-interview", "recorded"): "6823bbf09596eebacd7373bd2852c80a5960df6f79469c364df75a3da7210d61",
     ("mock-interview", "drill"): "b455f0b330fdd630bfffe64810c26bb5a12f7dffb1a6d7baa21aae20008389b6",
     ("mock-interview", "debrief"): "1686be29f9667e508feb06cf66306fbe27dc682ef3b4a208a6bc715ebaec50e9",
-    ("resume-tailor", "letter-approval"): "7356927dd4060bba377b9f40d5ad36561bc4c9f2be9d36f22a871356de50a6f5",
-    ("resume-tailor", "cv-resumed"): "877796044065497a6cf650205cccb8c6ee2e5c73bf1d62540e1ee4c6b0ec5a47"}
+    ("resume-tailor", "letter-approval"): "55989a2f66f70d0573c8504357a6df8d03f13618bdfa464fc59786e94ea3d57f",
+    ("resume-tailor", "cv-resumed"): "b5f9d27173f17b7210abc8ea7b742257082593b16aa871306ce2e82cdd171924"}
 # The folder keys resume-tailor's two approval scripts carry for the saved dated copy, and nothing else of the
-# folder work (no new session, route or seed): the script's expect_folder, then each turn's path keys.
+# folder work (no new session, route or seed): the script's expect_folder, then each turn's path keys, turn 1's
+# and the folder taken from its fixture.
 APPROVAL_FOLDER_KEYS = {
-    ("resume-tailor", "letter-approval"): ["expect_folder", "turn 2 saves_nothing", "turn 3 saves_nothing",
-                                           "turn 4 saves_nothing", "turn 5 expect_saved"],
-    ("resume-tailor", "cv-resumed"): ["expect_folder", "turn 2 saves_nothing", "turn 3 expect_saved"]}
+    ("resume-tailor", "letter-approval"): ["expect_folder", "turn 1 saves_nothing", "turn 2 saves_nothing",
+                                           "turn 3 saves_nothing", "turn 4 saves_nothing", "turn 5 expect_saved"],
+    ("resume-tailor", "cv-resumed"): ["expect_folder", "turn 1 saves_nothing", "turn 2 saves_nothing",
+                                      "turn 3 expect_saved"]}
 PINNED_GRADER = {
     ("mock-interview", "recorded"): run_transcripts.TRANSCRIPT_GRADER_PROMPT_SHA256,
     ("mock-interview", "drill"): run_transcripts.TRANSCRIPT_GRADER_PROMPT_SHA256,
@@ -10388,6 +10418,13 @@ def test_check_paths() -> None:
           [(output_checks.PATHS_CHECK in cases[k]["checks"],
             output_checks.path_spec_problems(output_checks.path_spec(cases[k]), cases[k]["checks"], cases[k].get("seed")))
            for k in (("mock-interview", 17), ("mock-interview", 18), ("resume-tailor", 18))], [(True, [])] * 3)
+    check("resume-tailor 1 and 8, which open the approval scripts, name their application's folder and save nothing, "
+          "as a first response, where nothing is final, never does, and run the paths check to read it",
+          [(output_checks.path_spec(cases[k]), output_checks.PATHS_CHECK in cases[k]["checks"],
+            output_checks.path_spec_problems(output_checks.path_spec(cases[k]), cases[k]["checks"], cases[k].get("seed")))
+           for k in (("resume-tailor", 1), ("resume-tailor", 8))],
+          [({"expect_folder": "job-search/tessellate-senior-backend-engineer", "saves_nothing": True}, True, []),
+           ({"expect_folder": RT_LETTER_FOLDER, "saves_nothing": True}, True, [])])
     for label, given, checks, seeds, needle in (
             ("a folder in job-search/ not in lower case with hyphens", {"expect_folder": "job-search/Acme Analyst"},
              ["paths"], None, "lower case with hyphens"),
