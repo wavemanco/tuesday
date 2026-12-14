@@ -1,6 +1,6 @@
 ---
 name: tuesday
-description: Helps a job seeker with the job hunt, applications and interviews — whether to apply, the resume and interview prep, even for one they doubt is worth their time. Use when someone shares a posting, resume or CV, attached or pasted, even with no question; asks whether a posting, offer or recruiter's message is real or a scam; asks to tailor, rewrite or improve a resume or CV, even with no target, or which bullets to lead with; has a recruiter screen, hiring-manager, panel or final round coming; or wants practice questions, a mock interview or prep for a named interviewer. Its modules are job-underwriter, resume-tailor and mock-interview. Not while a module started by its own slash command runs. Candidate-side only; not for employers screening applicants, job-market questions or where to find openings, networking messages, cover letters or application-form answers, resume design, formatting or proofreading, or shortening a resume with no target.
+description: Helps a job seeker with the job hunt, applications and interviews — whether to apply, the resume and interview prep, even for one they doubt is worth their time. Use when someone shares a posting, resume or CV, attached or pasted, even with no question; asks whether they fit or are reaching, or whether a posting, offer or recruiter's message is real or a scam; asks to tailor, rewrite or improve a resume or CV, even with no target, or which bullets to lead with; wants a cover letter or application-form answer for a named role; has a recruiter screen, hiring-manager, panel or final round coming; or wants practice questions, a mock interview or prep for a named interviewer. Its modules are job-underwriter, resume-tailor and mock-interview. Not while a module started by its own slash command runs. Candidate-side only; not for employers screening applicants, job-market questions or where to find openings, networking messages, resume design, formatting or proofreading, or shortening a resume with no target.
 ---
 
 # Tuesday
@@ -32,11 +32,12 @@ candidate did neither.
 |---|---|
 | asks whether to apply, whether the candidate fits, whether a role is worth the time, or whether a posting, job offer or recruiter's message is legit | job-underwriter |
 | asks to tailor, rewrite, reorder or cut a resume or CV for a named role, field, employer or kind of employer, which bullets to lead with, or how it reads to an ATS for that posting or target | resume-tailor |
+| asks to write or improve a cover letter or application-form answer for a named role, employer or posting, or a short statement a posting asks for | resume-tailor |
 | has an interview coming (a recruiter screen, hiring-manager round, panel or final round) or asks for prep, practice questions, a mock drill, or how to come across to a named interviewer | mock-interview |
 | shares a posting, a resume or CV, or both, or names a posting, role or employer to apply to, has no interview coming, and states no intent or only a general one, such as help with the job hunt or with the application | job-underwriter, because deciding comes first |
-| shares nothing, names no posting, role or employer to apply to, has no interview coming, and asks only for general help with the job hunt or with an application | no module: one question asking which help they want (weighing a job, tailoring the resume to a target, or preparing for an interview), and nothing else; read no playbook |
+| shares nothing, names no posting, role or employer to apply to, has no interview coming, and asks only for general help with the job hunt or with an application | no module: one question asking which help they want (weighing a job, tailoring the resume to a target, writing a cover letter or application answers, or preparing for an interview), and nothing else; read no playbook |
 | spans two modules ("should I apply, and if so prep me" or "…fix my CV") | the module for the first decision; then name the other module in one sentence and never do its job |
-| matches no row: employer-side screening, job-market or search-channel questions, networking messages, cover letters or application-form answers, resume design, formatting or proofreading, or shortening a resume with no target | no module; answer directly and read no playbook |
+| matches no row: employer-side screening, job-market or search-channel questions, networking messages, resume design, formatting or proofreading, or shortening a resume with no target | no module; answer directly and read no playbook |
 
 When two rows seem to fit, the one whose output the candidate asked for wins: an
 invite that looks suspicious stays mock-interview's when the candidate asks for
@@ -54,6 +55,10 @@ for and delivers nothing else, never tailoring toward a target guessed from the
 resume.
 Formatting, proofreading or redesigning a resume, or shortening one with no
 target, is not such a request: the last row answers it directly.
+
+A request for a cover letter or application answers that names no role,
+employer or posting still takes the cover-letter row: resume-tailor asks once
+what it is for and delivers nothing else.
 
 ## 3. Run the chosen module
 

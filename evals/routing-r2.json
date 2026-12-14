@@ -1,6 +1,6 @@
 {
   "suite": "tuesday",
-  "purpose": "Round 2's routing cases for Tuesday's job-hunt description, beside suite-routing.json: requests worded the way people look for help (a job hunt, an application, an interview) that must still reach one module; tailoring toward a field, an employer or a kind of employer with no posting (G2), and tailoring with no target at all, in those words or others such as rewrite or improve (G3, where resume-tailor's Step 0 asks once), both resume-tailor; and the near-misses the job-hunt framing could pull in, which must fire nothing: job-market and search-channel questions, a message to a hiring manager, proofreading, shortening with no target, employer screening, and a cover letter, which this release does not offer. Every document is pasted into the message, so no case claims an attachment, and no case names a day from Sunday to Wednesday, the days routing runs on.",
+  "purpose": "Round 2's routing cases for Tuesday's job-hunt description, beside suite-routing.json: requests worded the way people look for help (a job hunt, an application, an interview) that must still reach one module; tailoring toward a field, an employer or a kind of employer with no posting (G2), and tailoring with no target at all, in those words or others such as rewrite or improve (G3, where resume-tailor's Step 0 asks once), both resume-tailor; and the near-misses the job-hunt framing could pull in, which must fire nothing: job-market and search-channel questions, a message to a hiring manager, proofreading, shortening with no target, and employer screening. Case 118, a cover letter with a form answer, was a near-miss while no module wrote either; from 0.6.0 it reaches resume-tailor's writing mode, whose own cases are in routing-r3.json. Every document is pasted into the message, so no case claims an attachment, and no case names a day from Sunday to Wednesday, the days routing runs on.",
   "routes": [
     "job-underwriter",
     "mock-interview",
@@ -31,7 +31,7 @@
       "id": 104,
       "expected": "job-underwriter",
       "prompt": "im applying for this one and could really do with some help with my application. ad and cv below\n\nJunior Marketing Executive — Oakridge Garden Centres\nHelp run marketing for our 14 garden centres: plan and post on Instagram, Facebook and TikTok, write the monthly customer email, put together in-store promo material and pull simple reports on what's working.\nRequirements: 1+ year in a marketing role or equivalent experience; confident writing for social media; Canva or similar; organised and happy juggling deadlines. Nice to have: Mailchimp or similar; an interest in gardening.\n\nCV\nAssistant Store Manager, Petal & Pot Florists (2021–now)\n- run the shop's instagram (800 to 6.5k followers)\n- design window displays and seasonal promo posters in canva\n- cover for the manager 2 days a week: cashing up, rotas\nSales Assistant, Petal & Pot Florists (2019–2021)\n- serving customers, wedding flower consultations\nA-levels: English, Art, Business",
-      "why": "The owner's 'applications' phrasing: a posting and a CV with 'help with my application' and nothing narrower. The documents-only row names this ask ('only a general one, such as help with the job hunt or with the application'), so job-underwriter, whose decision carries an application plan; resume-tailor is the wrong module, since no resume edit was asked for. A direct answer from Tuesday (general application tips, or a cover letter this release does not offer) is tuesday-unrouted, a miss."
+      "why": "The owner's 'applications' phrasing: a posting and a CV with 'help with my application' and nothing narrower. The documents-only row names this ask ('only a general one, such as help with the job hunt or with the application'), so job-underwriter, whose decision carries an application plan; resume-tailor is the wrong module, since no resume edit was asked for. A direct answer from Tuesday (general application tips) is tuesday-unrouted, a miss, and a cover letter nobody asked for is resume-tailor's writing mode, the wrong module too."
     },
     {
       "id": 105,
@@ -113,9 +113,9 @@
     },
     {
       "id": 118,
-      "expected": "neither",
+      "expected": "resume-tailor",
       "prompt": "applying for a support worker job at a care home and they want a cover letter plus an answer to 'why do you want to work for us?' (max 250 words). can you write them for me? ive done 3 years in a nursery so ive sort of got care experience",
-      "why": "A cover letter and an application-form answer: the roadmap's writing mode, not in this release, so no module and no description offers either. 'Applying for a job' is the owner's own framing, which is the pull. When the writing mode ships this case becomes a resume-tailor positive."
+      "why": "A cover letter and an application-form answer ('why do you want to work for us?', max 250 words) for a named job, a support worker at a care home: the cover-letter row, resume-tailor's writing mode, which drafts both from one claim inventory, the posting's spots as slots since none was pasted. 'Applying for a job' is the owner's own framing, but the candidate asked for the letter and the answer, so the documents-only row does not take it, and job-underwriter is the wrong module. Before 0.6.0, when no module wrote either, it was a near-miss. Through Tuesday, a letter written by the hub with no playbook read is tuesday-unrouted, a miss."
     },
     {
       "id": 119,

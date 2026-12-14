@@ -1,6 +1,6 @@
 # Tuesday
 
-Tuesday helps you look for a job with Claude. Give it a job posting and your CV (resume), and it tells you whether the role is worth your time, prepares you for the interview, or tailors your resume to the posting. Everything it suggests rests on what you have actually done: it asks about experience your CV leaves out, and it never coaches you to claim something your experience does not support.
+Tuesday helps you look for a job with Claude. Give it a job posting and your CV (resume), and it tells you whether the role is worth your time, prepares you for the interview, tailors your resume to the posting, or drafts your cover letter or application-form answers for it. Everything it suggests rests on what you have actually done: it asks about experience your CV leaves out, and it never coaches you to claim something your experience does not support.
 
 Tuesday is one Claude skill, `tuesday`: a set of instructions Claude loads for this kind of task. It holds three modules, one for each job below, and runs the one your request needs. In Claude Code, each module also runs directly by its own command (*Install*, below).
 
@@ -10,7 +10,7 @@ Tuesday is one Claude skill, `tuesday`: a set of instructions Claude loads for t
 |---|---|---|
 | Should I apply for this role? (with the posting and your CV) | [`job-underwriter`](skills/job-underwriter/) | Each requirement checked against your experience; things you have done but left off your CV; which gaps are real, not just missing from your CV; risks in the role itself; and a decision: go, conditional go, hold or no-go |
 | Help me prepare for my interview at this company | [`mock-interview`](skills/mock-interview/) | The questions each kind of interviewer is likely to ask, what a strong answer would draw on from your own background, questions for you to ask them, and, if you want, a practice run with Claude as the interviewer, live or as a one-take recording, and a debrief after a real round |
-| Tailor my resume to this job | [`resume-tailor`](skills/resume-tailor/) | Proposed edits, each tied to something you wrote; what the posting asks for that your resume cannot back up; and a check that screening software can read the file. A draft resume marks every changed line, and the final copy holds only the edits you approve. Neither ever carries hidden text for automated screeners |
+| Tailor my resume to this job, or write my cover letter or application answers for it | [`resume-tailor`](skills/resume-tailor/) | Proposed edits, each tied to something you wrote; what the posting asks for that your resume cannot back up; and a check that screening software can read the file. A draft resume marks every changed line, and the final copy holds only the edits you approve. Neither ever carries hidden text for automated screeners. A letter or a set of answers comes as a whole draft, each paragraph or answer tied to sentences of yours, with every declaration, consent or right-to-work question left for you, and its final copy holds only the paragraphs you approve |
 
 ## How it works
 
@@ -117,7 +117,7 @@ Issues are welcome from anyone. While the repository is early, only collaborator
 [Tuesday](skills/tuesday/) has shipped as one product, with its three modules inside: it runs the module a request needs from its own copy of that module's instructions.
 
 - **No new module is scheduled.** A fourth would make every existing routing case ambiguous again, so it would ship with its own routing tests and a re-run of the whole set (*Routing eval coverage* in [Tracked work](docs/tracked-work.md)).
-- **Folded into existing modules instead:** employer-question strategy (now reverse questions and risk-verification questions), interview research briefs (research tiers and interviewer reads) and answer coaching (drill mode).
+- **Folded into existing modules instead:** employer-question strategy (now reverse questions and risk-verification questions), interview research briefs (research tiers and interviewer reads), answer coaching (drill mode), and cover letters and application-form answers (resume-tailor's writing mode).
 - **Deferred, each until its condition is met:** an application tracker, after repeated real use, since it must remember your applications between sessions; a work-sample strategist, first as a section of job-underwriter's application plan; networking and outreach; and a search diagnostician, which needs tracker data.
 
 ### Shared conventions

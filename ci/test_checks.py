@@ -308,6 +308,33 @@ def break_routing_r2_missing(root: Path) -> str:
     return "evals/routing-r2.json is missing"
 
 
+def break_routing_r3_route(root: Path) -> str:
+    """Point one of the writing mode's routing cases at a route its file does not declare."""
+    path = root / "evals/routing-r3.json"
+    data = json.loads(path.read_text())
+    case = data["cases"][0]
+    case["expected"] = "cover-letter"
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    return f"evals/routing-r3.json case {case['id']}: expected 'cover-letter' is not a declared route"
+
+
+def break_routing_r3_id_is_r2(root: Path) -> str:
+    """Give one of the writing mode's routing cases a Round 2 case's id: the collision check
+    reads each extra routing file against the others, not only against the suite."""
+    taken = json.loads((root / "evals/routing-r2.json").read_text())["cases"][0]["id"]
+    path = root / "evals/routing-r3.json"
+    data = json.loads(path.read_text())
+    data["cases"][0]["id"] = taken
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    return f"evals/routing-r3.json case {taken}: its id collides with a case in evals/routing-r2.json"
+
+
+def break_routing_r3_missing(root: Path) -> str:
+    """Leave the writing mode's routing case file out of the tree."""
+    (root / "evals/routing-r3.json").unlink()
+    return "evals/routing-r3.json is missing"
+
+
 def break_undeclared_parameter(root: Path) -> str:
     """Drop one declared output-discipline parameter from a skill."""
     path = root / "skills/resume-tailor/SKILL.md"
@@ -4439,6 +4466,9 @@ CASES: list[tuple[str, str, callable]] = [
     ("evals", "a Round 2 routing case id that is an attachment variant's", break_routing_r2_id_is_variants),
     ("evals", "a Round 2 routing case id that is an arm B variant's", break_routing_r2_id_is_arm_b),
     ("evals", "Round 2's routing case file missing", break_routing_r2_missing),
+    ("evals", "a writing-mode routing case with an undeclared route", break_routing_r3_route),
+    ("evals", "a writing-mode routing case id that is a Round 2 case's", break_routing_r3_id_is_r2),
+    ("evals", "the writing mode's routing case file missing", break_routing_r3_missing),
     ("triggers", "description lost its reserved boundary", break_trigger_boundary),
     ("triggers", "a skill's pointer to the slash-command rule deleted", break_command_pointer_missing),
     ("triggers", "the pointer moved below the body's first heading", break_command_pointer_buried),

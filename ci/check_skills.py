@@ -119,8 +119,9 @@ NO_OUTPUT_OF_ITS_OWN = ("it delivers no output of its own: a turn's output is on
                         "declarations in that module's playbook, a copy of the module's SKILL.md body")
 HUB_EXEMPT = {
     "evals": "what it does is choose a module, which no one skill's fixtures can test; its evals are the "
-             "suite's routing cases (evals/suite-routing.json, evals/suite-explicit.json, evals/routing-r2.json), "
-             "run with run_routing.py --arm tuesday, and a fixture file of its own would be run by nothing",
+             "suite's routing cases (evals/suite-routing.json, evals/suite-explicit.json, evals/routing-r2.json, "
+             "evals/routing-r3.json), run with run_routing.py --arm tuesday, and a fixture file of its own would "
+             "be run by nothing",
     "parameters": NO_OUTPUT_OF_ITS_OWN,
     "columns": NO_OUTPUT_OF_ITS_OWN,
     "watch-out": NO_OUTPUT_OF_ITS_OWN,
@@ -304,9 +305,10 @@ PLUGIN_MANIFEST = {
     "name": sync.HUB_NAME,
     "version": MEASURED_TUESDAY["plugin_version"],
     "description": "Job-hunt support, from applications to interviews. Tuesday tells you whether a job is worth "
-                   "applying for, tailors your resume or CV to it, and gets you ready for the interview, with a "
-                   "practice run if you want one. Everything rests on what you have actually done, and your final "
-                   "resume holds only the edits you approve.",
+                   "applying for, tailors your resume or CV to it, drafts your cover letter or application-form "
+                   "answers, and gets you ready for the interview, with a practice run if you want one. Everything "
+                   "rests on what you have actually done, and your final resume, letter or answers hold only the "
+                   "wording you approve.",
 }
 # The marketplace's name is what a user types after `@`, and a user registers one marketplace per
 # name, so it is the repository's owner and name rather than a word another author might pick
@@ -618,41 +620,47 @@ def check_routing_cases(group: str, label: str, spec: dict, installed: set[str])
     ok(group, f"{label}: {len(spec.get('cases', []))} case(s) over routes {sorted(routes)}")
 
 
-# Round 2's routing cases (evals/README.md, beside `--cases`): run through Tuesday on their
-# own, held to the suite's route rules, with ids no other case file uses, so a result names
-# one case.
-ROUTING_EXTRA = "routing-r2.json"
+# Round 2's routing cases and the writing mode's (evals/README.md, beside `--cases`): each
+# file run through Tuesday on its own, held to the suite's route rules, with ids no other
+# case file uses, the other files here included, so a result names one case.
+ROUTING_EXTRA = {
+    "routing-r2.json": "Round 2's routing cases",
+    "routing-r3.json": "the writing mode's routing cases",
+}
 ROUTING_OTHERS = ["suite-explicit.json", "routing-arm-b.json", "routing-arm-c.json"]
 
 
 def check_routing_extra(group: str, suite: dict, installed: set[str]) -> None:
-    """evals/routing-r2.json, held to check_routing_cases, its ids unique and clear of every
-    other routing case file's."""
-    path = REPO / "evals" / ROUTING_EXTRA
-    if not path.exists():
-        fail(group, f"evals/{ROUTING_EXTRA} is missing: Round 2's routing cases (evals/README.md)")
-        return
-    try:
-        spec = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        fail(group, f"evals/{ROUTING_EXTRA} does not parse: {exc}")
-        return
-    check_routing_cases(group, f"evals/{ROUTING_EXTRA}", spec, installed)
-    taken = {c.get("id"): "suite-routing.json" for c in suite.get("cases", [])}
-    for name in ROUTING_OTHERS:
-        other = REPO / "evals" / name
+    """Each file of ROUTING_EXTRA (evals/routing-r2.json, evals/routing-r3.json), held to
+    check_routing_cases, its ids unique and clear of every other routing case file's."""
+    specs = {}
+    for name, what in ROUTING_EXTRA.items():
+        path = REPO / "evals" / name
+        if not path.exists():
+            fail(group, f"evals/{name} is missing: {what} (evals/README.md)")
+            continue
         try:
-            cases = json.loads(other.read_text(encoding="utf-8")).get("cases", [])
+            specs[name] = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            fail(group, f"evals/{name} does not parse: {exc}")
+    others = {}
+    for name in ROUTING_OTHERS:
+        try:
+            others[name] = json.loads((REPO / "evals" / name).read_text(encoding="utf-8")).get("cases", [])
         except (OSError, json.JSONDecodeError):
             continue   # its own check reports it
-        for case in cases:
-            taken.setdefault(case.get("id"), name)
-    ids = [c.get("id") for c in spec.get("cases", [])]
-    for n in sorted({i for i in ids if ids.count(i) > 1}, key=str):
-        fail(group, f"evals/{ROUTING_EXTRA} case {n}: its id is used more than once in the file")
-    for n in ids:
-        if n in taken:
-            fail(group, f"evals/{ROUTING_EXTRA} case {n}: its id collides with a case in evals/{taken[n]}")
+    for name, spec in specs.items():
+        check_routing_cases(group, f"evals/{name}", spec, installed)
+        taken = {c.get("id"): "suite-routing.json" for c in suite.get("cases", [])}
+        for other, cases in [*others.items(), *((n, s.get("cases", [])) for n, s in specs.items() if n != name)]:
+            for case in cases:
+                taken.setdefault(case.get("id"), other)
+        ids = [c.get("id") for c in spec.get("cases", [])]
+        for n in sorted({i for i in ids if ids.count(i) > 1}, key=str):
+            fail(group, f"evals/{name} case {n}: its id is used more than once in the file")
+        for n in ids:
+            if n in taken:
+                fail(group, f"evals/{name} case {n}: its id collides with a case in evals/{taken[n]}")
 
 
 def check_routing_variants(group: str, suite: dict, installed: set[str]) -> None:

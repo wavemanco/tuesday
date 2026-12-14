@@ -61,6 +61,7 @@ python evals/run_routing.py --case 9 --case 10 # just the spanning cases
 python evals/run_routing.py --workers 1        # serial, if rate-limited
 python evals/run_routing.py --cases evals/routing-arm-b.json  # another case file
 python evals/run_routing.py --arm tuesday --layout plugin --cases evals/routing-r2.json  # Round 2's job-hunt cases
+python evals/run_routing.py --arm tuesday --layout plugin --cases evals/routing-r3.json  # the writing mode's cases
 ```
 
 `routing-r2.json` holds Round 2's cases for Tuesday's job-hunt description, run
@@ -71,6 +72,17 @@ or others such as rewrite or improve, which reaches resume-tailor and asks once
 (G3); and near-misses the job-hunt wording could pull in, which must fire
 nothing. Its ids start at 101, clear of every other case file's, and CI holds it
 to the suite's route rules.
+
+`routing-r3.json` holds the writing mode's cases, run the same way: a cover
+letter, application-form answers or a short statement a posting asks for, for a
+named role, employer or posting, with or without the posting or a CV and beside
+CV tailoring, which reaches resume-tailor's writing mode; one request spanning
+job-underwriter and resume-tailor; and three near-misses the letter route could
+pull in, which must fire nothing: a thank-you note after a final interview
+(round r060p's probe case 25, word for word), a LinkedIn About section and a
+networking message. Its ids start at 121, and CI holds it as it holds
+`routing-r2.json`, its ids clear of that file's too. With it, case 118 of
+`routing-r2.json`, a cover letter with a form answer, became a resume-tailor case.
 
 `--cases` runs another file of the suite's shape in place of
 `suite-routing.json`; without it the suite runs as before, each case in its own

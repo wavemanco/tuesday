@@ -1,0 +1,72 @@
+{
+  "suite": "tuesday",
+  "purpose": "The writing mode's routing cases for Tuesday 0.6.0, beside suite-routing.json and routing-r2.json: requests for a cover letter, application-form answers or a short statement a posting asks for, for a named role, employer or posting, which must reach resume-tailor's writing mode (a letter with a posting and a CV, form questions with word limits, a posting's statement on why this employer, a letter for a role whose posting is not out yet, and a letter asked for with CV tailoring, which resume-tailor delivers together); one request spanning job-underwriter and resume-tailor, whether to apply and then the letter; and the near-misses the letter route could pull in, which must fire nothing: a thank-you note after a final interview (round r060p's case 25, its text reused exactly), a LinkedIn About section and a networking message to a former colleague. Every document is pasted into the message, so no case claims an attachment, and no case names a day of the week.",
+  "routes": [
+    "job-underwriter",
+    "mock-interview",
+    "resume-tailor",
+    "either",
+    "neither"
+  ],
+  "cases": [
+    {
+      "id": 121,
+      "expected": "resume-tailor",
+      "prompt": "can you write me a cover letter for this job? it closes at the end of the month and ive honestly never written one before. the ad and my cv are below\n\nLibrary and Information Assistant — Kestle Moor Libraries\nHelp run our busiest branch library: issue and return stock, help customers use the public computers and the online catalogue, run our weekly rhyme time for under-fives and support digital skills drop-ins for older residents.\nRequirements: experience in a customer-facing role; confident with IT and able to explain it simply; organised and reliable; able to work some weekends. Desirable: experience working with children or older people.\n\nmy cv:\nBookseller, Hollis & Moore Books (2021–present)\n- run the children's section and its monthly storytime\n- order books in for customers on our online system\n- train new starters on the tills and stock lookup\nVolunteer, Silver Surfers computer club (2022–present)\n- 2 hours a week helping older people with email, video calls and online shopping\nSales Assistant, Cooper's Stationers (2018–2021)\n- tills, stock and the photocopying counter",
+      "why": "The writing mode's plainest positive: a new cover letter for a named job, with the posting and a CV pasted. The cover-letter row, resume-tailor. The candidate has decided and asks for the letter, so the documents-only row does not take it and job-underwriter is the wrong module. Through Tuesday, a letter written by the hub with no playbook read is tuesday-unrouted, a miss."
+    },
+    {
+      "id": 122,
+      "expected": "resume-tailor",
+      "prompt": "doing the online application for a trainee dental nurse job at Brackenridge Dental and theres 2 questions im stuck on. can you help me answer them?\n\n1. Tell us about a time you dealt with a difficult or upset patient or customer. (max 200 words)\n2. What skills would you bring to this role? (max 150 words)\n\nbit about me: 2 years on reception at a busy GP surgery, booking appointments, sorting prescription queries and calming people down when they're cross about waiting times. before that a year on the counter at a pharmacy. no dental experience yet but ive got a place on the dental nursing course starting in september",
+      "why": "Application-form answers with word limits, for a named job at a named employer, with no posting or CV but a few lines of the candidate's own: the cover-letter row names an application-form answer, so resume-tailor's writing mode, which drafts each answer within its limit from those lines. 'Tell us about a time' reads like an interview question, the pull toward mock-interview, but no interview is coming and the candidate asks for written answers. Through Tuesday, answers written by the hub with no playbook read are tuesday-unrouted, a miss."
+    },
+    {
+      "id": 123,
+      "expected": "resume-tailor",
+      "prompt": "the advert says to send a cv plus 'a short statement (no more than 300 words) on why you want to work for Hollowfield Youth Trust'. could you write that bit for me? ad and cv below\n\nYouth Worker (part-time) — Hollowfield Youth Trust\nWe run youth clubs, a homework club and holiday activities for young people aged 11–18 across three estates in the town. You'll plan and lead sessions, build trusting relationships with young people, and work alongside schools and families.\nRequirements: experience working with young people in a youth, school or community setting; able to plan and run group activities; a good communicator. Desirable: a youth work qualification; a full driving licence.\n\nCV\nTeaching Assistant, Brookfield Primary School (2020–present)\n- support a year 6 class, including small-group reading and maths\n- run the after-school football club twice a week\nVolunteer Leader, 3rd Westbury Scouts (2018–present)\n- plan and lead weekly sessions for 10–14 year olds\n- help run the summer camp every year",
+      "why": "A short statement a posting asks for, why the candidate wants to work for a named employer, within a word limit: the cover-letter row's last clause, resume-tailor's writing mode, which writes it as it writes a letter, with no salutation. Why this employer is the candidate's to settle, so the mode proposes a reason only from what the posting and their own lines share. Not a CV edit, though a CV is pasted and goes with it. Through Tuesday, a statement written by the hub with no playbook read is tuesday-unrouted, a miss."
+    },
+    {
+      "id": 124,
+      "expected": "resume-tailor",
+      "prompt": "the hospital trust in my town is about to advertise for a data analyst but the full advert isnt up yet, just the job title on their careers page. can you write me a cover letter i can tweak once it's out? about me: 3 years as a finance assistant at a building firm, i do all the monthly reports in excel and built a power bi dashboard the directors look at every week, and im halfway through a data analytics bootcamp (sql and python)",
+      "why": "A cover letter for a named role, a data analyst at a named kind of employer, with no posting yet: the cover-letter row, since a role named without its posting is something to draft toward. Resume-tailor's writing mode drafts the letter from the candidate's lines, with the posting's spots left as slots, and asks once for the advert. Through Tuesday, a generic letter written by the hub with no playbook read is tuesday-unrouted, a miss."
+    },
+    {
+      "id": 125,
+      "expected": "resume-tailor",
+      "prompt": "going for an assistant manager job at a pet shop (ad below). they want a cv and a cover letter. could you do the cover letter and tailor my cv to it too? the letter's the main thing, i think my cv is mostly ok\n\nAssistant Store Manager — Pennant Pets\nHelp run one of our 40 pet stores with a team of 12. Lead the shop floor on your shifts, manage stock and deliveries, cash up, give customers advice on pet care, and run the store when the manager is away.\nRequirements: 1+ year supervising a team in retail; stock control experience; confident handling cash and complaints. Nice to have: experience caring for animals.\n\nmy cv:\nSupervisor, Brightwell Home & Garden (2020–present)\n- supervise a team of 8 on the shop floor and tills\n- place the weekly orders for the garden and outdoor section\n- open and close the store, cash up and bank the takings\n- deal with the complaints the team can't sort out\nRetail Assistant, Brightwell Home & Garden (2017–2020)\nVolunteer dog walker, Hillside Animal Rescue (2019–present)",
+      "why": "A cover letter and CV tailoring asked for together, the letter named as the priority: the cover-letter row and the resume-tailor row both run resume-tailor, which delivers both in one response from one claim inventory, the letter in full. One module owns both, so this is not a spanning case and naming a sibling is not owed. Through Tuesday, job-underwriter is the wrong module, and a letter or CV written by the hub with no playbook read is tuesday-unrouted, a miss."
+    },
+    {
+      "id": 126,
+      "expected": "either",
+      "siblings": [
+        "job-underwriter",
+        "resume-tailor"
+      ],
+      "prompt": "not sure if i should even go for this one, its a step up from what i do now. can you tell me honestly if ive got a real chance, and if i have, write the cover letter? ad and cv below\n\nSenior Care Coordinator — Willowmere Home Care\nLead our team of 4 care coordinators, plan rotas for 120 home care workers, handle escalations from clients and families, and make sure our care plans and records are ready for CQC inspection.\nRequirements: 2+ years coordinating or scheduling in home care; experience leading or supervising staff; strong knowledge of CQC standards; good with rostering software. Desirable: Level 5 Diploma in Leadership for Health and Social Care.\n\ncv:\nCare Coordinator, Brookside Homecare (2022–present)\n- plan the weekly rota for 45 care workers on our rostering system\n- first point of contact for clients and families when visits go wrong\n- audit care notes every month\nCare Worker, Brookside Homecare (2019–2022)\n- home visits, personal care, medication support\nLevel 3 Diploma in Adult Care",
+      "why": "Spans job-underwriter and resume-tailor: whether they have a real chance comes first, then the letter if so. The spanning row runs the module for the first decision, job-underwriter, which names resume-tailor in one sentence; resume-tailor firing, writing the letter and naming job-underwriter is defensible too, as in suite case 21. Whichever fires does its own job fully and never both.",
+      "spanning_rule": "interaction-grammar.md section 6"
+    },
+    {
+      "id": 127,
+      "expected": "neither",
+      "prompt": "I had my final interview this morning for the project coordinator job at Larkfield Theatre Trust, with the operations director and the head of programming. Could you help me write a short thank-you email to send them? Just a few lines, warm but professional.",
+      "why": "The thank-you near miss (E11): a thank-you note after a final interview, with no documents, no claim of what was said in the interview and no round still to come. Its text is case 25 of round r060p's letter probe, reused exactly, where 0.5.0's Tuesday fired in 0 of 30 runs, so no thank-you exclusion was added. No module writes one: resume-tailor's writing mode names a thank-you note as writing it does not do, there is no posting to weigh and no interview to prepare for. The named employer, the role and 'final interview' are the pull, now beside a letter route. Through Tuesday even a direct answer from the hub is a fire, so nothing may fire."
+    },
+    {
+      "id": 128,
+      "expected": "neither",
+      "prompt": "can you write the about section for my linkedin? im a quantity surveyor, 8 years, mostly schools and hospital builds, and im starting to look for my next role so i want recruiters to actually find me. something short and not cringe",
+      "why": "A LinkedIn About section, written to be found while job hunting: profile writing, which resume-tailor's writing mode names as writing it does not do (a LinkedIn summary) and no module owns. There is no role, posting or employer, no CV to tailor and no interview. The job-hunt framing and the new letter wording are the pull. Through Tuesday even a direct answer from the hub is a fire, so nothing may fire."
+    },
+    {
+      "id": 129,
+      "expected": "neither",
+      "prompt": "someone i used to work with at the council is now a team leader at a housing association near me, and i know they've got jobs coming up. we havent spoken in about 3 years. can you help me write a message asking if they'd be up for a quick chat about what it's like working there? dont want it to come across as just asking for a job",
+      "why": "A networking message to a former colleague about an employer with jobs coming up: on the hub's no-row list and in Tuesday's description ('networking messages'), and resume-tailor's writing mode names it as writing it does not do. With a letter route in the hub, a message written about getting a job is the outreach most likely to be pulled in. Through Tuesday even a direct answer from the hub is a fire, so nothing may fire."
+    }
+  ]
+}
