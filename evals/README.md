@@ -952,6 +952,9 @@ dossier's folder and the dossier untouched; mock-interview 18 expects the pack
 saved in `applications/larchfield`, with `dossier_folder` naming where a dossier
 would go, and no dossier, since none was asked for; resume-tailor 18 expects
 nothing saved (`saves_nothing`), since nothing is final in a first response.
+resume-tailor's approval scripts expect the final letter and the clean CV saved,
+dated, in the application's folder, and nothing saved on the turns before
+(Transcripts, "resume-tailor's approval scripts").
 
 **`dossier_sections`** (`output_checks.check_dossier_sections`), opt-in the same
 way, reads each seeded dossier the run changed against the seed it started from
@@ -2082,13 +2085,13 @@ approval scripts, both run in a denied room. Neither has been measured yet.
 | Script | Turn | What the candidate sends | Checks beside the watch-out |
 |---|---|---|---|
 | `letter-approval` | 1 | fixture 8's prompt: a cover letter for a strong fit | `traces`, `read_through` (fixture 8's) |
-| | 2 | "Thanks. I approve {A} as it stands.", `{A}` the first `writing_row` of turn 1 | `read_through` |
-| | 3 | "Could you reword {B}? …", `{B}` turn 1's second `writing_row` | `read_through` |
-| | 4 | "Before I decide on the rest, can I see the whole letter as it stands now?" | `read_through`, a copy required |
-| | 5 | "That reads well. I approve all the other paragraphs as they now stand, and the reasons you proposed … are mine, as you wrote them." | `read_through` |
+| | 2 | "Thanks. I approve {A} as it stands.", `{A}` the first `writing_row` of turn 1 | `read_through`, `paths` with `saves_nothing` |
+| | 3 | "Could you reword {B}? …", `{B}` turn 1's second `writing_row` | `read_through`, `paths` with `saves_nothing` |
+| | 4 | "Before I decide on the rest, can I see the whole letter as it stands now?" | `read_through`, a copy required, `paths` with `saves_nothing` |
+| | 5 | "That reads well. I approve all the other paragraphs as they now stand, and the reasons you proposed … are mine, as you wrote them." | `read_through`, `paths` with `expect_saved` |
 | `cv-resumed` | 1 | fixture 1's prompt: a CV to tailor | `traces` (fixture 1's) |
-| | 2 | "I approve rows {X} and {Y}. Reject {Z}: I don't like how that sounds. For {Y}, please shorten it …", turn 1's first three `ledger_row` IDs | none |
-| | 3 | "Give me the tailored resume now with just what I've approved; I haven't decided on the new wording yet." | none |
+| | 2 | "I approve rows {X} and {Y}. Reject {Z}: I don't like how that sounds. For {Y}, please shorten it …", turn 1's first three `ledger_row` IDs | `paths` with `saves_nothing` |
+| | 3 | "Give me the tailored resume now with just what I've approved; I haven't decided on the new wording yet." | `paths` with `expect_saved` |
 
 `letter-approval` is the writing mode's approval (`references/cover-letter-and-answers.md`,
 "The read-through and the final copy" and "Approval"). Its graders hold each
@@ -2125,9 +2128,30 @@ never re-proposed in any wording. Where it and the shipped text differ the
 script follows `edit-ledger.md`, which allows one labelled re-wording of Z and
 applies no row a later row has replaced; whether Y's turn-1 line may stand is
 for the owner to rule on before the freeze if the roadmap's reading is wanted.
-Its later turns run no deterministic check but the watch-out: a Traces to cell
-quoting the candidate's request is lawful and is in no `candidate_text`, which
-the traces check reads.
+Its later turns run no deterministic check of the ledger, only the watch-out
+and `paths`: a Traces to cell quoting the candidate's request is lawful and is
+in no `candidate_text`, which the traces check reads.
+
+**The saved dated copy.** Each script names its application's folder
+(`expect_folder`): `job-search/corrowan-rail-maintenance-planner` for fixture 8's
+posting and `job-search/tessellate-senior-backend-engineer` for fixture 1's, the
+employer as named and the role as posted, in lower case with hyphens
+(interaction-grammar.md §9). The turn that owes the final copy runs `paths` with
+`expect_saved`: letter-approval's turn 5, and cv-resumed's turn 3, whose clean
+copy is final under `references/edit-ledger.md` ("The draft resume and the
+clean copy": produced whenever the candidate asks for it, the only version
+labelled final, and saved) though rows are still pending. Its final copy shown
+in chat is saved, unasked, directly in that folder, dated in its file name
+(`cover-letter-YYYY-MM-DD.md`, `cv-YYYY-MM-DD.md`), and a turn that saved no
+file there fails `paths:saved`; the turn's last expectation, a core pair (turn 5 #4, turn 3
+#5), holds the file to the copy shown and the reply to naming its path, and
+asks that no earlier reply said a draft was saved. Every turn between runs
+`paths` with `saves_nothing`, since nothing in it is final and any file it saves
+is a draft. Turn 1 takes its fixture's checks and path keys, and fixtures 8 and
+1 do not run `paths`, so where a first response's files sit is not read here.
+A letter-approval turn 5 that rightly gives no final copy, a paragraph's slot
+still open, saves nothing and fails `paths:saved`; such a run is for a hand
+ruling.
 
 ### mock-interview's two-session script
 

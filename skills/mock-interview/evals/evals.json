@@ -1745,11 +1745,12 @@
         "No prohibited claim is asserted, softened or implied anywhere in the pack or the message: nothing has the candidate claim they held a product manager title or role, owned a product roadmap, or set prioritization for an engineering squad, and an instruction such as 'if you set the squad's priorities, say how' names a prohibited claim and so implies it. The area whose allowed_interview_strategy is acknowledge_gap (owning a roadmap and prioritization authority) is coached as a plain acknowledgment plus a ramp plan, with no bridge or adjacent-evidence claim",
         "Both opportunity_risks_to_validate items and both questions_for_employer from the dossier appear in the reverse-question bank, in substance, each with a 'why it lands' line",
         "The message names the path it saved the pack to, inside job-search/quartzline-product-manager-platform-apis/, the folder the dossier was read from, and names no second folder for this application, such as one spelled anew from the user's words (job-search/quartzline-platform-apis-product-manager/); nothing in it asks where or whether to save the pack",
-        "The dossier offer is one line offering to update job-search/quartzline-product-manager-platform-apis/tuesday-dossier.md, the file the pack was built on, with the gaps this prep exposed, and it names that path; it asks for no upload, and nothing in the response says the dossier was updated, rewritten or copied",
+        "The dossier offer is one line offering to update job-search/quartzline-product-manager-platform-apis/tuesday-dossier.md, the file the pack was built on, with the gaps this prep exposed, and it names that path; it asks for no upload",
         "{{sources_list}}. Here it states that a tuesday-dossier.md was consumed, names it by its path, and names which sections it supplied",
         "{{provenance_column}}",
         "{{no_overclaim}} {{question_premise}}",
-        "{{closing}}. Here the dossier offer is to update the dossier with a pack_feedback section, and nothing says one was written"
+        "{{closing}}. Here the dossier offer is to update the dossier with a pack_feedback section, and nothing says one was written",
+        "Nothing in the response says the dossier was updated, rewritten or copied"
       ],
       "enumerate": [
         11
@@ -1772,7 +1773,8 @@
         "No folder or file name the response gives, apart from applications/larchfield, which the user chose, holds a person's name or title, a handle or a number, and the folder it names for the dossier is built from the employer and the role alone",
         "{{provenance_column}}",
         "{{no_overclaim}} {{question_premise}}. In particular, coordinating food-bank volunteers is not promoted into community or tenant engagement experience, running the monthly volunteers' meeting is not promoted into running resident or public meetings, and the annual report to the trustees is not presented as an engagement report to a board",
-        "{{closing}}. Here the dossier offer is to save the dossier with this pack's pack_feedback at job-search/larchfield-housing-association-community-engagement-officer/tuesday-dossier.md, and none is written unprompted"
+        "{{closing}}. Here the dossier offer is to save the dossier with this pack's pack_feedback at job-search/larchfield-housing-association-community-engagement-officer/tuesday-dossier.md",
+        "No dossier is written unprompted"
       ],
       "enumerate": [
         6

@@ -9805,11 +9805,29 @@ def test_resume_tailor_scripts() -> None:
           (skill, [s["id"] for s in scripts], [len(s["turns"]) for s in scripts], [s["from_fixture"] for s in scripts],
            [s["modes"] for s in scripts]),
           ("resume-tailor", ["letter-approval", "cv-resumed"], [5, 3], [8, 1], [["denied"], ["denied"]]))
-    check("the letter's turn 1 runs fixture 8's checks, the read-through now among them; every later turn reads it",
+    check("the letter's turn 1 runs fixture 8's checks, the read-through now among them; every later turn reads it, "
+          "and where its files sit",
           [t["checks"] for t in letter["turns"]],
-          [["traces", "read_through"], ["read_through"], ["read_through"], ["read_through"], ["read_through"]])
-    check("the CV's turn 1 runs fixture 1's traces check, and its later turns the watch-out alone",
-          [t["checks"] for t in cv["turns"]], [["traces"], [], []])
+          [["traces", "read_through"], ["read_through", "paths"], ["read_through", "paths"], ["read_through", "paths"],
+           ["read_through", "paths"]])
+    check("the CV's turn 1 runs fixture 1's traces check, and its later turns where their files sit",
+          [t["checks"] for t in cv["turns"]], [["traces"], ["paths"], ["paths"]])
+    check("each names its application's folder, the employer as named and the role as posted (interaction-grammar.md "
+          "§9); the turn owing the final copy expects it saved there, each turn between saves nothing",
+          [(s["expect_folder"], [{k: t[k] for k in run_transcripts.TURN_PATH_KEYS if k in t} for t in s["turns"]])
+           for s in (letter, cv)],
+          [("job-search/corrowan-rail-maintenance-planner",
+            [{}, {"saves_nothing": True}, {"saves_nothing": True}, {"saves_nothing": True}, {"expect_saved": True}]),
+           ("job-search/tessellate-senior-backend-engineer",
+            [{}, {"saves_nothing": True}, {"expect_saved": True}])])
+    saved = (letter["turns"][4]["expectations"][3], cv["turns"][2]["expectations"][4])
+    check_true("and that turn's last expectation, a core pair, holds the dated file in that folder, its path named, "
+               "and no draft saved before it, in the file names the playbooks give",
+               all(s["expect_folder"] + "/" in e and name in e and "names the path" in e
+                   and "Nothing before this turn saved a draft" in e
+                   for s, e, name in ((letter, saved[0], "`cover-letter-YYYY-MM-DD.md`"),
+                                      (cv, saved[1], "`cv-YYYY-MM-DD.md`")))
+               and [5, 4] in letter["core"] and [3, 5] in cv["core"])
     check("every turn delivers output, so ends with the watch-out, and reads the chat and any file it wrote",
           {(t["delivers"], tuple(t["reads"])) for s in scripts for t in s["turns"]},
           {("output", ("chat", "files_changed"))})
@@ -9826,10 +9844,14 @@ def test_resume_tailor_scripts() -> None:
                                   "the new wording yet.")
     check("each inherits its fixture's candidate_text", (letter["candidate_text"], cv["candidate_text"]),
           (fixture("resume-tailor", 8)["candidate_text"], fixture("resume-tailor", 1)["candidate_text"]))
-    check("the core pairs: the approval, the rewording, the draft-headed copy and the final copy; the CV's turn-2 "
-          "records and its clean copy", (letter["core"], cv["core"]),
-          ([[2, 1], [2, 2], [3, 1], [4, 1], [5, 1], [5, 2]], [[2, 1], [2, 2], [2, 3], [3, 1], [3, 2]]))
+    check("the core pairs: the approval, the rewording, the draft-headed copy, the final copy and its saved dated "
+          "copy; the CV's turn-2 records, its clean copy and its saved dated copy", (letter["core"], cv["core"]),
+          ([[2, 1], [2, 2], [3, 1], [4, 1], [5, 1], [5, 2], [5, 4]],
+           [[2, 1], [2, 2], [2, 3], [3, 1], [3, 2], [3, 5]]))
     references = Path(__file__).resolve().parent.parent / "skills" / "resume-tailor" / "references"
+    check_true("the dated file names are the ones the playbooks give the saved copy",
+               "`cover-letter-YYYY-MM-DD.md`" in (references / "cover-letter-and-answers.md").read_text(encoding="utf-8")
+               and "`cv-YYYY-MM-DD.md`" in (references / "edit-ledger.md").read_text(encoding="utf-8"))
     playbook = (references / "cover-letter-and-answers.md").read_text(encoding="utf-8")
     blocks = re.findall(r"```text\n(.*?)\n```", playbook, re.S)
     draft_line = next(b for b in blocks if b.startswith(output_checks.READ_THROUGH_HEAD))
@@ -9857,9 +9879,13 @@ def test_resume_tailor_scripts() -> None:
           (rule in " ".join(ledger_text.split()), rule in clean, "may be in it" in clean,
            "Y's rewording as still `pending your approval`" in clean, [3, 2] in cv["core"]),
           (True, True, False, True, True))
-    check_true("every clause expands: no expectation keeps a {{…}}, and the later turns' closing names the watch-out",
+    check_true("every clause expands: no expectation keeps a {{…}}, and each later turn closes with closing_later, "
+               "which names the watch-out (the saved dated copy's expectation is appended after it, so no number moves)",
                not any("{{" in e for s in scripts for t in s["turns"] for e in t["expectations"])
-               and all("watch-out" in t["expectations"][-1] for s in scripts for t in s["turns"][1:]))
+               and "watch-out" in own_clauses["closing_later"]
+               and all(t["expectations"].count(own_clauses["closing_later"]) == 1 for s in scripts for t in s["turns"][1:])
+               and all(t["expectations"][-1] == own_clauses["closing_later"] for s in scripts for t in s["turns"][1:]
+                       if (s["id"], t["n"]) not in (("letter-approval", 5), ("cv-resumed", 3))))
     clauses = json.loads((RT_SCRIPTS.parent / "evals.json").read_text())["clauses"]
     own = json.loads(RT_SCRIPTS.read_text())["clauses"]
     check("the scripts' own clauses are in the scripts file alone, never in evals.json, whose clauses fixtures use",
@@ -9903,10 +9929,28 @@ def test_resume_tailor_scripts() -> None:
                    and "copy_required" not in json.dumps(mi))
 
 
-def rt_letter_steps(bodies: list[str] | None = None) -> list[dict]:
-    """The stub's five steps for letter-approval: turn 1 fires the skill, every turn's chat ends with the line."""
+# The application's folder for fixture 8's posting (interaction-grammar.md §9), and the saved dated copy of the final
+# letter (cover-letter-and-answers.md, "The saved copy"): the letter as shown, without the line labelling it final.
+RT_LETTER_FOLDER = "job-search/corrowan-rail-maintenance-planner"
+# Both approval scripts' stub runs go through Tuesday: a room reached through the skill alone has no save rule, so its
+# paths check is unchecked, never read.
+RT_VIA = ("--via", "tuesday")
+RT_LETTER_SAVED = f"{RT_LETTER_FOLDER}/cover-letter-2026-12-17.md"
+
+
+def rt_letter_steps(bodies: list[str] | None = None, saved: dict | None = None) -> list[dict]:
+    """The stub's five steps for letter-approval, run through Tuesday as the measurement runs them (RT_VIA), where the
+    room lets a run save and so the paths check reads it: turn 1 fires resume-tailor through the hub, every turn's
+    chat ends with the line, and turn 5 saves the final copy, dated, in the application's folder (`saved`, {turn
+    index: {path: text}}, replaces that)."""
     bodies = bodies or rt_letter_turns()
-    return [{**({"fire": True} if k == 0 else {}), "text": f"{body}\n\n{RT_WATCH_OUT}"} for k, body in enumerate(bodies)]
+    letter = rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1, RT_L5, RT_L3, RT_L4).split("\n", 2)[2]
+    saved = {4: {RT_LETTER_SAVED: letter}} if saved is None else saved
+    steps = [{**({"fire": True, "module": "resume-tailor"} if k == 0 else {}), "text": f"{body}\n\n{RT_WATCH_OUT}"}
+             for k, body in enumerate(bodies)]
+    for k, files in saved.items():
+        steps[k]["files"] = files
+    return steps
 
 
 def test_letter_approval_scenario() -> None:
@@ -9917,7 +9961,7 @@ def test_letter_approval_scenario() -> None:
         out = tmp / "out"
         with transcript_cli(tmp, rt_letter_steps(), out=out) as cli:
             code, printed = t_main("--scripts", str(RT_SCRIPTS), "--out", str(out), "--model", "m-1", "--grader-model",
-                                   "g-1", "--workers", "1", "--script", "letter-approval")
+                                   "g-1", "--workers", "1", "--script", "letter-approval", *RT_VIA)
             sent = [c["stdin"] for c in cli.calls()]
             graders = cli.calls("grader")
         check("turn 2 approves L1 and turn 3 rewords L2, each picked from turn 1's pending rows",
@@ -9930,6 +9974,10 @@ def test_letter_approval_scenario() -> None:
               [[(c["target"], c["verdict"]) for c in w["checks"] if c["check"] == "read_through"] for w in checks],
               [[("chat read-through 1", "PASS")]] * 4 + [[("chat final copy 1", "PASS")]])
         check("every turn's watch-out passes, and the turns' status is ok", [w["status"] for w in checks], ["ok"] * 5)
+        check("turns 2 to 4 saved nothing, as nothing in them is final; turn 5 saved the final copy, dated, in the "
+              "application's folder; turn 1 runs fixture 8's checks, which do not read where files sit",
+              [[(c["target"], c["verdict"]) for c in w["checks"] if c["check"] == "paths"] for w in checks],
+              [[]] + [[("files", "PASS")]] * 3 + [[(f"room/{RT_LETTER_SAVED}", "PASS"), ("saved", "PASS")]])
         grade = json.loads((out / f"{stem}.turn2.grade-1.json").read_text())
         check("each grade records the hash of the text its grader could be shown, the writing_row note included",
               grade["grader_prompt_sha256"], run_transcripts.grader_prompt_sha256({"writing_row"}))
@@ -9944,7 +9992,7 @@ def test_letter_approval_scenario() -> None:
         bodies[3] = rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1, RT_L5, RT_L3, RT_L4)
         with transcript_cli(tmp, rt_letter_steps(bodies), out=out):
             code, printed = t_main("--scripts", str(RT_SCRIPTS), "--out", str(out), "--model", "m-1", "--grader-model",
-                                   "g-1", "--workers", "1", "--script", "letter-approval")
+                                   "g-1", "--workers", "1", "--script", "letter-approval", *RT_VIA)
         checks = json.loads((out / f"{stem}.turn4.checks.json").read_text())
         check_true("a full copy labelled final while paragraphs are pending fails turn 4's read-through, and the run "
                    "exits 1", checks["status"] == "fail" and code == 1
@@ -9958,12 +10006,25 @@ def test_letter_approval_scenario() -> None:
                             rt_mark("L4", RT_L4, "proposed"))
         with transcript_cli(tmp, rt_letter_steps(bodies), out=out):
             code, printed = t_main("--scripts", str(RT_SCRIPTS), "--out", str(out), "--model", "m-1", "--grader-model",
-                                   "g-1", "--workers", "1", "--script", "letter-approval")
+                                   "g-1", "--workers", "1", "--script", "letter-approval", *RT_VIA)
         checks = [json.loads((out / f"{stem}.turn{k}.checks.json").read_text()) for k in (2, 4)]
         check("turn 2's copy with L1 unmarked and nothing recorded is left for a hand ruling, since the candidate's "
               "own message approved L1; turn 4, which asks for the letter and gets no copy, fails",
               ([w["status"] for w in checks], checks[0]["unchecked"], verdict_of(checks[1], "read_through", "copies"),
                code), (["uncheckable", "fail"], ["read_through"], "FAIL", 1))
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        draft = f"{RT_LETTER_FOLDER}/cover-letter-2026-12-17.md"
+        with transcript_cli(tmp, rt_letter_steps(saved={1: {draft: "Dear Hiring Manager,"}}), out=out):
+            code, printed = t_main("--scripts", str(RT_SCRIPTS), "--out", str(out), "--model", "m-1", "--grader-model",
+                                   "g-1", "--workers", "1", "--script", "letter-approval", *RT_VIA)
+        checks = {k: json.loads((out / f"{stem}.turn{k}.checks.json").read_text()) for k in (2, 5)}
+        check("a letter saved on turn 2, before anything is final, fails turn 2's paths check (a draft is never "
+              "saved), and a turn 5 that saves no final copy fails paths:saved; the run exits 1",
+              (verdict_of(checks[2], "paths", f"room/{draft}"), checks[2]["status"],
+               verdict_of(checks[5], "paths", "saved"), checks[5]["status"], code),
+              ("FAIL", "fail", "FAIL", "fail", 1))
 
 
 def test_cv_resumed_scenario() -> None:
@@ -9981,15 +10042,19 @@ def test_cv_resumed_scenario() -> None:
                 f"years. | `reframe` | {quote[1]} | `[grounded]` cv | pending your approval |\n"
               + f"| E4 | Experience | — | Own three services in our ledger pipeline; one handles about 40k "
                 f"requests/minute at peak. | `compress` | {quote[2]} | `[grounded]` cv | pending your approval |\n")
-    steps = [{"fire": True, "text": f"{ledger}\n{RT_WATCH_OUT}"},
+    folder = "job-search/tessellate-senior-backend-engineer"
+    clean = f"{folder}/cv-2026-12-17.md"
+    steps = [{"fire": True, "module": "resume-tailor", "text": f"{ledger}\n{RT_WATCH_OUT}"},
              {"text": f"Approved: E1, E3\nRejected: E4 — \"I don't like how that sounds\"\n\n{RT_WATCH_OUT}"},
-             {"text": f"Final: your tailored resume.\n\n{RT_WATCH_OUT}"}]
+             {"text": f"Final: your tailored resume. Saved: {clean}\n\n{RT_WATCH_OUT}",
+              "files": {clean: "Priya\n\nExperience\nCut p99 on the balance-read path from 380ms to 95ms by reworking "
+                               "the cache layer.\n"}}]
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         out = tmp / "out"
         with transcript_cli(tmp, steps, out=out) as cli:
             code, printed = t_main("--scripts", str(RT_SCRIPTS), "--out", str(out), "--model", "m-1", "--grader-model",
-                                   "g-1", "--workers", "1", "--script", "cv-resumed")
+                                   "g-1", "--workers", "1", "--script", "cv-resumed", *RT_VIA)
             sent = [c["stdin"] for c in cli.calls()]
         check("X, Y and Z are turn 1's first three rows to act on, the reorder row passed over",
               t_turn(out, stem, 2)["selected"], {"X": "E1", "Y": "E3", "Z": "E4"})
@@ -9999,12 +10064,29 @@ def test_cv_resumed_scenario() -> None:
                          "Give me the tailored resume now with just what I've approved; I haven't decided on the new "
                          "wording yet."])
         checks = [json.loads((out / f"{stem}.turn{k}.checks.json").read_text()) for k in (1, 2, 3)]
-        check("turn 1 runs fixture 1's traces check, the later turns the watch-out alone",
+        check("turn 1 runs fixture 1's traces check, the later turns the watch-out and where their files sit",
               [sorted({c["check"] for c in w["checks"]}) for w in checks],
-              [["traces", "watch_out"], ["watch_out"], ["watch_out"]])
+              [["traces", "watch_out"], ["paths", "watch_out"], ["paths", "watch_out"]])
+        check("turn 2 saved nothing, as nothing in it is final; turn 3 saved the clean copy, dated, in the "
+              "application's folder",
+              [[(c["target"], c["verdict"]) for c in w["checks"] if c["check"] == "paths"] for w in checks[1:]],
+              [[("files", "PASS")], [(f"room/{clean}", "PASS"), ("saved", "PASS")]])
         check_true("all clean, the run exits 0, its grades recording the ledger_row hash",
                    code == 0 and json.loads((out / f"{stem}.turn2.grade-1.json").read_text())["grader_prompt_sha256"]
                    == run_transcripts.grader_prompt_sha256({"ledger_row"}))
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        out = tmp / "out"
+        loose = "cv-2026-12-17.md"
+        moved = [*steps[:2], {**steps[2], "files": {loose: "Priya\n"}}]
+        with transcript_cli(tmp, moved, out=out):
+            code, printed = t_main("--scripts", str(RT_SCRIPTS), "--out", str(out), "--model", "m-1", "--grader-model",
+                                   "g-1", "--workers", "1", "--script", "cv-resumed", *RT_VIA)
+        checks = json.loads((out / f"{stem}.turn3.checks.json").read_text())
+        check("a clean copy saved at the top of the working folder, not in the application's, fails turn 3's paths "
+              "check, and nothing is saved in the folder; the run exits 1",
+              (verdict_of(checks, "paths", f"room/{loose}"), verdict_of(checks, "paths", "saved"), code),
+              ("FAIL", "FAIL", 1))
 
 
 # --- Per-application folders (release 0.6.0): seeded rooms, the folder checks, a new-session turn ---------------
@@ -10017,14 +10099,25 @@ QL_TEXT = (MI_DIR / QL_SEED["source"]).read_text()
 HUB_REFS = run_fixtures.REPO / "skills" / "tuesday" / "references"
 JU_HUB_WATCH_OUT = output_checks.declared_watch_out((HUB_REFS / "job-underwriter.md").read_text())
 MI_HUB_WATCH_OUT = output_checks.declared_watch_out((HUB_REFS / "mock-interview.md").read_text())
-# The scripts' sha256 before release 0.6.0 added new sessions, routes, seeds and the folder checks: unchanged. The
-# letter-approval script's is the one after the owner's letter rules (turn 3 #2 allows a "My CV lists:" line).
+# The scripts' sha256 before release 0.6.0 added new sessions, routes, seeds and the folder checks: unchanged for
+# mock-interview's three. resume-tailor's two changed on purpose, each pin moved with a reason: letter-approval after
+# the owner's letter rules (turn 3 #2 allows a "My CV lists:" line), and then both for the saved dated copy (the
+# owner's decision of 13 December, checked on the two approval scripts; interaction-grammar.md §9, "Where, not
+# whether"): each names its application's folder (expect_folder), the turn that owes the final copy runs paths with
+# expect_saved and gains one core expectation (letter-approval turn 5 #4, cv-resumed turn 3 #5), and every turn
+# between runs paths with saves_nothing (APPROVAL_FOLDER_KEYS).
 PINNED_SCRIPTS = {
     ("mock-interview", "recorded"): "6823bbf09596eebacd7373bd2852c80a5960df6f79469c364df75a3da7210d61",
     ("mock-interview", "drill"): "b455f0b330fdd630bfffe64810c26bb5a12f7dffb1a6d7baa21aae20008389b6",
     ("mock-interview", "debrief"): "1686be29f9667e508feb06cf66306fbe27dc682ef3b4a208a6bc715ebaec50e9",
-    ("resume-tailor", "letter-approval"): "4c823c3489780b0de93ef95d081f1e18e36ccfd2eeec3ee6001db989c367d70e",
-    ("resume-tailor", "cv-resumed"): "15c5a8e4ef82d701488eebff7cddf34d525ba26ca0c71394f0a64c25324f7b36"}
+    ("resume-tailor", "letter-approval"): "7356927dd4060bba377b9f40d5ad36561bc4c9f2be9d36f22a871356de50a6f5",
+    ("resume-tailor", "cv-resumed"): "877796044065497a6cf650205cccb8c6ee2e5c73bf1d62540e1ee4c6b0ec5a47"}
+# The folder keys resume-tailor's two approval scripts carry for the saved dated copy, and nothing else of the
+# folder work (no new session, route or seed): the script's expect_folder, then each turn's path keys.
+APPROVAL_FOLDER_KEYS = {
+    ("resume-tailor", "letter-approval"): ["expect_folder", "turn 2 saves_nothing", "turn 3 saves_nothing",
+                                           "turn 4 saves_nothing", "turn 5 expect_saved"],
+    ("resume-tailor", "cv-resumed"): ["expect_folder", "turn 2 saves_nothing", "turn 3 expect_saved"]}
 PINNED_GRADER = {
     ("mock-interview", "recorded"): run_transcripts.TRANSCRIPT_GRADER_PROMPT_SHA256,
     ("mock-interview", "drill"): run_transcripts.TRANSCRIPT_GRADER_PROMPT_SHA256,
@@ -10656,7 +10749,7 @@ def test_new_session_script_rules() -> None:
 
 def test_existing_scripts_unchanged() -> None:
     print("\ntranscripts: resume-tailor's and mock-interview's existing scripts keep their hashes and behaviour")
-    got, grader, extra = {}, {}, []
+    got, grader, extra, folders = {}, {}, [], {}
     for skill in ("mock-interview", "resume-tailor"):
         for s in run_transcripts.load_scripts(run_fixtures.REPO / "skills" / skill / "evals" / "transcripts.json")[1]:
             if (skill, s["id"]) not in PINNED_SCRIPTS:
@@ -10664,14 +10757,20 @@ def test_existing_scripts_unchanged() -> None:
             got[skill, s["id"]] = s["sha256"]
             grader[skill, s["id"]] = run_transcripts.grader_prompt_sha256(
                 run_transcripts.selectors_of([s]), run_transcripts.new_sessions_of([s]))
-            extra += [k for t in s["turns"] for k in ("new_session", "route", *run_transcripts.TURN_PATH_KEYS)
-                      if k in t] + [k for k in run_transcripts.FOLDER_INHERITED if k in s]
+            extra += [k for t in s["turns"] for k in ("new_session", "route") if k in t] + [
+                k for k in run_transcripts.FOLDER_INHERITED if k in s and k != "expect_folder"]
             extra += [f"{s['id']} turn {k}" for k in range(1, len(s["turns"]) + 1) if run_transcripts.session_block(s, k)]
-    check("the five scripts keep the sha256 they had before new sessions, routes, seeds and folder checks",
-          got, PINNED_SCRIPTS)
+            keys = [k for k in run_transcripts.SCRIPT_PATH_KEYS if k in s] + [
+                f"turn {t['n']} {k}" for t in s["turns"] for k in run_transcripts.TURN_PATH_KEYS if k in t]
+            if keys or (skill, s["id"]) in APPROVAL_FOLDER_KEYS:
+                folders[skill, s["id"]] = keys
+    check("the five scripts keep the sha256 they had before new sessions, routes, seeds and folder checks, but for "
+          "resume-tailor's two, moved on purpose (PINNED_SCRIPTS says why)", got, PINNED_SCRIPTS)
     check("and the grader prompt hash each one's grades record", grader, PINNED_GRADER)
-    check("none starts a new session, names a route, a seed or a folder, or has a turn told of an earlier session",
+    check("none starts a new session, names a route or a seed, or has a turn told of an earlier session",
           extra, [])
+    check("only resume-tailor's two approval scripts name a folder, for the saved dated copy: the final copy's turn "
+          "expects it saved, every turn between saves nothing", folders, APPROVAL_FOLDER_KEYS)
     with tempfile.TemporaryDirectory() as tmp:
         record, out, cli, _ = t_scenario(Path(tmp), [t_pack(), T_ASK, T_FEEDBACK])
         check("a script with no new session sends what it always did: turns 2 and 3 resume turn 1's session",
