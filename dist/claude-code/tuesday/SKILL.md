@@ -94,7 +94,7 @@ needs at the step that needs them.
 
 - `references/job-underwriter.md`: decide whether a specific role is worth applying to
 - `references/mock-interview.md`: build an interview prep pack and run drills
-- `references/resume-tailor.md`: tailor an existing resume or CV to a posting, a role, a field, an employer or a kind of employer
+- `references/resume-tailor.md`: tailor an existing resume or CV to a posting, a role, a field, an employer or a kind of employer, or write or improve a cover letter, application-form answers or a statement a posting asks for, for a named role
 
 ### Job-underwriter's files
 

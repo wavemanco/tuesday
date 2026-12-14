@@ -1,6 +1,6 @@
 # tuesday
 
-The `tuesday` skill is how Tuesday's job-search modules are reached: one skill that reads a candidate's request, picks the module the request needs, if any, and runs that module from a copy of its instructions. The modules are [job-underwriter](../job-underwriter/) (whether to apply), [resume-tailor](../resume-tailor/) (a resume tailored to a role, field or employer) and [mock-interview](../mock-interview/) (interview prep and drills). Each module is still a complete skill of its own.
+The `tuesday` skill is how Tuesday's job-search modules are reached: one skill that reads a candidate's request, picks the module the request needs, if any, and runs that module from a copy of its instructions. The modules are [job-underwriter](../job-underwriter/) (whether to apply), [resume-tailor](../resume-tailor/) (a resume tailored to a role, field or employer, or a cover letter or application answers for a named role) and [mock-interview](../mock-interview/) (interview prep and drills). Each module is still a complete skill of its own.
 
 Part of [Tuesday](../../README.md), job-hunt support from applications to interviews. How to install it on each surface is in that README's Install section. This README is for maintainers and ships nowhere (CONTRIBUTING.md, "Tuesday ships what was measured").
 
