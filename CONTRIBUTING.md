@@ -75,11 +75,13 @@ draft. Design every change to these five points:
 5. **The upgrade menu sharpens; it does not unlock.** Each missing input is named
    by what it would confirm, replace or fill in the draft already delivered.
 
-What stays strict is listed in the audit: attestations and declarations, an
-employer's ban on AI drafting, protected and sensitive facts, employer facts
-research cannot establish, gate questions, consents that start something, one
-module per turn, and the question budget. A change that relaxes one of those
-goes to the owner.
+What stays strict is listed in the audit: attestations and declarations,
+protected and sensitive facts, employer facts research cannot establish, gate
+questions, consents that start something, one module per turn, and the question
+budget. A change that relaxes one of those goes to the owner. An employer's ban
+on AI drafting was on this list until 14 December 2026, when the owner took it
+off: a draft is never withheld for an employer's AI policy
+(`conventions/interaction-grammar.md` §5).
 
 ## Fixing what the evals find
 

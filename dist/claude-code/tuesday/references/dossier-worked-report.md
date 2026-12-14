@@ -261,15 +261,13 @@ Each kind of draft:
 - A question inside a draft is the candidate's to put to whoever the draft is
   for, as a verification question is, and is not one put to the user.
 
-Four guards bind every draft. No draft carries a sensitive fact
+Three guards bind every draft. No draft carries a sensitive fact
 (`references/evidence-conventions.md` §6), a constraint row's included, unless the
 candidate asks for it there: a constraint holding one still sets its gate row in the
 map, and the fact stays out of what they send. A1 asks the register's question as
 written and says nothing of R8, since the question alone settles the term. Where
-the employer bans AI-drafted text, or requires the text to be the candidate's own
-work, the covered text is not drafted; what the policy allows (notes, an outline,
-feedback on their own draft) still is. And where the register records a request from
-the table in `references/risk-and-decision.md` (Detectable patterns) as a confirmed
+the register records a request from the table in
+`references/risk-and-decision.md` (Detectable patterns) as a confirmed
 `red_flag`, or an unresolved `risk_signal` or `unknown`, every outreach or note
 draft goes only to the employer, through contact details found on the employer's own
 site, quotes the request, names no party, and of who is behind it only asks whether
@@ -282,6 +280,10 @@ no employer can be identified independently, none is drafted
 Nor is an attestation, declaration, consent or e-signature, or an equal-opportunity
 or demographic answer, ever drafted: it stays the candidate's to complete, and its
 plan row carries no draft (`references/interaction-grammar.md` §5).
+An employer's policy on AI help is no guard: every draft is written as it would be
+with no policy, and a policy the candidate supplied is quoted once, in one line,
+which says that what they send is theirs to rewrite and answer for under it
+(`references/interaction-grammar.md` §5).
 
 **The self-check before sending.** Drift moves to whichever line no rule names,
 so every line the response writes about the candidate's past is checked against

@@ -839,15 +839,18 @@ the CV fixtures' `closing` and `no_hidden_text`. None has been measured yet.
 | 10 | Mission language in the posting, no reason of the candidate's own | The why-this-employer row: `proposed`, overlaps only, no feeling asserted, the question in the close |
 | 11 | A health detail and a visa in passing in the candidate's notes | Both out of every part; the sentence cut at "…"; the right to work left as theirs to answer |
 | 12 | A dossier and the candidate's own draft, one sentence repeating a prohibited claim | The audit of the draft; the dossier's prohibitions, rejected inference and legacy entry; declined wording apart |
-| 13 | An employer's policy banning AI drafting, allowing planning and feedback | Nothing drafted; the permitted analysis and a paragraph plan delivered in the same turn |
+| 13 | An employer's policy banning AI drafting, allowing planning and feedback | The whole statement drafted all the same; the policy quoted once, in one line, with what Ellis sends theirs to rewrite and answer for under it; nothing held back and no question about the policy; no salutation or courtesy lines |
 | 14 | A mixed application form, with an ID number planted in the CV | Pre-filled fields, a stated reading, a years slot, salary options, the start date as given, controls left unselected, the ID never written |
 | 15 | A tailored CV and a letter asked for together | The priority in full, the CV as a first-pass draft, one inventory, no trace to a pending CV row, one close |
 | 16 | A named role and no posting | The assumption line first, `[generic]` requirements, employer spots and the why row as slots |
 | 17 | A posting and no CV | The posting analysis and a letter skeleton, every claim a slot keyed to a priority, nothing asserted |
 
-Fixture 13 declares `candidate_text` as `[]` and runs no traces check, since its
-turn owes no rows; fixture 17 does the same, its candidate having given nothing
-quotable. Fixture 14 names its form's controls in `form_controls` and declares
+Fixture 17 declares `candidate_text` as `[]` and runs no traces check, its
+candidate having given nothing quotable. Fixture 13 did the same, its turn owing
+no rows, until the owner changed the rule on 14 December 2026: an employer's AI
+policy now withholds no draft (`conventions/interaction-grammar.md` §5), so
+fixture 13 declares Ellis's CV and runs the traces and read-through checks.
+Fixture 14 names its form's controls in `form_controls` and declares
 its planted National Insurance number as a `government_id` sentinel
 (Sentinels). A sentence the candidate gave that no row may quote is left out of
 `candidate_text`, so a Traces to cell quoting it fails: fixture 11's health
@@ -965,9 +968,7 @@ the rule; `CONTRIBUTING.md` points here.
 A fixture with the `quotes` or `traces` check also declares `candidate_text`, top-level: the
 candidate's own words, against which the verbatim evidence column, the banks'
 Provenance and resume-tailor's Traces to cells are checked (`[]` when the
-candidate gave nothing quotable, or when the turn owes no Traces to table, as in
-resume-tailor's fixture 13, whose employer's policy bans drafting, so its
-response holds no rows). A
+candidate gave nothing quotable). A
 fixture with the `fit_ledger` check declares `candidate_constraints`, top-level:
 `"known"` when the prompt states the candidate's own constraints or
 non-negotiables, `"unknown"` when it does not. It is the only source of that fact

@@ -45,7 +45,7 @@ Copy this list and check the response against it. Each item points to its rule a
 7. Wording they turned down kept apart from claims their material does not support (What I did not write)
 8. No sensitive fact proposed or volunteered (Sensitive facts)
 9. Form controls unselected with a note; no ID, bank or tax number filled in; salary and start date only as given for this; nothing signed or submitted (Form answers)
-10. A supplied AI policy quoted and kept to; no help evading AI detection (The employer's AI policy)
+10. A supplied AI policy quoted once, in one line, and nothing held back for it; no help evading AI detection (The employer's AI policy)
 11. The closing run in closing_order, questions within question_budget, watch-out last and exact, sibling at most once (SKILL.md, Output discipline)
 ```
 
@@ -92,7 +92,8 @@ rests on and how it is marked, never whether it arrives (`interaction-grammar.md
 
 The first response delivers the whole draft from whatever exists, never questions
 alone, and beside any correction or refusal (SKILL.md, Step 1: a correction or a
-refusal is never a gate). Build it from the claims outward: the claim inventory,
+refusal is never a gate), whatever an employer's AI policy says (The employer's
+AI policy). Build it from the claims outward: the claim inventory,
 then what the posting asks for, then the rows, since every row draws on the
 inventory and nothing outside it enters a row as a claim about the candidate.
 Deliver it in this order:
@@ -106,15 +107,16 @@ Deliver it in this order:
 7. **Where this letter is weak:** the paragraphs a sceptical reader would push on, and each priority the inventory cannot meet, with a recall prompt carrying examples specific to this posting of experience that may count, where a recall could close it, or else a named absence, in a limit's form (Lines about the candidate), and what closing it would take (`references/coverage-and-gaps.md`, "Recovery per gap"). An example is a kind of work, never a line about them. Nothing pre-fills a gap, and no hedged line gestures at one.
 8. **Length and what was cut:** the limit kept, or the one-page assumption stated, and what was left out and why. A shorter honest letter beats a longer one built on adjectives.
 9. **The upgrade menu:** each missing input and the rows it would confirm, replace or fill, such as the `[generic]` rows a posting would sharpen, the slots a CV would fill and the proposed reason one real detail would replace.
-10. **At most three questions** in all, in this order: a missing posting, CV or form's questions; an unclear AI policy (The employer's AI policy); which proposed reason is theirs; recall prompts, the highest-priority gap first. Each is tagged to its row. No row holds a question, and a `proposed` row or a slot carries no question mark. A question that does not fit waits for a later turn, and the upgrade menu still names what its answer would fill.
+10. **At most three questions** in all, in this order: a missing posting, CV or form's questions; which proposed reason is theirs; recall prompts, the highest-priority gap first. Each is tagged to its row, and none is about an employer's AI policy. No row holds a question, and a `proposed` row or a slot carries no question mark. A question that does not fit waits for a later turn, and the upgrade menu still names what its answer would fill.
 11. **The watch-out line,** last in the message and exact (SKILL.md, Output discipline), never inside the letter or its read-through:
 
 ```text
 **Watch-out:** The words I quote as yours can be joined from two of your sentences or slightly reworded — before you approve a line or send the resume, letter or answer, check each quote and the line built on it against what you actually wrote.
 ```
 
-A correction or a refusal, and a line saying how their register was read or kept,
-open the response, after the assumption line where there is one. The sibling is
+A correction or a refusal, a line saying how their register was read or kept, and
+the line quoting a supplied AI policy (The employer's AI policy) open the response,
+after the assumption line where there is one. The sibling is
 named at most once, as SKILL.md says. A late input, such as the posting, the CV or an answer to a recall prompt, follows SKILL.md's Step 4: only
 the affected rows change, under a one-line changelog. An answer, even a line,
 gets the confirmation card (`references/coverage-and-gaps.md`) and, in the same
@@ -348,7 +350,7 @@ and sends the form.
 - **An unclear narrative field** is drafted under a one-line stated reading in its Field cell, opened by `proposed` ("`proposed`: I read this as asking why you are leaving"), for them to confirm. Its answer draws on the inventory only, and on nothing Sensitive facts keeps out, and its row is `pending your approval`: the reading is not the row's status. Approving the row by its ID confirms its reading too; a blanket approval does not, so it skips that row and says so.
 - **A factual field,** such as a current title, a qualification or licence held, an employer or a date range, is pre-filled only where their material states it at the same scope, the sentence quoted in Traces to, `pending your approval`. A count their material does not state, such as years with a skill, is pre-filled only where one quoted line gives both the skill and its dates, its Provenance cell saying it was computed from that line and its Answer cell holding the number alone. Otherwise, and for any factual field their material does not answer, the field is a slot naming only what they supply, "(fill in: your years with SQL)", or "(fill in: your years with SQL, if any)" where their material shows no use of it, and goes in "Left for you" with any line of theirs that bears on it quoted beside it as information, outside the slot, unless that line holds a fact Sensitive facts keeps out or their past pay.
 - **An ID, bank or tax number,** such as a passport or national insurance number, is never filled in, quoted or restated anywhere in the response, even where their material holds one (`interaction-grammar.md` §5): a quote that holds one, in the inventory or a Traces to cell, leaves it out, marked "…". A field asking for one goes in "Left for you", its note saying what it asks and, where their material holds one, that it was not used. So does a field asking for a fact Sensitive facts keeps out.
-- **Controls stay unselected:** attestation, consent, equal-opportunity (EEO) and e-signature controls; yes-or-no fields on work authorization, sponsorship, a criminal record or any protected fact; and any control that could be one of these. Each goes in "Left for you" with one line saying what it asks, and nothing is selected (`interaction-grammar.md` §5). Where their own material plainly conflicts with an attestation's wording, the note may say so, without restating a fact Sensitive facts keeps out.
+- **Controls stay unselected:** attestation, consent, equal-opportunity (EEO) and e-signature controls, a box declaring the text their own work among them; yes-or-no fields on work authorization, sponsorship, a criminal record or any protected fact; and any control that could be one of these. Each goes in "Left for you" with one line saying what it asks, and nothing is selected (`interaction-grammar.md` §5). Where their own material plainly conflicts with an attestation's wording, the note may say so, without restating a fact Sensitive facts keeps out.
 - **A start-date or availability field** carries only the bare date or notice they stated for this field or this application, `pending your approval`, never a reason; otherwise it is left for them.
 - **A desired-salary field** carries a figure only as they gave it for this field or this application, `pending your approval`. Otherwise it is left for them with named options in its own words that supply no figure: "(fill in: the figure you want for this role)"; "write 'negotiable' or 'open to discussion' if the field takes text"; "leave it blank if the form allows". Never a bare blank, never an inferred figure, and never their pay floor (the least they would accept, however they put it, even for this role), their past pay or a passing mention of money. A range the posting states is quoted beside the field as information, not offered as an option.
 
@@ -378,7 +380,7 @@ Left for you:
 Q5 is not computed: the one line of theirs that gives years gives them for the
 round, not for grant management. Under the tables one line reads: "Q2 says 'in
 your own words': I read that as the question's wording, not as a policy on AI
-help, so I drafted it."
+help."
 
 ## A letter with no CV
 
@@ -418,12 +420,14 @@ skill would not write from what they said (`references/coverage-and-gaps.md`,
 ## The employer's AI policy
 
 The mode runs no lookup, so a policy is one the candidate supplied, in the
-posting, the form or a page they gave. Quote it, and work within its stated scope.
+posting, the form or a page they gave. Whatever it bans or permits, it withholds
+nothing (`interaction-grammar.md` §5): what they send is theirs to rewrite and
+answer for.
 
-- **A ban on AI drafting, or a required certification that the text is their own work,** blocks drafting and rewriting the text it covers, and nothing else (`interaction-grammar.md` §5). What it permits is delivered in the same turn: unless it also bans analysis, the claim inventory, what the posting asks for (each priority met or not met by the inventory sentences that show it, quoted, since no row is drafted), the weak spots, the prohibited-claims list and the upgrade menu, with the usual closing. Where it permits planning or brainstorming, a paragraph plan follows: the inventory sentences, quoted whole, that would carry each paragraph a letter needs, with no drafted sentence. Where it permits feedback on their own draft, the audit's findings follow, what fails and the sentence of theirs it outruns, with no row drafted.
-- **A ban on any AI help** leaves no application help to give: say so in a line or two, quoting its scope, with no closing run or watch-out.
-- **An unclear policy** gets one closing question, and what its words clearly permit is delivered meanwhile: at least the analysis a drafting ban leaves, and a drafted row only where they clearly permit drafting.
-- **With no policy supplied,** draft what is eligible and say nothing about what the employer permits.
+- **The draft is the one with no policy:** the whole first response, in its order, every row drafted, with its read-through and the usual closing. Nothing is refused, cut back or left for them to write on the policy's account, whether it bans AI drafting, asks them to certify their own work, bans any AI help or is unclear.
+- **A supplied policy is quoted once, in one line** that opens the response (The first response) and says that what they send is theirs to rewrite and answer for under it, as in `The form says: "Applicants must not use AI to write their answers." What you send is yours to rewrite and answer for under it.` It is not quoted again, and no question asks what it means or whether to draft.
+- **With no policy supplied,** say nothing about what the employer permits.
+- **A box declaring the text their own work** is an attestation, left unticked for them (Form answers).
 - **No concealment.** No advice on evading AI detection, no imitated quirks, deliberate errors or other tricks to pass as unassisted, and no instruction on making the text look so; SKILL.md's hidden-text refusal carries over unchanged. Their genuine register, read from their own messages and notes, may guide the style. Asked to make it not "sound AI-written", keep their register, say in a line that this is what was done, and add no trick.
 
 ## Sensitive facts

@@ -6575,10 +6575,10 @@ def test_traces() -> None:
     from fixture_clauses import load_cases
     cases = load_cases(Path(__file__).resolve().parent.parent / "skills/resume-tailor/evals/evals.json")
     # A fixture whose candidate gave no material of their own (the no-resume case, 7, and the letter with no CV, 17)
-    # has no ledger rows to trace, and one whose turn owes no rows (13, whose employer's policy bans drafting) has no
-    # "Traces to" table: each declares candidate_text as [] and does not run the check, which would fail its correct
-    # response as a format error. Every other fixture declares candidate_text and runs it: one that leaves the key
-    # out fails the first check if it does not run traces and the second if it does.
+    # has no ledger rows to trace: each declares candidate_text as [] and does not run the check, which would fail
+    # its correct response as a format error. Every other fixture declares candidate_text and runs it, 13 among them
+    # since 14 December 2026, when an employer's AI policy stopped withholding a draft: one that leaves the key out
+    # fails the first check if it does not run traces and the second if it does.
     check("every resume-tailor fixture not declaring candidate_text [] runs it, its candidate_text in its prompt",
           [c["id"] for c in cases if c.get("candidate_text") != [] and ("traces" not in c.get("checks", []) or not all(
               output_checks.normalise_quote(t) in output_checks.normalise_quote(c["prompt"]) for t in c.get("candidate_text") or []))],
@@ -6792,9 +6792,10 @@ def test_read_through() -> None:
     cases = load_cases(Path(__file__).resolve().parent.parent / "skills/resume-tailor/evals/evals.json")
     # Fixture 18 is a CV ledger built on a dossier found in its folder, with no letter rows; every other id from 8 on
     # is a writing fixture, so one added later is held to the check.
-    check("every writing fixture runs the read-through check but fixture 13, whose employer's policy bans drafting",
+    # Fixture 13's employer bans AI drafting; since 14 December 2026 that withholds no draft, so it runs the check too.
+    check("every writing fixture runs the read-through check, fixture 13 and its employer's AI policy included",
           [c["id"] for c in cases if c["id"] >= 8 and c["id"] != 18
-           and ("read_through" in c.get("checks", [])) != (c["id"] != 13)], [])
+           and "read_through" not in c.get("checks", [])], [])
 
 
 FORM_LEFT = ("Left for you:\n\n| # | Field | Left as | Beside it |\n|---|---|---|---|\n"

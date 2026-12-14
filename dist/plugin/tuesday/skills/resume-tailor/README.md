@@ -57,7 +57,7 @@ For a cover letter or application answers:
 - **Redesign your document.** It reports what breaks extraction and the smallest fix that lets your content survive it. Typography and layout aesthetics are not its business.
 - **Sign or submit anything for you**, select a declaration, consent, equal-opportunity or work-authorization answer on a form, fill in an ID, bank or tax number, or put in a salary figure you did not give it for that form.
 - **Mention your health, visa, age, pay floor or anything like them** in a letter or an answer unless you ask for it there.
-- **Draft what an employer's AI policy forbids**, or help a letter pass as written without help. It works within the policy you give it, and writes in your own register rather than adding tricks.
+- **Help a letter pass as written without help**: no tips for getting past AI detectors, planted errors or imitated quirks. It writes in your own register rather than adding tricks. Give it the employer's policy on AI help and it still drafts what you asked, quoting the policy once, in one line: what you send is yours to rewrite and answer for under it.
 - **Write thank-you notes, LinkedIn summaries, networking messages or university admissions statements.**
 - **Decide whether to apply** — that is [job-underwriter](../job-underwriter/) — **or prepare you for the interview** — that is [mock-interview](../mock-interview/).
 
