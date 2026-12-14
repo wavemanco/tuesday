@@ -159,9 +159,9 @@ the employer is presumed to value. A clause in it about what they did takes the
 form Lines about the candidate gives, or is left out. Where nothing overlaps, the row is a slot,
 "(fill in: what draws you to this employer)", still `proposed`, and cannot be
 approved until they fill it. The row holds no question: the closing block asks
-which reason is theirs, and the upgrade menu says what one real detail, such as a
-product of theirs they have used, if any, or a person they met there, if anyone,
-would add. Where they pick one reason
+which reason is theirs, and the upgrade menu says what one real detail, such as one
+of the employer's products they have used, if any, or a person they met there, if
+anyone, would add. Where they pick one reason
 of several, that reason alone, its words unchanged, takes the row's place,
 `approved`, as a reason confirmed as written is (`references/edit-ledger.md`,
 "Recording approval"); any rewording of it is `pending your approval`.

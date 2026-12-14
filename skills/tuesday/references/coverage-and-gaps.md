@@ -225,8 +225,8 @@ Carried in every delivery, not only when something was refused. It holds:
 ```text
 Not written, and why:
 
-- "Programme management experience" — your resume shows neither the title nor the
-  work, and the JD makes it a must-have. Adjacent work is in E1 and E3; the gap is
+- "Programme management experience" — your resume shows no programme-manager
+  title, and the JD makes it a must-have. Adjacent work is in E1 and E3; the gap is
   named in the coverage map rather than papered over.
 - "Owned the grants pipeline" — your resume shows "Ran the small-grants round for
   three years"; owning a pipeline is a different job, not shown in it, and an
