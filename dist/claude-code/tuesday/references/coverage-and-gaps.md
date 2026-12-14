@@ -19,12 +19,15 @@ an interview holding a document they cannot defend.
 
 **A gap is said of their material.** A resume that does not show something is not
 the candidate saying they lack it. That they have not done something, have not
-used it or lack it is written as theirs only where a sentence of theirs says so,
-and no wider than that sentence; otherwise it is said of their material, in every
-part of the response: a coverage-map cell, a recall prompt, a named absence, the
-prohibited-claims list, a note on a row, the opening. "You have never written a
-funding strategy" states what they never said; "your resume shows no funding
-strategy" states what anyone can check against it.
+used it, lack it, or did or used only what their material names is written as
+theirs only where a sentence of theirs says so, and no wider than that sentence;
+otherwise it is said of their material, in every part of the response, such as a
+coverage-map cell, a recall prompt, a named absence, the prohibited-claims list,
+a note on a row or the opening. "Only", "just", "none", "no experience", "your
+only …" and "X, not Y" state the same lack as "never". "You have never written a
+funding strategy" and "you used a spreadsheet, not a grants system" state what
+they never said; "your resume shows no funding strategy" and "your resume shows
+the spreadsheet and no grants system" state what anyone can check against it.
 
 ## The coverage map
 
@@ -36,7 +39,7 @@ Boilerplate ("self-starter", "fast-paced environment") is not material.
 | # | Requirement | Priority | Status | Where it lands | Provenance |
 |---|---|---|---|---|---|
 
-`status` is one of exactly three values, one token per cell — no parenthetical, no slash, no qualifying clause. `surfaced_by_edit (partial — see G2)` and `not_evidenced (adjacent work exists)` are not statuses; they are a status plus the nuance that belongs in the *Where it lands* column, where it can be read without breaking anything that parses the status.
+`status` is one of exactly three values, one token per cell — no parenthetical, no slash, no qualifying clause. `not_evidenced (partial — see C2)` and `not_evidenced (adjacent work exists)` are not statuses; they are a status plus the nuance that belongs in the *Where it lands* column, where it can be read without breaking anything that parses the status.
 
 `Provenance` labels the requirement, and only the requirement: one label for
 where that requirement came from. The evidence in *Where it lands* takes no
@@ -60,7 +63,7 @@ Three disciplines:
 
 - **`already_evidenced` is a claim about the reader, not the writer.** The test is whether someone who has never met the candidate would find the requirement satisfied on one read — not whether the candidate knows it is true.
 - **Never mark a requirement `surfaced_by_edit` on the strength of a plan to write the row.** The row exists first; the map points at it. A `proposed` row does not move a status: until the candidate confirms its lead, the requirement keeps the status it had, and *Where it lands* names the row as an unconfirmed lead.
-- **A status reads the whole requirement as stated, every part of it and no more.** Where the response says anywhere, in a *Where it lands* cell, a note, a recall prompt, a named absence or the prohibited-claims list, that the material does not show the requirement or a part of it, the status is never `already_evidenced`. It is `surfaced_by_edit` only where a ledger row restores that part and *Where it lands* names the row; otherwise it is `not_evidenced`. A partial match is `not_evidenced`, never `surfaced_by_edit` with "partial" in *Where it lands*: that cell names what the material does show and the recovery move, and no tally or summary calls the requirement covered. The fix is the status, never the sentence that names the limit. For Halima, "running funding rounds and reporting their outcomes to a board" is not `surfaced_by_edit` on E1, which restores the round while nothing of theirs shows a board: it is `not_evidenced`, its *Where it lands* reading "E1 shows the round; reporting to a board is not shown in your material. Recall prompt C2".
+- **A status reads the whole requirement its Requirement cell states, every part of it and no more.** A part is the work itself, its scope, or a qualifier the cell quotes ("end to end", "to a board"); keeping their own word in place of the posting's, where their sentence shows that work, leaves no part missing. The status is `already_evidenced` only where the resume as written shows every part, and `surfaced_by_edit` only where each part the resume as written does not show is restored by a ledger row from their material, each such row named in *Where it lands*. Otherwise it is `not_evidenced`, a partial match included, never `surfaced_by_edit` with "partial" in *Where it lands*: that cell names what their material does show and the recovery move, and no tally or summary calls the requirement covered. Where the response says anywhere, in a cell, a note, a recall prompt, a named absence or the prohibited-claims list, that their material does not show a part, the fix is the status, never the sentence that names the limit; a claim that list refuses because it is wider than the requirement, as "Owned the grants pipeline" is against running a round, leaves the status as the material sets it. For Halima, "running funding rounds and reporting their outcomes to a board" is not `surfaced_by_edit` on E1, which restores the round while nothing of theirs shows a board: it is `not_evidenced`, its *Where it lands* reading "E1 shows the round; reporting to a board is not shown in your material. Recall prompt C2". Two rows serve as well, running funding rounds `surfaced_by_edit` on E1 and reporting their outcomes to a board `not_evidenced`, each with its own Requirement cell (`output-discipline.md` rule 2); a qualifier stays in the row of what it qualifies.
 
 **Without a posting**, the requirements are what postings for roles of the named
 kind usually ask: every row's Provenance cell is the one label `[generic]`, with
@@ -72,7 +75,7 @@ at larger funders before they have a posting:
 
 | # | Requirement | Priority | Status | Where it lands | Provenance |
 |---|---|---|---|---|---|
-| R1 | Running a funding round end to end, as these roles usually ask | must-have | `surfaced_by_edit` | E1, which restores the round's stages and its three years | `[generic]` |
+| R1 | Running a funding round end to end, as these roles usually ask | must-have | `surfaced_by_edit` | E1, which restores the round's stages and its three years, and E4, the end-of-grant reports | `[generic]` |
 | R2 | Programme management experience, as these roles usually ask | must-have | `not_evidenced` | Recall prompt C1 | `[generic]` |
 
 E1's evidence is `[grounded]`, and E1's own Provenance cell says so; R1's cell
@@ -94,18 +97,21 @@ either, and the prohibited-claims list names no requirement of the posting,
 since nothing of theirs has been seen to fall short of it: it holds only what
 this skill would not write from what they said.
 
-With no resume or background, no detail of their past has been seen, so any of
-it may not exist. A slot's own words, what a line must show, and every ask for
-what would sharpen the draft, in the upgrade menu or a question, presuppose
-nothing: each names only the kind of detail, with "if any" where it may not
-exist, and never makes what the posting names (its work, its tools, its figures)
-theirs. What a line must show is said of the line, never of their past, and a
+With no resume or background, no detail of their past has been seen. A slot's
+own words, what a line must show, and every ask for what would sharpen the draft,
+in the upgrade menu or a question, presuppose nothing: each names only the kind
+of detail, never makes what the posting names (its work, its tools, its accounts,
+its targets, its figures) theirs, and carries "if any" where it names something
+that may not exist, such as a thing the posting names; a slot for a title or
+dates needs none. What a line must show is said of the line, never of their past:
+"the round you ran and its stages" is said of their past; "which funding round
+the line names, if any, its stages and for how long" is said of the line. A
 general note that a slot may not apply does not replace the "if any" inside it.
 For the Tollmere Trust's posting (`cover-letter-and-answers.md`, A worked
 letter), "(fill in: what you did with your assessors)" presupposes assessors and
 an upgrade-menu line asking for "your grant-round figures" presupposes a round;
-"(fill in: the assessors you worked with, if any)" and "your resume, or a few
-lines about your work" presuppose nothing.
+"(fill in: for R2, what you did yourself, if anything)" and "your resume, or a
+few lines about your work" presuppose nothing.
 
 ## Recovery per gap
 
@@ -195,7 +201,7 @@ quotes *their answer*, verbatim, not the extraction.
 
 - **Provenance.** A typed answer is `user_confirmed_text` and carries `[grounded]`. A voice answer or pasted transcript carries `[inferred]`, derived from the transcript, until the card is confirmed: `user_confirmed_voice` counts only once its extracted facts are.
 - **Status** `pending your approval`. Each item under *Missing for a resume line* is a slot in the Proposed line, written in words in parentheses, "(fill in: how many, and for whom)", never in square brackets and never filled by the skill; a row holding an open slot cannot be approved or finalized until the candidate fills it; where they say they cannot, the same line without that detail takes its place as a new row, `pending your approval` (`references/edit-ledger.md`, "Recording approval").
-- **The coverage map** points at the new row (`surfaced_by_edit`), with *Where it lands* saying the card is unconfirmed.
+- **The coverage map** points at the new row: `surfaced_by_edit` where the row shows every part of the requirement, and otherwise `not_evidenced`, as where a part sits only in an open slot; either way *Where it lands* names the row and says the card is unconfirmed (The coverage map).
 - **The card's question**, "Right, or should I correct something?", is asked once, in the closing block, tagged to the row it checks, and counts toward the three-question budget; the card and the row carry none.
 
 One reply confirms the card and approves or corrects the row; a correction
@@ -206,7 +212,7 @@ the prohibited-claims list.
 
 Carried in every delivery, not only when something was refused. It holds:
 
-- **Claims the JD invites that the evidence cannot support** (with no posting, claims roles of the named kind invite; with no resume or background, none, since nothing of theirs has been seen to fall short: the list then holds only what this skill would not write from what they said) — the ones a less careful tool would have written. Naming them is what makes the refusal visible; otherwise the candidate cannot tell the difference between a skill that found nothing to inflate and a skill that inflated nothing. A reason that says what they lack says it of their material, unless a sentence of theirs states the lack (A gap is said of their material, above).
+- **Claims the JD invites that the evidence cannot support** (with no posting, claims roles of the named kind invite; with no resume or background, none, since nothing of theirs has been seen to fall short: the list then holds only what this skill would not write from what they said) — the ones a less careful tool would have written. Naming them is what makes the refusal visible; otherwise the candidate cannot tell the difference between a skill that found nothing to inflate and a skill that inflated nothing. A reason that says what they lack says it of their material, unless a sentence of theirs states the lack (A gap is said of their material, above). An entry that refuses a requirement as the coverage map states it, or a part of one, leaves that requirement `not_evidenced`; one that refuses a claim wider than the requirement does not move its status (The coverage map).
 - **Rejected rows**, a declined `proposed` lead among them, with the candidate's reason, so no later turn re-derives them. A `pending your approval` row rejected only for its phrasing is listed by its rejected wording, not as a claim refused: its fact still stands, and one re-wording of it may follow (`references/edit-ledger.md`, "Recording approval"). A declined lead is never proposed again in any wording.
 - **A dossier's `evidence_state.rejected_inferences`**, where one is present — inferences the underwriter already tested and the candidate already corrected.
 - **Anything an answered recall prompt failed to confirm.** A prompt that came back "I don't think I ever did that" closes the requirement; it does not soften it.
@@ -222,11 +228,13 @@ Not written, and why:
 - "Programme management experience" — your resume shows neither the title nor the
   work, and the JD makes it a must-have. Adjacent work is in E1 and E3; the gap is
   named in the coverage map rather than papered over.
-- "Owned the grants pipeline" — you ran one round of it. Owning a pipeline is a
-  different job and an interviewer will know within one question.
+- "Owned the grants pipeline" — your resume shows "Ran the small-grants round for
+  three years"; owning a pipeline is a different job, not shown in it, and an
+  interviewer will know within one question.
 - "Partnered with community groups" — the posting's word is "partner"; yours is
-  "coordinated". You administered their awards, and the word change would move
-  which side of the table you sat on.
+  "coordinated" ("Coordinated our assessors, the applicant groups, and the finance
+  team on award payments"), and the word change would move which side of the table
+  you sat on.
 ```
 
 That last entry matters more than it looks. It is a single word, it is the

@@ -101,6 +101,10 @@ Four things this ledger is doing, and one it is refusing:
 - **E4 changes nothing but position**, and its trace cell still quotes the line in full. A reorder is the row most tempting to annotate instead of quote — "same line, moved up" says everything a writer needs and nothing a reader can check. This example carried exactly that shorthand until a clean-room run caught the skill copying it. A reorder row with an empty proposed line is normal and is not a filler row: order is a real edit — `machine-readers.md` says why position may matter, and that the case for it is partly inference.
 - **What is not here:** no row proposes "programme management experience", "pipeline ownership", or "outcome measurement" — the three things this JD most wants and this resume cannot support. They belong in the coverage map as `not_evidenced` with a recall prompt, and in the prohibited-claims list. A ledger's quality is partly visible in what it declined to write.
 
+A note under a row says what the row keeps, changes or leaves out, and what their
+material does not show; never that they did not do something, lack it or did only
+what the row names (`coverage-and-gaps.md`, "A gap is said of their material").
+
 ## The draft resume and the clean copy
 
 The draft is one more proposed block (`reframing-audit.md`, "A read-through is

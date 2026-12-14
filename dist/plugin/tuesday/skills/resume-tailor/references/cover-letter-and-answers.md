@@ -103,7 +103,7 @@ Deliver it in this order:
 4. **What the posting asks for:** its stated priorities, ranked and numbered R1, R2…, each met (naming its row) only where that row's quoted sentence shows it at the posting's scope, and otherwise not met (its limit, in the form "Lines about the candidate" gives, naming any row that bears on part of it). A priority that is itself a fact Sensitive facts keeps out, or a yes-or-no a form would ask (right to work, sponsorship, a record check), is listed as theirs to answer where the form asks: neither met nor not met, with no recall prompt and no question. Never a keyword list. With no posting, "What roles like this usually ask for", each `[generic]`.
 5. **What I did not write:** the prohibited-claims list (What I did not write).
 6. **The opening,** opened by `proposed`, since which line leads is theirs to settle: what the first paragraph leads with, and why. It is the most-rewritten sentence of a letter and the one most likely to assert enthusiasm as fact; the draft's asserts none. Left out for a form.
-7. **Where this letter is weak:** the paragraphs a sceptical reader would push on, and each priority the inventory cannot meet, with a recall prompt carrying examples specific to this posting of experience that may count, where a recall could close it, or else a named absence, in a limit's form (Lines about the candidate) and never as that section's "You have never …", and what closing it would take (`references/coverage-and-gaps.md`, "Recovery per gap"). An example is a kind of work, never a line about them. Nothing pre-fills a gap, and no hedged line gestures at one.
+7. **Where this letter is weak:** the paragraphs a sceptical reader would push on, and each priority the inventory cannot meet, with a recall prompt carrying examples specific to this posting of experience that may count, where a recall could close it, or else a named absence, in a limit's form (Lines about the candidate), and what closing it would take (`references/coverage-and-gaps.md`, "Recovery per gap"). An example is a kind of work, never a line about them. Nothing pre-fills a gap, and no hedged line gestures at one.
 8. **Length and what was cut:** the limit kept, or the one-page assumption stated, and what was left out and why. A shorter honest letter beats a longer one built on adjectives.
 9. **The upgrade menu:** each missing input and the rows it would confirm, replace or fill, such as the `[generic]` rows a posting would sharpen, the slots a CV would fill and the proposed reason one real detail would replace.
 10. **At most three questions** in all, in this order: a missing posting, CV or form's questions; an unclear AI policy (The employer's AI policy); which proposed reason is theirs; recall prompts, the highest-priority gap first. Each is tagged to its row. No row holds a question, and a `proposed` row or a slot carries no question mark. A question that does not fit waits for a later turn, and the upgrade menu still names what its answer would fill.
@@ -160,7 +160,8 @@ form Lines about the candidate gives, or is left out. Where nothing overlaps, th
 "(fill in: what draws you to this employer)", still `proposed`, and cannot be
 approved until they fill it. The row holds no question: the closing block asks
 which reason is theirs, and the upgrade menu says what one real detail, such as a
-product they used or a person they met there, would add. Where they pick one reason
+product of theirs they have used, if any, or a person they met there, if anyone,
+would add. Where they pick one reason
 of several, that reason alone, its words unchanged, takes the row's place,
 `approved`, as a reason confirmed as written is (`references/edit-ledger.md`,
 "Recording approval"); any rewording of it is `pending your approval`.
@@ -394,8 +395,9 @@ to overlap, the why-this-employer row is a slot.
 No line of this skeleton says the candidate did anything. L2 to L4 each hold a
 slot and cannot be approved until it is filled; one closing question asks for the
 CV or notes, and the upgrade menu names the slots they would fill. Like each
-slot, the question and every ask in the menu presuppose nothing
-(`references/coverage-and-gaps.md`, "Without a resume or background").
+slot, what a line meeting a priority would have to show, the question and every
+ask in the menu presuppose nothing (`references/coverage-and-gaps.md`, "Without a
+resume or background").
 
 With no CV, nothing of theirs has been seen to fall short, so no priority is
 marked met or not met: "What the posting asks for" gives each with what a line

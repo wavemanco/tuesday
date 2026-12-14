@@ -45,6 +45,7 @@ Copy this list and check the response against it. Each item points to its rule a
 7. Watch-out line last in the message, exact, never in the resume or its draft (rule 7)
 8. Sibling named at most sibling_mentions times (rule 5)
 9. No posting, first response: assumption line first; no text before or between file reads (Step 0)
+10. Every map status agrees with each limit the response names for it (coverage-and-gaps.md, The coverage map)
 ```
 
 ## Workflow
