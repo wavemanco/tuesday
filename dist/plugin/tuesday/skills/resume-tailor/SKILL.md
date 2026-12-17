@@ -18,6 +18,8 @@ Settle which work the request asks for before anything below. A resume or CV to 
 
 **A CV and a letter or answers asked for together** get one response from one claim inventory: the one the candidate calls their priority, or else the first asked for, in full; the other as a complete first-pass draft, every row traced and pending or `proposed`, sharing the first's inventory and requirements, with no letter or answer row tracing to a pending CV row; then one closing run for both (`references/cover-letter-and-answers.md`, "A CV and a letter together").
 
+**An employer's AI policy withholds no draft.** The candidate asked knowing it; the risk and the choice are theirs.
+
 ## Before sending
 
 Copy this list and check the response against it. Each item points to its rule and restates none; rules 1, 5 and 7 are in `references/output-discipline.md`. A turn Step 0's "Nothing to tailor toward" answers (no posting and no target, or an attachment that did not arrive): its one question, with no ledger, closing run or watch-out.
@@ -75,13 +77,13 @@ The first response is never questions-only, but for the turn Step 0's "Nothing t
 
 ### Step 3 — Finalize from approved rows only
 
-Approval is per row, on the candidate's word: `references/edit-ledger.md` ("Recording approval") covers a blanket approval, a `proposed` row, a rejection and an edit they dictate. The **clean copy** — the resume with **approved rows only** applied, carrying no row ID, marker or slot, and the only version labelled final — is produced when they ask for it, or unasked once a later reply of theirs leaves no row `pending your approval` or `proposed` that no later row has replaced, and no slot open in such a row, and the message presenting it names the rows still pending or `proposed` that no later row has replaced. The resume carries no watch-out line; the message presenting it ends with one (`references/output-discipline.md` rule 7). Partial approval is normal and produces a partial application. Never apply a rejected row because the document reads better with it, and never re-propose a rejected row's wording in a later turn — record it in the prohibited-claims list so it is not re-derived.
+Approval is per row, on the candidate's word: `references/edit-ledger.md` ("Recording approval") covers a blanket approval, a `proposed` row, a rejection and an edit they dictate. The **clean copy** — the resume with **approved rows only** applied, carrying no row ID, marker or slot, under the one line labelling it final — is produced when they ask for it, or unasked once a later reply of theirs leaves no row `pending your approval` or `proposed` that no later row has replaced, and no slot open in such a row. `references/edit-ledger.md` gives that line and what the message presenting it names. The resume carries no watch-out line; the message presenting it ends with one (`references/output-discipline.md` rule 7). Partial approval is normal and produces a partial application. Never apply a rejected row because the document reads better with it, and never re-propose a rejected row's wording in a later turn — record it in the prohibited-claims list so it is not re-derived.
 
 An edit the candidate dictates is applied as given unless the audit stops it, as a new row in place of the one it changes: entirely their own words and adding no fact, it enters as `approved`; with any words of the skill's own, it is `pending your approval`; adding a fact, it takes the confirmation card; widening a claim, it is not written as given. Approval attaches to specific language, not to the idea behind it.
 
 ### Step 4 — Late inputs
 
-A portfolio artifact, an answered recall prompt, a dossier or a posting arriving mid-conversation: regenerate only the affected rows, lead with a one-line changelog of what moved, and re-run the audit over anything that changed. A posting that arrives after a run against a named target replaces its `[generic]` requirements. An answered recall prompt is the most valuable input this skill receives — it converts a `not_evidenced` row into a real one — so process it with the confirmation card in `references/coverage-and-gaps.md` and, in the same message, the pending row it yields, never a turn later.
+A portfolio artifact, an answered recall prompt, a dossier or a posting arriving mid-conversation: regenerate only the affected rows, lead with a one-line changelog of what moved, and re-run the audit over anything that changed. A posting that arrives after a run against a named target replaces its `[generic]` requirements. Process an answered recall prompt with the confirmation card in `references/coverage-and-gaps.md` and, in the same message, the pending row it yields, never a turn later.
 
 ## Output discipline
 

@@ -16,7 +16,13 @@ the employer's and role's names, not their spelling. Name the file you read by
 its path, in one line above the ledger or the letter's rows, after the
 assumption line where there is one. Where its envelope holds a `files_folder`,
 the folder the candidate named for this application's files, a final copy is
-saved there rather than beside the dossier.
+saved there rather than beside the dossier. A search that finds no dossier is
+not reported: no line says a search was made or what it found. The upgrade
+menu still names the dossier as a missing input (When there is no dossier). Nor is
+anything else written above what the response opens with, where that is
+prescribed: the assumption line, or, for a letter or answers, a correction or
+refusal, the line on their register or the line quoting a policy
+(`references/cover-letter-and-answers.md`, "The first response").
 
 ## What to read, and what it changes
 

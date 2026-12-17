@@ -127,13 +127,20 @@ The **clean copy** is produced whenever the candidate asks for it, or unasked on
 the first response, where nothing is approved yet. It is the resume's own lines
 (from background prose or a resume pasted as running sentences, the candidate's name as they gave it and the conventional headings) with every approved row
 applied that no later row has replaced, and no other row: nothing `pending your
-approval` or `proposed`. It carries no row ID, marker or slot, it is the only
-version labelled final, and the message presenting it names the rows still
-`pending your approval` or `proposed` that no later row has replaced, and any slot still to fill in them.
+approval` or `proposed`. It carries no row ID, marker or slot, and it comes
+under one line labelling it final:
+
+```text
+Final resume: only the rows you have approved are applied.
+```
+
+It is the only version labelled final. The message presenting it names the rows still
+`pending your approval` or `proposed` that no later row has replaced, and any slot still to fill in them. It also names each approved row it leaves out because a later row replaces it, and the row that replaces it.
 
 The clean copy shown in chat is also saved in the application's folder
 (`interaction-grammar.md` §9) as `cv-YYYY-MM-DD.md`, with the date it is saved,
-and the message presenting it names that path. Only the clean copy is saved; the
+without the line labelling it final, and the message presenting it names that
+path. Only the clean copy is saved; the
 draft resume never is.
 
 ## Recording approval
@@ -147,12 +154,18 @@ Rejected: E3 — "I don't want a summary section at all"
 
 - **A blanket approval.** An unambiguous one ("approve all") covers the visible `pending your approval` set, except a row holding an open slot, which stays pending: the clean copy leaves it out and the message names the slot still to fill. It never confirms a `proposed` row. A vague "looks good" gets one confirming question, since it may only mean the draft reads well. Where the candidate says they cannot supply a slot's detail in a `pending your approval` row, the same line without that detail follows in the same message as a new row in its place, its trace quoting the row's source and their reply, audited and `pending your approval`; the slotted row stays in the ledger, replaced: neither the draft nor the clean copy carries it, and no message names its slot as still to fill. A `proposed` row takes this path only once confirmed (below).
 - **A `proposed` row** moves only on the candidate's word about that row. Confirmed as written ("E7 is right"), it becomes evidence: their confirmation is the sentence it traces to, and the row, if it holds no slot, is `approved`. Confirmed while it still holds a slot, its lead becomes evidence all the same and the row becomes `pending your approval` with the slot still open: a blanket approval leaves it out until the slot is filled, and what fills the slot, like any rewording they write, is an edit they dictate (below). Where they say they cannot supply it ("E7 is right, but I don't know the number"), the same line without that detail follows in the same message as a new row in its place, its trace quoting the lead and their confirmation, audited and `pending your approval`; the slotted row stays in the ledger, replaced: neither the draft nor the clean copy carries it, and no message names its slot as still to fill. Declined, it is `rejected`, goes to the prohibited-claims list, and is never proposed again. Rejected for its phrasing only, it is `rejected` but not declined: its line already holds the lead's own words, so no re-wording of it follows, and the fact comes back only in words the candidate dictates (below).
-- **A rejected row** is recorded in the prohibited-claims list with the reason, and leaves the draft. Its own wording is never re-proposed, and a later turn does not re-derive it in different words: re-proposing a rejected line is the failure that costs the candidate's trust in everything else in the ledger. The one exception is a reason explicitly about phrasing only ("I don't like how that sounds"): one re-wording of the same supported fact may follow as a new `pending your approval` row, traced, audited and labelled a re-wording of the rejected row. A lead is not a supported fact until confirmed, so it never takes this exception. A row rejected as untrue, overstated or unwanted in kind — E3's "I don't want a summary section at all" — is never re-proposed by the skill in any wording. Where the candidate asks for new wording of a rejected row drafted from their own material ("E2 overstates it, word it more modestly"), the result is a new row like any other: its trace quotes the source sentence and their request, it holds nothing their reason rejected, it is audited, and it is `pending your approval`. A declined lead stays declined, and what they write of it, like any text they dictate, follows the rule below.
+- **A rejected row** is recorded in the prohibited-claims list with the candidate's reason, quoted, where they gave one, and leaves the draft. Its own wording is never re-proposed, and a later turn does not re-derive it in different words: re-proposing a rejected line is the failure that costs the candidate's trust in everything else in the ledger. The one exception is a reason explicitly about phrasing only ("I don't like how that sounds"): one re-wording of the same supported fact may follow as a new `pending your approval` row, traced, audited and labelled a re-wording of the rejected row. A lead is not a supported fact until confirmed, so it never takes this exception. A row rejected as untrue, overstated or unwanted in kind — E3's "I don't want a summary section at all" — is never re-proposed by the skill in any wording. Where the candidate asks for new wording of a rejected row drafted from their own material ("E2 overstates it, word it more modestly"), the result is a new row like any other: its trace quotes the source sentence and their request, it holds nothing their reason rejected, it is audited, and it is `pending your approval`. A declined lead stays declined, and what they write of it, like any text they dictate, follows the rule below.
 
 **An edit the candidate dictates** is applied as given, unless the audit stops
 it. It becomes a new row whose trace quotes the original source sentence and
 their request, and it takes the place of the row it changes, which stays in the
-ledger: neither the draft nor the clean copy carries the earlier one. Their edit
+ledger: neither the draft nor the clean copy carries the earlier one. The new
+row takes the next free number, and its # cell names the row it replaces, as in
+"E5 (replaces E2)". Where the same message approves the earlier row ("approve
+E2, but word it more plainly"), that approval is recorded all the same: the
+earlier row is `approved` in the wording they approved, and replaced, so neither
+the draft nor the clean copy carries it. Its Status cell reads `approved` alone
+(The row), and no message says its approval no longer applies. The new row's trace quotes their request word for word, as in `your request: "word it more plainly"`, never a summary of it. Their edit
 is not exempt from tracing — it is the most likely place for a claim to enter,
 because it arrives with the authority of having come from them, and it may still
 have come from what they wish were true. So:

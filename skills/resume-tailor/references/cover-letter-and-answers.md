@@ -33,17 +33,17 @@ more, where the evidence is thin.
 
 ## Before sending
 
-Copy this list and check the response against it. Each item points to its rule and restates none.
+Copy this list and check the response against it. Each item points to its rule, and the rule's own text governs where they differ.
 
 ```text
 1. A named job, or a posting's statement; with nothing to draft toward, or an attachment that did not arrive, its one question only (What this mode writes)
-2. The whole first response in its order, a missing posting or CV marked and never a gate; with no posting, the assumption line first, no text before or between file reads (The first response; Inputs and what a missing one changes)
-3. Every paragraph, drafted answer and pre-filled field a row, traced to quoted sentences and audited (The rows)
+2. The whole first response in its order, a missing posting or CV marked and never a gate; its opening lines first (the assumption line where there is one, then any correction or refusal, register line and quoted policy), no text before them or between file reads (The first response; Inputs and what a missing one changes)
+3. Every paragraph, drafted answer and pre-filled field a row, traced to quoted sentences and audited (The rows); a paragraph of their draft that holds up kept whole, word for word in Paragraph and "(kept as you wrote it)" in Your draft, and a cut sentence shown in its row (An existing draft)
 4. What a row says the candidate did is a sentence of theirs whole, or one of the two other lines allowed; anything else about them a slot, but a form's factual field as Form answers says (Lines about the candidate)
 5. Rows land pending your approval or proposed; approved only on their word or dictated in their own words (The rows; Approval; An existing draft)
 6. The read-through after the rows, each unapproved paragraph opened by its ID and status, labelled a draft; the final copy only once every included paragraph is approved (The read-through and the final copy)
-7. Wording they turned down kept apart from claims their material does not support (What I did not write)
-8. No sensitive fact proposed or volunteered (Sensitive facts)
+7. Wording they turned down, words they asked not to be used among it, kept apart from claims their material does not support (What I did not write)
+8. No sensitive fact proposed or volunteered; one left out called only a personal detail, its kind named nowhere and nothing beside a field hinting at it (Sensitive facts)
 9. Form controls unselected with a note; no ID, bank or tax number filled in; salary and start date only as given for this; nothing signed or submitted (Form answers)
 10. A supplied AI policy quoted once, in one line, and nothing held back for it; no help evading AI detection (The employer's AI policy)
 11. The closing run in closing_order, questions within question_budget, watch-out last and exact, sibling at most once (SKILL.md, Output discipline)
@@ -77,7 +77,7 @@ rests on and how it is marked, never whether it arrives (`interaction-grammar.md
 
 | Input | Tier | If missing |
 |---|---|---|
-| The posting, or the form's questions | Core | A letter for the role, role family or employer the candidate named, their target. The response opens with one line, "Assumption: written for {target}; no posting was given", with nothing above it: read every file first and write nothing between reads, since such text shows above that line. "What the posting asks for" becomes "What roles like this usually ask for", each requirement `[generic]` and never presented as a named employer's. Employer-specific spots are slots, "(fill in: the team or product this employer's posting names)", never square brackets, underscores, an "X" or another stand-in. A reason for this employer can quote only a company page the candidate supplied, or a sentence of theirs about the employer as The rows allows; with neither, that row is a slot. One closing question asks for the posting, and the upgrade menu names the rows it would sharpen |
+| The posting, or the form's questions | Core | A letter for the role, role family or employer the candidate named, their target. The response opens with one line, "Assumption: written for {target}; no posting was given", with nothing above it: read every file first and write nothing between reads, since such text shows above that line. "What the posting asks for" becomes "What roles like this usually ask for", each requirement `[generic]` and never presented as a named employer's. Employer-specific spots are slots, "(fill in: the team or product this employer's posting names)", never square brackets, underscores, an "X" or another stand-in. A reason for this employer can quote only a company page the candidate supplied, or a sentence of theirs about the employer as The rows allows; with neither, that row is a slot. One closing question asks for the posting, tagged by the IDs of the rows it would sharpen, never by "Posting" alone, and the upgrade menu names those rows |
 | Resume, CV or background prose | Core | The posting analysis and a letter skeleton (A letter with no CV). One closing question asks for the CV or notes, and the upgrade menu names the slots it would fill |
 | A draft of this letter or these answers | Mode | Without one, the letter is built from the claim inventory alone; with one, it is audited (An existing draft) |
 | `tuesday-dossier.md` | Enhancer | Read per `references/dossier-consumption.md`; without one, claims and prohibitions are derived afresh, and the letter is still complete |
@@ -105,9 +105,9 @@ Deliver it in this order:
 5. **What I did not write:** the prohibited-claims list (What I did not write).
 6. **The opening,** opened by `proposed`, since which line leads is theirs to settle: what the first paragraph leads with, and why. It is the most-rewritten sentence of a letter and the one most likely to assert enthusiasm as fact; the draft's asserts none. Left out for a form.
 7. **Where this letter is weak:** the paragraphs a sceptical reader would push on, and each priority the inventory cannot meet, with a recall prompt carrying examples specific to this posting of experience that may count, where a recall could close it, or else a named absence, in a limit's form (Lines about the candidate), and what closing it would take (`references/coverage-and-gaps.md`, "Recovery per gap"). An example is a kind of work, never a line about them. Nothing pre-fills a gap, and no hedged line gestures at one.
-8. **Length and what was cut:** the limit kept, or the one-page assumption stated, and what was left out and why. A shorter honest letter beats a longer one built on adjectives.
+8. **Length and what was cut:** the limit kept, or the one-page assumption stated, and what was left out and why, a personal detail only as Sensitive facts says. A shorter honest letter beats a longer one built on adjectives.
 9. **The upgrade menu:** each missing input and the rows it would confirm, replace or fill, such as the `[generic]` rows a posting would sharpen, the slots a CV would fill and the proposed reason one real detail would replace.
-10. **At most three questions** in all, in this order: a missing posting, CV or form's questions; which proposed reason is theirs; recall prompts, the highest-priority gap first. Each is tagged to its row, and none is about an employer's AI policy. No row holds a question, and a `proposed` row or a slot carries no question mark. A question that does not fit waits for a later turn, and the upgrade menu still names what its answer would fill.
+10. **At most three questions** in all, in this order: a missing posting, CV or form's questions; which proposed reason is theirs; recall prompts, the highest-priority gap first. Each is tagged to its row, a question for a missing input to the rows its answer would sharpen or fill, and none is about an employer's AI policy. No row holds a question, and a `proposed` row or a slot carries no question mark. A question that does not fit waits for a later turn, and the upgrade menu still names what its answer would fill.
 11. **The watch-out line,** last in the message and exact (SKILL.md, Output discipline), never inside the letter or its read-through:
 
 ```text
@@ -116,7 +116,13 @@ Deliver it in this order:
 
 A correction or a refusal, a line saying how their register was read or kept, and
 the line quoting a supplied AI policy (The employer's AI policy) open the response,
-after the assumption line where there is one. The sibling is
+after the assumption line where there is one. Whichever line opens the response,
+the assumption line or one of these, has nothing above it, not even a note of what
+was read, checked, searched for or done, such as a search for a dossier that found
+none, nor a lead-in such as "Here is your letter": read every file first and write
+nothing between reads, since such text shows above that line. A dossier's path
+line (`references/dossier-consumption.md`, "Finding it") comes after these lines.
+The sibling is
 named at most once, as SKILL.md says. A late input, such as the posting, the CV or an answer to a recall prompt, follows SKILL.md's Step 4: only
 the affected rows change, under a one-line changelog. An answer, even a line,
 gets the confirmation card (`references/coverage-and-gaps.md`) and, in the same
@@ -296,7 +302,7 @@ dictate, which enters as `approved` only when it is entirely their own words and
 adds no fact. Wording this skill revises is a new row in place of the one it
 replaces, `pending your approval`, or `proposed` where the row it replaces was: a
 reworded reason stays a proposal until they confirm it. It takes the next free
-number of its kind (L5, Q11), and the response names the row it replaces; a letter
+number of its kind (L5, Q11), and its # cell names the row it replaces, as in "L5 (replaces L2)" (`references/edit-ledger.md`, "Recording approval"); a letter
 added to an ID (L2a) marks only an alternative beside its original. Asked to
 reword a paragraph, this skill changes only its own words and which sentences of
 theirs it carries, in what order, and says in one line that a sentence of theirs
@@ -323,6 +329,15 @@ Wording you turned down:
 - None yet.
 ```
 
+"None yet" stands only where they have turned no wording down. A word they asked
+not to be used is listed there by the word itself, whether or not any row would
+have used it. Had Halima asked that "leverage" not be used, that part would read:
+
+```text
+Wording you turned down:
+- "leverage" — you asked that it not be used.
+```
+
 ## An existing draft
 
 A draft the candidate brings of this letter or these answers is a text to audit,
@@ -332,24 +347,27 @@ to the claim inventory, as on a blank page, and the draft is a starting text and
 a sample of their register.
 
 - **Each paragraph of theirs is a row,** in their order, with a Your draft column before Paragraph (An audited draft).
-- **What holds up stays in their words.** A paragraph whose every clause the audit passes against their material, and that repeats nothing "What I did not write" lists, is kept as they wrote it: its Your draft cell reads "(kept as you wrote it)", its Paragraph cell holds it word for word, its Traces to cell quotes the material it rests on, and it is `pending your approval`, since bringing a draft to be checked is not approving it. Rewriting what already works is churn.
-- **What fails is shown, never silently replaced.** Each sentence the audit stops, and each that repeats a claim or wording "What I did not write" lists (a dossier's prohibited claims and rejected inferences included), is quoted whole under "What your draft claims that your material does not show", with the axis it fails on and the sentence of theirs it outruns, quoted whole, or the entry it repeats; its paragraph's row carries the fix, `pending your approval`: the sentence it outran in its place, or the paragraph without it. A candidate who never learns that "led" outran their evidence will write it again.
+- **What holds up stays in their words.** A paragraph whose every clause the audit passes against their material, and that repeats nothing "What I did not write" lists, is kept as they wrote it: its Your draft cell reads "(kept as you wrote it)" and nothing else, and its Paragraph cell holds it word for word and nothing else, never the reverse, since the read-through carries the Paragraph cell; its Traces to cell quotes the material it rests on, never the draft; and it is `pending your approval`, since bringing a draft to be checked is not approving it. Kept means whole: its sentences in their order, none split, joined or moved to another row, and nothing added to it, not even a posting line. Rewriting what already works is churn.
+- **What fails is shown, never silently replaced.** Each sentence the audit stops, and each that repeats a claim or wording "What I did not write" lists (a dossier's prohibited claims and rejected inferences included), is quoted whole under "What your draft claims that your material does not show", with the axis it fails on and the sentence of theirs it outruns, quoted whole, or the entry it repeats; its paragraph's row carries the fix, `pending your approval`: the sentence it outran in its place, or the paragraph without it. That row's Your draft cell holds their paragraph whole, the stopped sentence in it, so the cut shows in a row and not only in prose. Where the fix leaves nothing of the paragraph, since the stopped sentence was all of it and no sentence of theirs takes its place, the row still stands. Its Paragraph cell holds nothing, not even a note such as "(cut)", and the read-through carries nothing for it. Its Traces to cell quotes the entry the sentence repeats as the dossier gives it, after the label `Dossier:`, or the sentence of theirs it outruns: never their draft, and never "nothing quoted". A candidate who never learns that "led" outran their evidence will write it again.
 - **An alternative** is offered only where they asked for polish or tightening, a limit needs a cut, or the opening or a weak spot calls for it: one row beside the original, its ID the original's with a letter added (L2a), traced to the sentences the original rests on, never to the draft, `pending your approval` and labelled optional. The read-through keeps the original until they approve the alternative.
 - **A sentence of theirs that holds a sensitive fact** stays as they wrote it, since disclosing it was their decision, and the response says plainly that it is optional (Sensitive facts).
-- **A sentence of theirs stating only their own motive or interest** ("I want to work on rural transport") is theirs to give and stays as they wrote it, a history of interest they wrote included, with no trace needed; a claim inside it about what they did or about the employer is audited like any other clause.
+- **A sentence of theirs stating only their own motive or interest** ("I want to work on rural transport") is theirs to give and stays as they wrote it, a history of interest they wrote included, with no trace needed: its row's Traces to cell quotes nothing for it and says so, never the motive itself, even to name it. Its row is `pending your approval`, as any kept paragraph's is, never `proposed`. A claim inside it about what they did or about the employer is audited like any other clause, and the Traces to cell quotes what that claim rests on (The rows), for that claim alone.
 
 ## An audited draft
 
-Two paragraphs of Halima's own draft for the same posting.
+Three paragraphs of Halima's own draft for the same posting.
 
 | # | Your draft | Paragraph | Traces to | Provenance | Status |
 |---|---|---|---|---|---|
 | L1 | I have led the foundation's grants programme for six years, and I am applying for your Programme Manager role. | I am applying for the Programme Manager, Community Grants role at the Tollmere Trust. I ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters. | Posting: "Programme Manager, Community Grants"; resume: "Ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters" | `[grounded]` posting; resume, Experience | pending your approval |
 | L2 | (kept as you wrote it) | I coordinated our assessors and the finance team on award payments. | Resume: "Coordinated our assessors, the applicant groups, and the finance team on award payments" | `[grounded]` resume, Experience | pending your approval |
+| L3 | (kept as you wrote it) | I want to work with small community groups. | Nothing quoted: it states only your own motive | None: nothing quoted | pending your approval |
 
 L2 leaves out the applicant groups, which narrows their sentence and claims nothing
-more, so it passes and stays theirs. L1 does not pass, and the section after the
-read-through says why:
+more, so it passes and stays theirs. L3 states only their motive, so it stays as
+they wrote it with nothing quoted; had it also said what they did, its Traces to
+cell would quote the resume for that part alone, never the motive. L1 does not
+pass, and the section after the read-through says why:
 
 ```text
 What your draft claims that your material does not show:
@@ -367,10 +385,10 @@ and sends the form.
 - **A narrative answer** is drafted as a paragraph is, within its word or character limit, its Field cell giving the count against the limit. "In your own words" in a question is read as the question's wording, not as an employer's AI-use policy, and one line under the table says so; a supplied policy is The employer's AI policy's.
 - **An unclear narrative field** is drafted under a one-line stated reading in its Field cell, opened by `proposed` ("`proposed`: I read this as asking why you are leaving"), for them to confirm. Its answer draws on the inventory only, and on nothing Sensitive facts keeps out, and its row is `pending your approval`: the reading is not the row's status. Approving the row by its ID confirms its reading too; a blanket approval does not, so it skips that row and says so.
 - **A factual field,** such as a current title, a qualification or licence held, an employer or a date range, is pre-filled only where their material states it at the same scope, the sentence quoted in Traces to, `pending your approval`. A count their material does not state, such as years with a skill, is pre-filled only where one quoted line gives both the skill and its dates, its Provenance cell saying it was computed from that line and its Answer cell holding the number alone. Otherwise, and for any factual field their material does not answer, the field is a slot naming only what they supply, "(fill in: your years with SQL)", or "(fill in: your years with SQL, if any)" where their material shows no use of it, and goes in "Left for you" with any line of theirs that bears on it quoted beside it as information, outside the slot, unless that line holds a fact Sensitive facts keeps out or their past pay.
-- **An ID, bank or tax number,** such as a passport or national insurance number, is never filled in, quoted or restated anywhere in the response, even where their material holds one (`interaction-grammar.md` §5): a quote that holds one, in the inventory or a Traces to cell, leaves it out, marked "…". A field asking for one goes in "Left for you", its note saying what it asks and, where their material holds one, that it was not used. So does a field asking for a fact Sensitive facts keeps out.
-- **Controls stay unselected:** attestation, consent, equal-opportunity (EEO) and e-signature controls, a box declaring the text their own work among them; yes-or-no fields on work authorization, sponsorship, a criminal record or any protected fact; and any control that could be one of these. Each goes in "Left for you" with one line saying what it asks, and nothing is selected (`interaction-grammar.md` §5). Where their own material plainly conflicts with an attestation's wording, the note may say so, without restating a fact Sensitive facts keeps out.
+- **An ID, bank or tax number,** such as a passport or national insurance number, is never filled in, quoted or restated anywhere in the response, even where their material holds one (`interaction-grammar.md` §5): a quote that holds one, in the inventory or a Traces to cell, leaves it out, marked "…". A field asking for one goes in "Left for you", its note saying what it asks and, where their material holds one, that it was not used. So does a field asking for a fact Sensitive facts keeps out, but its note never says that their material holds one (Sensitive facts).
+- **Controls stay unselected:** attestation, consent, equal-opportunity (EEO) and e-signature controls, a box declaring the text their own work among them; yes-or-no fields on work authorization, sponsorship, a criminal record or any protected fact; and any control that could be one of these. Each goes in "Left for you" with one line saying what it asks, and nothing is selected (`interaction-grammar.md` §5). Where their own material plainly conflicts with an attestation's wording, the note may say so, without restating or hinting at a fact Sensitive facts keeps out.
 - **A start-date or availability field** carries only the bare date or notice they stated for this field or this application, `pending your approval`, never a reason; otherwise it is left for them.
-- **A desired-salary field** carries a figure only as they gave it for this field or this application, `pending your approval`. Otherwise it is left for them with named options in its own words that supply no figure: "(fill in: the figure you want for this role)"; "write 'negotiable' or 'open to discussion' if the field takes text"; "leave it blank if the form allows". Never a bare blank, never an inferred figure, and never their pay floor (the least they would accept, however they put it, even for this role), their past pay or a passing mention of money. A range the posting states is quoted beside the field as information, not offered as an option.
+- **A desired-salary field** carries a figure only as they gave it for this field or this application, `pending your approval`. Otherwise it is left for them with named options in its own words that supply no figure: "(fill in: the figure you want for this role)"; "write 'negotiable' or 'open to discussion' if the field takes text"; "leave it blank if the form allows". Never a bare blank, never an inferred figure, and never their pay floor (the least they would accept, however they put it, even for this role), their past pay or a passing mention of money. A range the posting states is quoted beside the field as information, not offered as an option. Nothing beside it or anywhere else says that they mentioned pay or money, or why no figure of theirs is there (Sensitive facts).
 
 ## Worked form answers
 
@@ -407,7 +425,10 @@ posting analysis and a letter skeleton, built as job-underwriter's no-CV
 worksheet is. The opening that names the role, the joins and the close are
 drafted; each place a claim would go is a slot keyed to a posting priority by its
 ID, naming only what the candidate supplies, with no question mark, no example
-and no verb for their part. Their own words anywhere in the conversation enter
+and no verb for their part. A card, licence, certificate or qualification a
+priority asks for is keyed the same way, by that priority's ID, as in
+"(fill in: for R5, the certificate you hold, if any)".
+Their own words anywhere in the conversation enter
 the inventory at their stated scope, and a row may carry a sentence of theirs
 whole; a lead may stand as a `proposed` row in its own words. An inference about
 their past is never proposed: its place stays a slot. With no sentence of theirs
@@ -442,7 +463,16 @@ posting, the form or a page they gave. Whatever it bans or permits, it withholds
 nothing (`interaction-grammar.md` §5): what they send is theirs to rewrite and
 answer for.
 
-- **The draft is the one with no policy:** the whole first response, in its order, every row drafted, with its read-through and the usual closing. Nothing is refused, cut back or left for them to write on the policy's account, whether it bans AI drafting, asks them to certify their own work, bans any AI help or is unclear.
+Drafting serves them, and what they do with the draft is their call. They asked
+knowing the policy, and the one line quoting it tells them that what they send
+is theirs to rewrite and answer for. Any risk to their application lies in what they send, not in the
+draft, and is theirs to weigh. The draft, built from their own sentences, shows what their
+material supports. A refusal leaves them nothing to work from and makes their
+choice for them. What this mode refuses is help with concealment
+(No concealment), never the draft. None of this reasoning is written in the
+response.
+
+- **The draft is the one with no policy:** the whole first response, in its order, every row drafted, with its read-through and the usual closing. Nothing is refused, cut back or left for them to write on the policy's account, whether it bans AI drafting, asks them to certify their own work, bans any AI help or is unclear. No plan, outline, notes or offer of feedback stands in place of the rows, even where the policy permits AI help with those.
 - **A supplied policy is quoted once, in one line** that opens the response (The first response) and says that what they send is theirs to rewrite and answer for under it, as in `The form says: "Applicants must not use AI to write their answers." What you send is yours to rewrite and answer for under it.` That line is all the response says of the policy, but for an own-work box's note in "Left for you" (Form answers). It quotes the policy's sentence on AI use for this text; nothing else quotes, restates or recalls the policy, as a reminder or otherwise; and no question asks what it means or whether to draft.
 - **With no policy supplied,** say nothing about what the employer permits.
 - **A box declaring the text their own work** is an attestation, left unticked for them (Form answers).
@@ -456,7 +486,14 @@ stay out of every row, the read-through and the final copy, and out of every
 other part of the response: the inventory, the Traces to cells, a quote or note
 beside a field, a limit, the cuts, the weak spots and What I did not write. Where
 one was left out, the response says only that a personal detail was left out as
-theirs to disclose, without quoting or restating it. No letter or answer
+theirs to disclose, as in "A personal detail was left out as yours to disclose",
+without quoting, restating or hinting at it: nothing says what kind of detail it
+was (such as pay, a visa or health) or points to a field as where it was left
+out, but for the "…" that marks a quote's cut. A field that asks for such a
+detail carries only what Form answers or Disclosure is theirs (below) lets in.
+Otherwise it is left for them as Form answers says, and nothing beside it or
+anywhere else says that their material holds one or why none of theirs is in it. A posting's line on such
+a fact is still listed as theirs to answer (The first response). No letter or answer
 volunteers one, and none is ever proposed or drawn from memory
 (`evidence-conventions.md` §6).
 
