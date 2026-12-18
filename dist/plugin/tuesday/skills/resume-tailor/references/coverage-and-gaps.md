@@ -105,7 +105,11 @@ its targets, its figures) theirs, and carries "if any" where it names something
 that may not exist, such as a thing the posting names; a slot for a title or
 dates needs none. What a line must show is said of the line, never of their past:
 "the round you ran and its stages" is said of their past; "which funding round
-the line names, if any, its stages and for how long" is said of the line. A
+the line names, if any, its stages and for how long" is said of the line.
+Advice on where a line goes is said of the line too: "your most recent grants
+role and its dates go at the top of Experience" is said of their past; "the line
+that names a grants role, if any, and its dates goes at the top of Experience" is
+said of the line. A
 general note that a slot may not apply does not replace the "if any" inside it.
 For the Tollmere Trust's posting (`cover-letter-and-answers.md`, A worked
 letter), "(fill in: what you did with your assessors)" presupposes assessors and
@@ -220,7 +224,7 @@ Carried in every delivery, not only when something was refused. It holds:
 **For a letter or an answer** (`references/cover-letter-and-answers.md`), the list is in two parts, kept apart:
 
 - **Not written, in any wording** — the claims the posting invites that the evidence cannot support (with no resume or background, none, as above), a declined lead, anything a recall prompt failed to confirm, a dossier's prohibited claims and rejected inferences, a disclosure the candidate refused, and any entry whose reason does not say that the wording alone was the problem, such as an older entry with no reason.
-- **Wording you turned down** — words the candidate explicitly declined while the fact stands: a row rejected for its phrasing only, with their reason, quoted ("I don't like how that sounds"), or words they asked not to be used. Those words never return. Only here may the fact come back in other words, and only where a sentence of their own material supports it apart from the declined words: one new row, traced to that sentence, audited, `pending your approval` (`proposed` for a reason or a motive) and labelled a re-wording.
+- **Wording you turned down** — words the candidate explicitly declined while the fact stands: a row rejected for its phrasing only, with their reason, quoted ("I don't like how that sounds"), or words they asked not to be used, each listed by the word itself. Naming a word in this part quotes their request and is not a use of it, even where they asked that it not be used anywhere. Those words never return in a row, a read-through, a draft resume or any suggestion. Only here may the fact come back in other words, and only where a sentence of their own material supports it apart from the declined words: one new row, traced to that sentence, audited, `pending your approval` (`proposed` for a reason or a motive) and labelled a re-wording.
 
 ```text
 Not written, and why:

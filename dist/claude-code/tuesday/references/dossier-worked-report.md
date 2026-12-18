@@ -243,7 +243,11 @@ Each kind of draft:
   the candidate's background, beside the question or in it, as A1 does.
 - A CV-edit draft is the line it replaces beside its proposed line, word for word as
   `resume_edits_pending_approval` holds the pair; a dossier renders it from that
-  entry, never as a second wording.
+  entry, never as a second wording. A CV edit the plan proposes where they gave
+  their background in prose rather than as a CV is drafted all the same: its
+  proposed line is their own words from one sentence of theirs, changed only as
+  a CV line's grammar needs (the self-check below), and the line it is to follow
+  is a slot, `(fill in: the CV line it is to follow)`.
 - A reason for this employer, where a draft needs one, is `proposed` under the
   reframing audit's rule for a clause stating only a motive: a quoted posting or
   company line beside a quoted sentence of theirs, phrased as the connection,
@@ -327,7 +331,9 @@ something she did. Each line passes these checks:
   it says what their material does not show, as R4's does.
 - **Kind.** A document, artifact or activity keeps their name for it, as her
   "checklist" does. No word for a kindred thing replaces it, the JD's included,
-  and none is joined to theirs by "or" ("a checklist or policy you wrote").
+  and none is joined to theirs by "or" ("a checklist or policy you wrote"),
+  nor is it offered as a sample of another kind ("her checklist, as a
+  policy-writing sample").
 - **Outcome.** What came of their work (what was built, changed, adopted, used,
   replaced or decided) stands only where the sentence it traces to says it.
   Anywhere else, in a slot inside an outline, a plan action, a strengthener or
@@ -337,7 +343,9 @@ something she did. Each line passes these checks:
   did.
 - **Headings.** No draft or plan action puts over their lines a heading, label
   or grouping their material does not have. A CV edit that moves a line is that
-  line, unchanged, and the line of theirs it is to follow. An outline's heading
+  line, unchanged, and the line of theirs it is to follow; where their background
+  came in prose, it is the line the CV-edit form above drafts and a slot for the
+  line it is to follow. An outline's heading
   quotes their words for that work, whole or in part, or is a slot (the
   work-sample rule above).
 - **What a draft says of itself.** A line saying what a draft is or holds ("only
@@ -355,11 +363,18 @@ names them, so each has one form. A draft reads less smoothly for it.
   included wherever it is asked, carries none of their background, not even a
   sentence of theirs quoted whole. It names only what it asks about: a question
   about a requirement quotes the requirement and asks how it is read, and never
-  describes the person asking ("a candidate whose …", "someone whose …").
+  describes the person asking ("a candidate whose …", "someone whose …"). Nor
+  does it offer a reading that names a kind of work ("or does community-energy
+  work under another title count?"): asked by them, that presents them as having
+  done that work. After the quoted requirement, "How do you read it?" is
+  enough.
 - **A start to edit** fixes no verb for their own part outside a sentence of
   theirs quoted whole. That part is only "my own part was (fill in: what you
   did yourself)", as in G1 and G2 (`references/gap-taxonomy-and-questions.md`),
-  and no other verb stands before a slot for what they did.
+  and no other verb stands before a slot for what they did or has them ("I",
+  "we") as its subject, even where its slot names only the people or practices
+  involved: "I worked with (fill in: which organizations)" fixes a verb for
+  their part, and "(fill in: who else was involved)" fixes none.
 - **A limit** says what their material does not show ("not shown in your
   material"), never that they did not do something; where a sentence of theirs
   says they did not, the limit quotes it whole.

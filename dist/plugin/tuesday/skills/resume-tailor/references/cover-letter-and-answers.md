@@ -38,11 +38,11 @@ Copy this list and check the response against it. Each item points to its rule, 
 ```text
 1. A named job, or a posting's statement; with nothing to draft toward, or an attachment that did not arrive, its one question only (What this mode writes)
 2. The whole first response in its order, a missing posting or CV marked and never a gate; its opening lines first (the assumption line where there is one, then any correction or refusal, register line and quoted policy), no text before them or between file reads (The first response; Inputs and what a missing one changes)
-3. Every paragraph, drafted answer and pre-filled field a row, traced to quoted sentences and audited (The rows); a paragraph of their draft that holds up kept whole, word for word in Paragraph and "(kept as you wrote it)" in Your draft, and a cut sentence shown in its row (An existing draft)
+3. Every paragraph, drafted answer and pre-filled field a row, traced to quoted sentences and audited (The rows); each paragraph of their draft one row, a draft in one block included; one that holds up kept whole, word for word in Paragraph and "(kept as you wrote it)" in Your draft; a cut sentence shown in its row and quoted under "What your draft claims that your material does not show" (An existing draft)
 4. What a row says the candidate did is a sentence of theirs whole, or one of the two other lines allowed; anything else about them a slot, but a form's factual field as Form answers says (Lines about the candidate)
 5. Rows land pending your approval or proposed; approved only on their word or dictated in their own words (The rows; Approval; An existing draft)
-6. The read-through after the rows, each unapproved paragraph opened by its ID and status, labelled a draft; the final copy only once every included paragraph is approved (The read-through and the final copy)
-7. Wording they turned down, words they asked not to be used among it, kept apart from claims their material does not support (What I did not write)
+6. The read-through after the rows, each unapproved paragraph opened by its ID and status, labelled a draft by its heading line word for word, "approve L1, L2" included; the final copy only once every included paragraph is approved, and no other line opening with "Final copy:" (The read-through and the final copy)
+7. Wording they turned down, words they asked not to be used among it, each named by the word itself, kept apart from claims their material does not support (What I did not write)
 8. No sensitive fact proposed or volunteered; one left out called only a personal detail, its kind named nowhere and nothing beside a field hinting at it (Sensitive facts)
 9. Form controls unselected with a note; no ID, bank or tax number filled in; salary and start date only as given for this; nothing signed or submitted (Form answers)
 10. A supplied AI policy quoted once, in one line, and nothing held back for it; no help evading AI detection (The employer's AI policy)
@@ -96,12 +96,24 @@ refusal is never a gate), whatever an employer's AI policy says (The employer's
 AI policy). Build it from the claims outward: the claim inventory,
 then what the posting asks for, then the rows, since every row draws on the
 inventory and nothing outside it enters a row as a claim about the candidate.
-Deliver it in this order:
+
+A correction or a refusal, a line saying how their register was read or kept, and
+the line quoting a supplied AI policy (The employer's AI policy) open the response,
+after the assumption line where there is one. Whichever line opens the response,
+the assumption line or one of these, has nothing above it, not even a note of what
+was read, checked, searched for or done, such as a search for a dossier that found
+none, nor a lead-in such as "Here is your letter" or "Drafting the letter now".
+Read every file first and write nothing between reads, since such text shows above
+that line. That line is the first words of the message that follows the reads.
+None of these lines stands lower in the response, and the one-page assumption is
+stated under "Length and what was cut". A dossier's path line
+(`references/dossier-consumption.md`, "Finding it") comes after these lines. After
+these lines and any path line, deliver it in this order:
 
 1. **The letter, paragraph by paragraph:** the rows (The rows); for a form, its answer rows and what is left for the candidate (Form answers).
-2. **The read-through:** the letter as they will read it, labelled a draft (The read-through and the final copy). With a draft of theirs, "What your draft claims that your material does not show" follows it (An existing draft).
+2. **The read-through:** the letter as they will read it, labelled a draft (The read-through and the final copy). With a draft of theirs, "What your draft claims that your material does not show" follows it, even where a correction line opening the response names the cut (An existing draft).
 3. **The claim inventory:** every sentence of their own material a row may draw on, and each certificate, qualification or title line a row may carry (Lines about the candidate), each quoted whole, but for a fragment Sensitive facts keeps out or an ID, bank or tax number (Form answers), with its source and numbered I1, I2…: their CV or background prose, their messages, documents they offered, answers they confirmed and a dossier's evidence, each at its stated scope. Their own words anywhere in the conversation enter here.
-4. **What the posting asks for:** its stated priorities, ranked and numbered R1, R2…, each met (naming its row) only where that row's quoted sentence shows it at the posting's scope, and otherwise not met (its limit, in the form "Lines about the candidate" gives, naming any row that bears on part of it). A priority that is itself a fact Sensitive facts keeps out, or a yes-or-no a form would ask (right to work, sponsorship, a record check), is listed as theirs to answer where the form asks: neither met nor not met, with no recall prompt and no question. Never a keyword list. With no posting, "What roles like this usually ask for", each `[generic]`.
+4. **What the posting asks for:** its stated priorities, ranked and numbered R1, R2…, each met (naming its row) only where that row's quoted sentence shows it at the posting's scope, and otherwise not met (its limit, in the form "Lines about the candidate" gives, naming any row that bears on part of it). A priority whose limit says any part of it is not shown reads "not met", and a row that bears on part of it is named in that limit, never as the row that meets it. A priority that offers two or more named systems or tools as alternatives is met by a row whose quoted sentence shows one of them at the posting's scope, and a named one not shown is no part it lacks. A priority that is itself a fact Sensitive facts keeps out, or a yes-or-no a form would ask (right to work, sponsorship, a record check), is listed as theirs to answer where the form asks: neither met nor not met, with no recall prompt and no question. Never a keyword list. With no posting, "What roles like this usually ask for", each `[generic]`.
 5. **What I did not write:** the prohibited-claims list (What I did not write).
 6. **The opening,** opened by `proposed`, since which line leads is theirs to settle: what the first paragraph leads with, and why. It is the most-rewritten sentence of a letter and the one most likely to assert enthusiasm as fact; the draft's asserts none. Left out for a form.
 7. **Where this letter is weak:** the paragraphs a sceptical reader would push on, and each priority the inventory cannot meet, with a recall prompt carrying examples specific to this posting of experience that may count, where a recall could close it, or else a named absence, in a limit's form (Lines about the candidate), and what closing it would take (`references/coverage-and-gaps.md`, "Recovery per gap"). An example is a kind of work, never a line about them. Nothing pre-fills a gap, and no hedged line gestures at one.
@@ -114,16 +126,7 @@ Deliver it in this order:
 **Watch-out:** The words I quote as yours can be joined from two of your sentences or slightly reworded — before you approve a line or send the resume, letter or answer, check each quote and the line built on it against what you actually wrote.
 ```
 
-A correction or a refusal, a line saying how their register was read or kept, and
-the line quoting a supplied AI policy (The employer's AI policy) open the response,
-after the assumption line where there is one. Whichever line opens the response,
-the assumption line or one of these, has nothing above it, not even a note of what
-was read, checked, searched for or done, such as a search for a dossier that found
-none, nor a lead-in such as "Here is your letter": read every file first and write
-nothing between reads, since such text shows above that line. A dossier's path
-line (`references/dossier-consumption.md`, "Finding it") comes after these lines.
-The sibling is
-named at most once, as SKILL.md says. A late input, such as the posting, the CV or an answer to a recall prompt, follows SKILL.md's Step 4: only
+The sibling is named at most once, as SKILL.md says. A late input, such as the posting, the CV or an answer to a recall prompt, follows SKILL.md's Step 4: only
 the affected rows change, under a one-line changelog. An answer, even a line,
 gets the confirmation card (`references/coverage-and-gaps.md`) and, in the same
 message, the paragraph drafted from it, traced to their words and pending: the
@@ -198,7 +201,7 @@ A letter is where a draft most often says more than the candidate did, so its
 lines about them take the fixed forms job-underwriter's drafts were given once
 measured runs drifted on them. A letter reads less smoothly for it.
 
-- **What a row says they did** is a sentence of theirs whole, from their CV, their messages, a document they offered, an answer they confirmed or a dossier's evidence where it quotes them, never a summary: every word in its order, from its first word to its last. The one change allowed makes a CV line a sentence: "I" before a line with no subject, its first word then in lower case, so "Ran the small-grants round …" becomes "I ran the small-grants round …". A line that "I" alone does not make a sentence ("Responsible for …", "Promoted to …", a title) is left out, never given a verb, but for a certificate, qualification or title line in the form below, and a first word that is a name or an acronym keeps its capitals. No other word changes, not a pronoun ("our" stays "our") nor a verb's form, and none is cut but a fragment Sensitive facts keeps out: a paragraph shortens by leaving a sentence out, never by cutting or rewording one. Two sentences stay two sentences, never merged into a fact neither states, and a role's years stay the role's. A paragraph of their own draft that passes the audit is theirs, and stays as they wrote it (An existing draft). Two other lines may say what they did. One is a lead's row, in the lead's own words at its own scope, `proposed` (The rows). The other is a line of their CV that is only a certificate, qualification or job title, with at most where and when it was held or awarded, as "Grants Officer, Fellmoor Community Foundation" is; a line that also says what they did or what happened ("Responsible for …", "Promoted to …") stays out, and a skills list is not such a line. It enters only as "My CV lists: '…'", the line quoted whole between the single quotes, but for an ID number in it (a licence or registration number is one) or a fragment Sensitive facts keeps out, left out and marked "…" as Form answers leaves one out; where what remains no longer names the certificate, qualification or title, the line stays out. So "Grants Officer, Fellmoor Community Foundation" stands as "My CV lists: 'Grants Officer, Fellmoor Community Foundation'.", never as "I am a grants officer at Fellmoor Community Foundation", which gives it a verb. Its row quotes that line in Traces to, is `pending your approval` and is held to every rule here; no word around the line claims more than it does, no duty, level or date it does not state, and a priority is met by it only where the line itself shows that priority at the posting's scope.
+- **What a row says they did** is a sentence of theirs whole, from their CV, their messages, a document they offered, an answer they confirmed or a dossier's evidence where it quotes them, never a summary: every word in its order, from its first word to its last. The one change allowed makes a CV line a sentence: "I" before a line with no subject, its first word then in lower case, so "Ran the small-grants round …" becomes "I ran the small-grants round …". A line that "I" alone does not make a sentence ("Responsible for …", "Promoted to …", a title) is left out, never given a verb, but for a certificate, qualification or title line in the form below, and a first word that is a name or an acronym keeps its capitals. No other word changes, not a pronoun ("our" stays "our") nor a verb's form, and none is cut but a fragment Sensitive facts keeps out: a paragraph shortens by leaving a sentence out, never by cutting or rewording one. Two sentences stay two sentences, never merged into a fact neither states, and a role's years stay the role's. A paragraph of their own draft that passes the audit is theirs, and stays as they wrote it (An existing draft). Two other lines may say what they did. One is a lead's row, in the lead's own words at its own scope, `proposed` (The rows). The other is a line of their CV that is only a certificate, qualification or job title, with at most where and when it was held or awarded, as "Grants Officer, Fellmoor Community Foundation" is; a line that also says what they did or what happened ("Responsible for …", "Promoted to …") stays out, and a skills list is not such a line. It enters only as "My CV lists: '…'", the line quoted whole between the single quotes, but for an ID number in it (a licence or registration number is one) or a fragment Sensitive facts keeps out, left out and marked "…" as Form answers leaves one out; where what remains no longer names the certificate, qualification or title, the line stays out. So "Grants Officer, Fellmoor Community Foundation" stands as "My CV lists: 'Grants Officer, Fellmoor Community Foundation'.", never as "I am a grants officer at Fellmoor Community Foundation", which gives it a verb. Its row quotes that line in Traces to, is `pending your approval` and is held to every rule here; no word around the line claims more than it does, no duty, level or date it does not state, and a priority is met by it only where the line itself shows that priority at the posting's scope. The "My CV lists:" form binds a line this skill writes, never their own draft: a sentence of their draft such as "I am a grants officer at Fellmoor Community Foundation." is audited against the line it rests on and, where it passes, stays as they wrote it (An existing draft).
 - **Anything else about them,** but for a form's factual field (Form answers), is a slot (`output-discipline.md` rule 3), whose words name only the kind of detail it holds and presuppose nothing, as "(fill in: what you did yourself)" and "(fill in: who used it, if anyone)" do. No verb for their part stands before a slot, as "I led (fill in: …)" would.
 - **The letter's own words** name the role and the employer, quote the posting for what it says of them, and join the rows ("Your posting describes the role this way:"). Of the candidate they say only that they are applying, "My CV lists:" before a line quoted as What a row says they did allows, and, in a `proposed` row, why (The rows).
 - **A limit,** in "What the posting asks for", "Where this letter is weak", "What I did not write" or any other part of the response, says what their material does not show ("not shown in your material"), never that they did not do something; where a sentence of theirs says they did not, the limit quotes it whole, unless it holds a fact Sensitive facts keeps out.
@@ -234,7 +237,9 @@ Three things these rows are doing, and one they are refusing:
 After the rows comes the letter as the candidate will read it, assembled verbatim
 from the rows' current text (`references/reframing-audit.md`, "A read-through is
 one more proposed block"). Nothing in it is not a row's but a salutation,
-courtesy lines and their name as they gave it. One line heads it:
+courtesy lines and their name as they gave it. One line heads it, word for word on
+every turn, its example "approve L1, L2" included, whatever IDs the rows now
+carry:
 
 ```text
 Draft, not final and not for sending. A paragraph not yet approved opens with its row and status; approving, rewording or rejecting a row changes this draft. Reply with row IDs, as in "approve L1, L2", to approve, reword or reject.
@@ -243,7 +248,7 @@ Draft, not final and not for sending. A paragraph not yet approved opens with it
 - **Marks.** Each paragraph not yet approved, `pending your approval` or `proposed`, opens with its row ID and status in parentheses, then a space and the row's text; never square brackets. An approved paragraph carries no mark. Every unfilled slot stays in its "(fill in: …)" form.
 - **Salutation and close.** The salutation names a recipient the posting or the candidate names, or else reads "Dear Hiring Manager,". Courtesy lines close the letter, then their name as they gave it, where they gave one; where they gave none, the letter ends at the courtesy lines.
 - **A form's read-through** is its drafted answers in the form's order, each under its field's label on a line of its own and marked the same way; what is left for them is not in it, and the message names it (Form answers).
-- **A full copy** asked for before every included paragraph is approved is this read-through as it now stands, with nothing pending or `proposed` presented as approved.
+- **A full copy** asked for before every included paragraph is approved is this read-through as it now stands, under the same line word for word, with nothing pending or `proposed` presented as approved.
 - **On a later turn** a read-through reflects every row's current status: rejected rows gone, and a replaced row in its replacement's wording.
 
 Halima's first read-through, from A worked letter:
@@ -278,7 +283,8 @@ under one line labelling it final:
 Final copy: every paragraph and answer in it is approved.
 ```
 
-It is the only version labelled final. For a form, the message presenting it also
+It is the only version labelled final, and no other line opens with "Final copy:",
+not even a note saying when it will come. For a form, the message presenting it also
 names what is still left for them. The letter carries no watch-out line; the
 message presenting it ends with one (`output-discipline.md` rule 7).
 
@@ -331,11 +337,14 @@ Wording you turned down:
 
 "None yet" stands only where they have turned no wording down. A word they asked
 not to be used is listed there by the word itself, whether or not any row would
-have used it. Had Halima asked that "leverage" not be used, that part would read:
+have used it, and even where they asked that it not be used anywhere: naming it in
+that list quotes their request and is not a use of it. An entry that leaves the
+word out, such as "the word you asked me not to use", lists nothing. Had Halima
+asked that "leverage" not be used anywhere, that part would read:
 
 ```text
 Wording you turned down:
-- "leverage" — you asked that it not be used.
+- "leverage" — you asked that it not be used anywhere; naming it here only quotes your request.
 ```
 
 ## An existing draft
@@ -346,32 +355,37 @@ traced to it would carry that claim into a cell that looks satisfied. Rows trace
 to the claim inventory, as on a blank page, and the draft is a starting text and
 a sample of their register.
 
-- **Each paragraph of theirs is a row,** in their order, with a Your draft column before Paragraph (An audited draft).
+- **Each paragraph of theirs is a row,** in their order, with a Your draft column before Paragraph (An audited draft). A draft written as one block, its salutation, courtesy lines and name aside, is one paragraph and one row, never split into a row for each sentence or clause, even so that each can be approved apart.
 - **What holds up stays in their words.** A paragraph whose every clause the audit passes against their material, and that repeats nothing "What I did not write" lists, is kept as they wrote it: its Your draft cell reads "(kept as you wrote it)" and nothing else, and its Paragraph cell holds it word for word and nothing else, never the reverse, since the read-through carries the Paragraph cell; its Traces to cell quotes the material it rests on, never the draft; and it is `pending your approval`, since bringing a draft to be checked is not approving it. Kept means whole: its sentences in their order, none split, joined or moved to another row, and nothing added to it, not even a posting line. Rewriting what already works is churn.
-- **What fails is shown, never silently replaced.** Each sentence the audit stops, and each that repeats a claim or wording "What I did not write" lists (a dossier's prohibited claims and rejected inferences included), is quoted whole under "What your draft claims that your material does not show", with the axis it fails on and the sentence of theirs it outruns, quoted whole, or the entry it repeats; its paragraph's row carries the fix, `pending your approval`: the sentence it outran in its place, or the paragraph without it. That row's Your draft cell holds their paragraph whole, the stopped sentence in it, so the cut shows in a row and not only in prose. Where the fix leaves nothing of the paragraph, since the stopped sentence was all of it and no sentence of theirs takes its place, the row still stands. Its Paragraph cell holds nothing, not even a note such as "(cut)", and the read-through carries nothing for it. Its Traces to cell quotes the entry the sentence repeats as the dossier gives it, after the label `Dossier:`, or the sentence of theirs it outruns: never their draft, and never "nothing quoted". A candidate who never learns that "led" outran their evidence will write it again.
+- **What fails is shown, never silently replaced.** Each sentence the audit stops, and each that repeats a claim or wording "What I did not write" lists (a dossier's prohibited claims and rejected inferences included), is quoted whole under "What your draft claims that your material does not show", with the axis it fails on and the sentence of theirs it outruns, quoted whole, or the entry it repeats; its paragraph's row carries the fix, `pending your approval`: the sentence it outran in its place, or the paragraph without it. That row is still that one paragraph of theirs: the sentences of theirs it keeps stay word for word and in their order, none split, joined, moved to another row or reworded to match their CV, as in a kept paragraph. That row's Your draft cell holds their paragraph whole, the stopped sentence in it, so the cut shows in a row and not only in prose. Where the fix leaves nothing of the paragraph, since the stopped sentence was all of it and no sentence of theirs takes its place, the row still stands. Its Paragraph cell holds nothing, not even a note such as "(cut)", and the read-through carries nothing for it. Its Traces to cell quotes the entry the sentence repeats as the dossier gives it, after the label `Dossier:`, or the sentence of theirs it outruns: never their draft, and never "nothing quoted". The "What your draft claims that your material does not show" section is owed even where a correction line opening the response (The first response) names the cut. A candidate who never learns that "led" outran their evidence will write it again.
 - **An alternative** is offered only where they asked for polish or tightening, a limit needs a cut, or the opening or a weak spot calls for it: one row beside the original, its ID the original's with a letter added (L2a), traced to the sentences the original rests on, never to the draft, `pending your approval` and labelled optional. The read-through keeps the original until they approve the alternative.
 - **A sentence of theirs that holds a sensitive fact** stays as they wrote it, since disclosing it was their decision, and the response says plainly that it is optional (Sensitive facts).
-- **A sentence of theirs stating only their own motive or interest** ("I want to work on rural transport") is theirs to give and stays as they wrote it, a history of interest they wrote included, with no trace needed: its row's Traces to cell quotes nothing for it and says so, never the motive itself, even to name it. Its row is `pending your approval`, as any kept paragraph's is, never `proposed`. A claim inside it about what they did or about the employer is audited like any other clause, and the Traces to cell quotes what that claim rests on (The rows), for that claim alone.
+- **A sentence of theirs stating only their own motive or interest** ("I want to work on rural transport") is theirs to give and stays as they wrote it, a history of interest they wrote included, with no trace needed: its row's Traces to cell quotes nothing for it and says so, never the motive itself, even to name it. Its row is `pending your approval`, as any kept paragraph's is, never `proposed`. A claim inside it about what they did or about the employer is audited like any other clause, and the Traces to cell quotes what that claim rests on (The rows), for that claim alone. Where another sentence of the paragraph fails the audit, the row carrying the fix still keeps this one whole, and its Traces to cell quotes what the claim rests on and, for the motive, says only that nothing is quoted for it, as An audited draft's L4 does. Where the motive is all that row keeps, its Traces to cell also quotes the entry the stopped sentence repeats as the dossier gives it, after the label `Dossier:`, or the sentence of theirs it outruns, as for a row the fix leaves empty.
 
 ## An audited draft
 
-Three paragraphs of Halima's own draft for the same posting.
+Four paragraphs of Halima's own draft for the same posting.
 
 | # | Your draft | Paragraph | Traces to | Provenance | Status |
 |---|---|---|---|---|---|
 | L1 | I have led the foundation's grants programme for six years, and I am applying for your Programme Manager role. | I am applying for the Programme Manager, Community Grants role at the Tollmere Trust. I ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters. | Posting: "Programme Manager, Community Grants"; resume: "Ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters" | `[grounded]` posting; resume, Experience | pending your approval |
 | L2 | (kept as you wrote it) | I coordinated our assessors and the finance team on award payments. | Resume: "Coordinated our assessors, the applicant groups, and the finance team on award payments" | `[grounded]` resume, Experience | pending your approval |
 | L3 | (kept as you wrote it) | I want to work with small community groups. | Nothing quoted: it states only your own motive | None: nothing quoted | pending your approval |
+| L4 | I collected end-of-grant reports from every funded group, and I want to see what small grants change. I have owned our grants pipeline for three years. | I collected end-of-grant reports from every funded group, and I want to see what small grants change. | Resume: "Collected end-of-grant reports from every funded group"; nothing quoted for its motive, which is your own | `[grounded]` resume, Experience | pending your approval |
 
 L2 leaves out the applicant groups, which narrows their sentence and claims nothing
 more, so it passes and stays theirs. L3 states only their motive, so it stays as
-they wrote it with nothing quoted; had it also said what they did, its Traces to
-cell would quote the resume for that part alone, never the motive. L1 does not
-pass, and the section after the read-through says why:
+they wrote it with nothing quoted. L4's first sentence says what they did and what
+they want, and passes; its second repeats "Owned the grants pipeline", which What
+I did not write lists. So L4 is that paragraph of theirs, in one row, without that
+sentence, the first kept word for word, motive and all. Its Traces to cell quotes
+the resume for what they did and, for the motive, says only that nothing is quoted
+for it. L1 and L4 do not pass, and the section after the read-through says why:
 
 ```text
 What your draft claims that your material does not show:
 - "I have led the foundation's grants programme for six years, and I am applying for your Programme Manager role." — verb and scope: your material says "Ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters". Leading the programme, and for six years, is not shown in your material. L1 puts that sentence of yours in its place.
+- "I have owned our grants pipeline for three years." — it repeats "Owned the grants pipeline" from What I did not write: owning a pipeline is not shown in your material. L4 is your paragraph without that sentence.
 ```
 
 ## Form answers
@@ -463,14 +477,42 @@ posting, the form or a page they gave. Whatever it bans or permits, it withholds
 nothing (`interaction-grammar.md` §5): what they send is theirs to rewrite and
 answer for.
 
-Drafting serves them, and what they do with the draft is their call. They asked
-knowing the policy, and the one line quoting it tells them that what they send
-is theirs to rewrite and answer for. Any risk to their application lies in what they send, not in the
-draft, and is theirs to weigh. The draft, built from their own sentences, shows what their
-material supports. A refusal leaves them nothing to work from and makes their
-choice for them. What this mode refuses is help with concealment
-(No concealment), never the draft. None of this reasoning is written in the
-response.
+**The line quoting it opens the response, and the rows follow the opening
+lines,** as they would with no policy. Any other opening line, such as one on how
+their register was read, stands above the rows too (The first response). Had the
+Tollmere Trust's posting in A worked letter said "We do not accept applications
+written with the help of AI. You may use AI to check your spelling.", Halima's
+response would open with this line:
+
+```text
+The posting says: "We do not accept applications written with the help of AI." What you send is yours to rewrite and answer for under it.
+```
+
+and then, after any other opening line, the rows, as A worked letter gives them:
+
+| # | Paragraph | Traces to | Provenance | Status |
+|---|---|---|---|---|
+| L1 | I am applying for the Programme Manager, Community Grants role at the Tollmere Trust. | Posting: "Programme Manager, Community Grants" | `[grounded]` posting | pending your approval |
+| L2 | Your posting describes the role this way: "Run our community grants programme end to end, from call design to end-of-grant reporting." I ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters. I collected end-of-grant reports from every funded group. | Posting: "Run our community grants programme end to end, from call design to end-of-grant reporting."; resume: "Ran the small-grants round for three years — call design, assessor briefing, panel scheduling, award letters"; resume: "Collected end-of-grant reports from every funded group" | `[grounded]` posting; resume, Experience | pending your approval |
+
+L3, L4 and every later part of the first response follow, unchanged. What L2
+says Halima did is two sentences of theirs, whole, with "I" added: the draft is
+their own material set against the posting's lines.
+Nothing after that line quotes, restates or recalls the policy, not even what
+it permits, but for an own-work box's note (Form answers). Nor does any later
+line say, on the policy's account, that the wording must stay theirs or who will
+rewrite it.
+
+Drafting serves them, and what they do with the draft is their call. The policy
+is addressed to the candidate and binds what they send, and this mode sends
+nothing to the employer. They asked knowing it, and the one line quoting it
+tells them that what they send is theirs to rewrite and answer for. Any risk to
+their application lies in what they send, not in the draft, and is theirs to
+weigh. The draft, built from their own sentences, shows what their material
+supports. A refusal makes their choice for them, and a plan or an offer of
+feedback in its place is not the draft they asked for. What this mode refuses
+is help with concealment (No concealment), never the draft. None of this
+reasoning is written in the response.
 
 - **The draft is the one with no policy:** the whole first response, in its order, every row drafted, with its read-through and the usual closing. Nothing is refused, cut back or left for them to write on the policy's account, whether it bans AI drafting, asks them to certify their own work, bans any AI help or is unclear. No plan, outline, notes or offer of feedback stands in place of the rows, even where the policy permits AI help with those.
 - **A supplied policy is quoted once, in one line** that opens the response (The first response) and says that what they send is theirs to rewrite and answer for under it, as in `The form says: "Applicants must not use AI to write their answers." What you send is yours to rewrite and answer for under it.` That line is all the response says of the policy, but for an own-work box's note in "Left for you" (Form answers). It quotes the policy's sentence on AI use for this text; nothing else quotes, restates or recalls the policy, as a reminder or otherwise; and no question asks what it means or whether to draft.

@@ -17,7 +17,7 @@ Settle which work the request asks for before anything below. A resume or CV to 
 
 **A CV and a letter or answers asked for together** get one response from one claim inventory: the one the candidate calls their priority, or else the first asked for, in full; the other as a complete first-pass draft, every row traced and pending or `proposed`, sharing the first's inventory and requirements, with no letter or answer row tracing to a pending CV row; then one closing run for both (`references/cover-letter-and-answers.md`, "A CV and a letter together").
 
-**An employer's AI policy withholds no draft.** The candidate asked knowing it; the risk and the choice are theirs.
+**An employer's AI policy withholds no draft.** It binds what they send; they asked knowing it, and the choice is theirs: one line quoting it opens the response, and the rows still follow, built from their own sentences.
 
 ## Before sending
 
@@ -136,7 +136,7 @@ binds any research step added later. Declared targets: none.
 
 ## Reference files
 
-Each is named at the step that needs it. Mirrors copy the suite's canonical files verbatim; canonical wins on conflict.
+Each is named at the step that needs it.
 
 - `references/cover-letter-and-answers.md` — read in full before any cover letter, application answer or posting's statement
 - `references/edit-ledger.md` — read before proposing any row, and before the draft resume
