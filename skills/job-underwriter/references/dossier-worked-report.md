@@ -11,7 +11,7 @@
 - Evidence status
 - Upgrade menu
 
-Everything below the rule is the report of one complete `tuesday-dossier.md`, emitted mid-engagement (after one recovery turn) for a fictional candidate and company. It is the reference for tone, length, and structure: the report compresses, the envelope carries everything. In the emitted file the fenced JSON envelope follows the upgrade menu as its last block; that envelope is `references/dossier-worked-envelope.md`. A delivered assessment renders the same sections in the same order, so the snapshot, the evidence map, the register and the target accounting below are also the worked shape of every assessment, whether a dossier is emitted or not.
+Everything below the rule is the report of one complete `tuesday-dossier.md`, emitted mid-engagement (after one recovery turn) for a fictional candidate and company. It is the reference for tone, length, and structure: the report compresses, the envelope carries everything. In the emitted file the fenced JSON envelope follows the upgrade menu as its last block; that envelope is `references/dossier-worked-envelope.md`. The drafts under the application plan are shown as a delivered assessment carries them; the emitted file leaves them out, except E1's, which renders from its envelope entry (`references/dossier-emission.md`). A delivered assessment renders the same sections in the same order, so the snapshot, the evidence map, the register and the target accounting below are also the worked shape of every assessment, whether a dossier is emitted or not.
 
 ---
 
@@ -42,6 +42,8 @@ The hard-gates line names the gate rows by ID with their fits, whatever failed (
 
 An earlier version of the sentence under the ledger joined two readings with ", and"; runs copied them as two sentences, which rule 2 forbids, so each reading is now an item of one list.
 
+Condition (3) carries no status: it is a condition on the decision and gives the candidate no words to say, and the framing it asks for is proposed, and marked `proposed`, where the plan proposes it (P1). A condition that did give them words to say would carry a status for those words, and they would be held to the plan's drafting rules below.
+
 ## Role reality
 
 | Element | What it is | Provenance |
@@ -68,7 +70,7 @@ to the writer as well as the reader.
 | R1 | UK work eligibility without sponsorship | hard_gate | direct | high | none | Gate confirmed directly by the user; nothing to inspect and nothing contested | `[grounded]` user-confirmed | none |
 | R2 | Grant programme management, open call to evaluation | must_have | direct | high | none | Specific, confirmed, and inspectable — CV plus a read artifact agree | `[grounded]` CV plus a read artifact | none |
 | R3 | Due diligence on capital projects | must_have | direct | medium | none | Confirmed and specific, but no inspectable artifact yet — `medium`, with the caveat named wherever this claim is used: expect a probe | `[grounded]` recovery-turn answer | offer: a sanitized due-diligence checklist or site-visit report would raise to high |
-| R4 | Community energy knowledge: generation, grid connection, share offers | must_have | adjacent | medium | transferability | Credible adjacency: the same technical scrutiny of contractors and costings as building-retrofit grants. Limit: exercised none of community generation's grid-connection or share-offer model — named wherever the bridge is used | `[inferred]` adjacency derived from the retrofit grants she described | see gap queue G1 |
+| R4 | Community energy knowledge: generation, grid connection, share offers | must_have | adjacent | medium | transferability | Credible adjacency: she "funded insulation and heat-pump retrofits on village halls across two capital rounds". Limit: exercised none of community generation's grid-connection or share-offer model — named wherever the bridge is used | `[inferred]` adjacency derived from the insulation and heat-pump retrofits on village halls she funded | see gap queue G1 |
 | R5 | Line-managing grants officers | important | unclear | low | discovery | CV silent; the one question asked was skipped. Per policy it is not re-asked; carried as a minor risk | `[grounded]` CV silence, question skipped | none — skipped by user; carried as minor risk |
 | R6 | Grants data: grant-management database, portfolio reporting | important | direct | high | presentation | The evidence is strong — the linked end-of-programme report shows the portfolio-reporting workbook she built — and the CV buries it in a tools list. The gap is in communication, not capability: the fix is repositioning, not new claims | `[grounded]` linked end-of-programme report | CV edit E1 pending approval |
 | R7 | Social investment or repayable finance experience | preferred | absent | none | capability | No direct or adjacent evidence after discovery. Preferred-priority, so a minor risk rather than a blocker | `[grounded]` no evidence found after discovery | closure path named; minor risk given preferred priority |
@@ -88,7 +90,7 @@ R6 are the rows that would have hedged. Note also that R6 is `direct` fit with a
 
 | # | Gap (req) | Type | What I currently see | Why it matters | Experience that may count | Useful evidence | Provenance |
 |---|---|---|---|---|---|---|---|
-| G1 | Community energy knowledge (R4, must_have) | transferability | Confirmed retrofit grants for community buildings; nothing touching community generation, grid connection, or share offers directly | R4 is a `must_have` row at `adjacent`; a stronger bridge narrows the objection most likely to be raised | An applicant's project that included solar panels or a heat network; work alongside a community-benefit society or its share offer; a feasibility study you assessed that raised grid capacity | A sanitized assessment note, a site-visit report, a programme excerpt | `[inferred]` bridge derived from the retrofit grants she described; `[generic]` that this is the likeliest objection |
+| G1 | Community energy knowledge (R4, must_have) | transferability | Confirmed: "funded insulation and heat-pump retrofits on village halls across two capital rounds"; nothing touching community generation, grid connection, or share offers directly | R4 is a `must_have` row at `adjacent`; a stronger bridge narrows the objection most likely to be raised | An applicant's project that included solar panels or a heat network; work alongside a community-benefit society or its share offer; assessing a feasibility study that raised grid capacity | A sanitized assessment note, a site-visit report, a programme excerpt | `[inferred]` bridge derived from the insulation and heat-pump retrofits on village halls she funded; `[generic]` that this is the likeliest objection |
 
 **The queue holds no questions, and that is the point.** Every row here has a
 question worth asking, and until now the row carried it — a `Question:` line in a
@@ -98,7 +100,9 @@ which graders failed in eight runs of fourteen; and there were two question
 sites in one message, which the question-budget rule forbids by name — either the
 embedded prompts are the budget or the closing block is, never both. So the row
 says what the gap is and what would close it, and **the question itself goes in
-the closing block with the others**, tagged with its row id.
+the closing block with the others**, tagged with its row id — and so does a
+discovery question's start to edit, which is part of its question
+(`references/gap-taxonomy-and-questions.md`).
 
 The register beneath learned this first and the queue did not, which is the whole
 argument in one page: the verification question is a column there because as a
@@ -140,23 +144,203 @@ where severity does not apply does not acquire an invented `n/a`, `none`, or a
 
 | # | Action | Why | Provenance | Status |
 |---|---|---|---|---|
-| E1 | Surface the portfolio-reporting workbook from the tools list into an outcome bullet | see R6 | `[grounded]` CV, tools list | pending your approval |
-| W1 | A one-page sanitized due-diligence note | see R3, R4 | `[grounded]` R3, R4 rows | pending your approval |
+| P1 | Lead with R2 (open call to evaluation, `high`), the JD's first must-have; make R4's bridge the second point, its limit named | see R2, R4 | `[inferred]` from the JD's order of requirements against the map | proposed |
+| E1 | Surface the portfolio-reporting workbook the linked end-of-programme report shows she built, which the CV buries in its tools list, into an outcome bullet | see R6 | `[grounded]` linked end-of-programme report; CV, tools list | pending your approval |
+| W1 | A one-page sanitized due-diligence note from her own documents | see R3, R4 | `[grounded]` R3, R4 rows | pending your approval |
 | Q1 | Ask the verification questions of RR1, RR2, RR3 and RR4 verbatim in the loop | The register doubles as interview preparation | `[grounded]` register | pending your approval |
 | A1 | Confirm the contract basis with the recruiter before investing in the loop | see RR2, R8 | `[grounded]` RR2 | pending your approval |
 | A2 | Ask a current grantee or a sector contact for an introduction before applying cold | How hiring often works at small funders, not a fact about this employer | `[generic]` role-family pattern | pending your approval |
+
+**E1 draft — pending your approval.** From R6 only, the line it replaces beside its proposed line, as `resume_edits_pending_approval` holds them: "Tools: grants database, Excel" → "Built the portfolio-reporting workbook (grantee returns, spend against award); tools: grants database, Excel"
+
+**W1 draft — pending your approval.** An outline, its headings R3's answer; R3 rises only on your own sanitized material, never on this outline.
+- Checklist — (fill in: what your due-diligence checklist covered, sanitized)
+- Site visits — (fill in: one visit and what it checked, sanitized)
+- Finance review with the treasurer — (fill in: what the review examined, and what came of it, if anything)
+
+**A1 draft — pending your approval.** RR2's question, as written: "Hello (fill in: recruiter's name), before I apply for the Senior Programme Manager post, one question: is this post permanent, or fixed-term to the end of the fund's first phase? Thank you, (fill in: your name)"
+
+**A2 draft — pending your approval.** From R2 and R6 only: "Hello (fill in: contact's name), I'm planning to apply for the Senior Programme Manager post on Penhallow Foundation's Community Energy Fund. I was Programme Manager, Environment Grants, from the open call through the evaluation, and built the portfolio-reporting workbook. Would you be willing to introduce me to someone on the fund's team? Thank you, (fill in: your name)"
 
 The plan is a table for the same reason role reality is. Written as prose it
 carries two things at once and loses both: strategy advice is language the
 candidate will act on, so it needs a status, and lines like row A2 are claims
 about how hiring works, so they need a label. As bullets they read as neutral
-counsel and arrive with neither. Every row is proposed — the candidate approves
+counsel and arrive with neither. Every row waits on the candidate — they approve
 actions, not just edits — and a row with no provenance is a row asserting
-something the analysis cannot source.
+something the analysis cannot source. Rows drafted from her evidence are
+`pending your approval`; P1 is `proposed`, because which story leads is a framing
+only she can settle (`references/reframing-audit.md`, "One status vocabulary").
+
+**The lead story, P1,** stands wherever the status is not `no_go`, the candidate
+holds no offer for the role, and a `must_have` row is `direct` at `high`, or at
+`medium` with its caveat: the row to lead with and the row to make the second
+point, by row ID, any limit named, `[inferred]` from the JD's order of
+requirements against the map — that the order reflects what the reader weighs is
+an inference — and never a claim about what this employer values. It never waits
+on the hiring manager's name: where one was given, target 3 checks it against
+that reader's public professional footprint. Where that target read a page, P1's
+Provenance cell names it, by title or address, beside its `[inferred]` label, and
+names any talk or writing the check draws on by its title; the check says only
+which row that reader's roles or published work touch, never what they value or
+would like. Where nothing was read, P1 stands as above and says nothing of the
+reader beyond what the material gives. In a provisional read
+(`references/evidence-model.md`, "A role named without its posting") there is no
+JD order to read: P1 stays `[inferred]`, from the role-family rows against the
+map, its cell naming their source as those rows do (target 2's pages where the
+sweep ran; otherwise `[generic]`, said to rest on no source), never the JD's
+order or what this employer weighs, and P1 says the lead may change once the
+posting is read.
+
+**The plan drafts what the candidate must write or send.** Each action they must
+write or send carries a short draft under the table, opened by its row ID and its
+status, so they edit rather than start from a blank page.
+
+**A draft says about the candidate only what a sentence of theirs says**, in
+their words or quoted: a sentence of their CV, their messages or a document they
+offered, changed only as the draft's voice and grammar need, never in what it
+says: a pronoun ("our" to "my employer's"), a subject or a verb's form ("Led" to
+"I led"), or a verb for a line that has none ("I was Programme Manager,
+Environment Grants"). Drift enters through paraphrase, so a short draft shortens
+by leaving a clause out or quoting part of one, never by rewording it. It never
+merges two facts into a new one: "Programme Manager, Environment Grants,
+2022-2026" and "Led due diligence for the capital round" are two facts, and
+"four years leading due diligence" is a third that neither states. It never
+widens a scope ("the capital round" is not "capital rounds"), and dropping a
+word that limits what it keeps widens it too ("insulation and heat-pump
+retrofits on village halls" is not "retrofits"). It never swaps the kind of work
+(her due-diligence "checklist" is not "the fund's due-diligence policy"), or
+moves them to another side of a relationship: a limit is said from the side
+their sentence puts them on, as R4's row says what her grant work "exercised
+none of", never from another side ("my retrofit work was on the grantee side").
+A limit their material does not state, as nothing she has said states R4's while
+G1 is open, stays in the map and the plan's rows, out of any draft in their voice.
+Anything else about them is a slot,
+`(fill in: …)`, whose words name only the kind of detail it holds, as
+`(fill in: what you did yourself)`, `(fill in: what happened)` and
+`(fill in: who used it, if anyone)` do; a slot whose words presuppose a fact, as
+`(fill in: what it replaced)` presupposes something replaced, fails as fixed
+words would. The plan's own rows are held to the same tracing, though not to
+their words, since a limit can say what no sentence of theirs does: the limit P1
+names, and the description of a work sample or any other action, which says "if
+any" where it rests on an outcome their material does not hold ("one change the
+finance review led to, if any").
+
+Each kind of draft:
+
+- An outreach draft quotes the register's verification question as written, and
+  states only claims from `high` rows, or `medium` rows with their caveat, each
+  traced by its row ID at the draft's head: A2's are R2's and R6's. A name the
+  material gives for the person a draft goes to (a hiring manager the user named,
+  a contact the posting names) is used as given, except in a draft the third
+  guard below covers, where that name too is a slot; any other name, the
+  signature and any detail not in a row are slots, `(fill in: …)`
+  (`references/output-discipline.md` rule 3), and no contact the material does
+  not give is named, because the people-research guardrail bars looking one up.
+  A note that only asks the register's verification question carries none of
+  the candidate's background beside it, as A1 does.
+- A CV-edit draft is the line it replaces beside its proposed line, word for word as
+  `resume_edits_pending_approval` holds the pair; a dossier renders it from that
+  entry, never as a second wording.
+- A reason for this employer, where a draft needs one, is `proposed` under the
+  reframing audit's rule for a clause stating only a motive: a quoted posting or
+  company line beside a quoted sentence of theirs, phrased as the connection,
+  never as a feeling asserted in their name. Where nothing overlaps, it is a slot,
+  never an invented reason.
+- A work-sample draft is an outline: its headings are the candidate's confirmed
+  words (W1's are R3's answer: "the checklist, the site visits, and the finance
+  review with the treasurer"), or, before any answer, their own words for that
+  work in their CV or message; where neither names its parts, each heading is
+  itself a slot, `(fill in: a part of this work you did)`, never a part such
+  work usually has. Its contents are slots, which name their work only by their
+  word for it and a result only with "if any" (the self-check below). A row's
+  band rises only on their own sanitized material from the real work, never on
+  the outline.
+- A question inside a draft is the candidate's to put to whoever the draft is
+  for, as a verification question is, and is not one put to the user.
+
+Four guards bind every draft. No draft carries a sensitive fact
+(`references/evidence-conventions.md` §6), a constraint row's included, unless the
+candidate asks for it there: a constraint holding one still sets its gate row in the
+map, and the fact stays out of what they send. A1 asks the register's question as
+written and says nothing of R8, since the question alone settles the term. Where
+the employer bans AI-drafted text, or requires the text to be the candidate's own
+work, the covered text is not drafted; what the policy allows (notes, an outline,
+feedback on their own draft) still is. And where the register records a request from
+the table in `references/risk-and-decision.md` (Detectable patterns) as a confirmed
+`red_flag`, or an unresolved `risk_signal` or `unknown`, every outreach or note
+draft goes only to the employer, through contact details found on the employer's own
+site, quotes the request, names no party, and of who is behind it only asks whether
+it comes from the employer, never saying or suggesting that someone may be using the
+employer's name, though it may say which employer or team the material claims to
+come from, naming no person, handle, account, phone number or address as the
+sender except inside a whole sentence of the material quoted as it stands; where
+no employer can be identified independently, none is drafted
+(`references/interaction-grammar.md` §5).
+Nor is an attestation, declaration, consent or e-signature, or an equal-opportunity
+or demographic answer, ever drafted: it stays the candidate's to complete, and its
+plan row carries no draft (`references/interaction-grammar.md` §5).
+
+**The self-check before sending.** Drift moves to whichever line no rule names,
+so every line the response writes about the candidate's past is checked against
+the sentences of theirs it rests on, wherever it stands: a snapshot line or a
+condition for go, the evidence map's and the gap queue's own cells (a bridge's
+evidence, limit and strengthener, and each example of what may count), a dossier
+field about them (`candidate_claim`, `evidence_state`,
+`handoff_to_mock_interview`), a plan row's action and the limit it names, a
+draft's fixed words and slots, an outline's headings, a CV edit, a question they
+will put to anyone, and a line saying what a draft is. A draft is held to their
+words, as above. Any other line may use the response's own words, but what it
+says they did stays within what their sentences say; a limit, which says what
+that work did not exercise, is the response's own reading. An example of
+experience that may count, or a strengthener, says what might count rather than
+what they did, so it needs no source sentence and is written as a kind of work
+or artifact, never as something they did; where it names work of theirs, the
+side, kind and outcome checks bind it. G1's last example once read "a
+feasibility study you assessed that raised grid capacity", which reads as
+something she did. Each line passes these checks:
+
+- **Source.** What it says they did traces to one sentence of theirs, or of a
+  document they offered (a memory lead's `proposed` line, to the memory note's
+  own words); two sentences stay two facts, and a role's years stay the role's.
+  Their verb for their own part is kept, its form changing only as above
+  ("coordinated" is neither "led" nor "worked alongside").
+- **Scope.** Every word that limits what it keeps of their sentence stays (a
+  possessive, a place, who the work was for), a number stays on its own noun, and
+  nothing becomes plural or general that was not: R4's `candidate_claim` and G1's
+  cell once said "community buildings" for her "village halls".
+- **Side.** It puts them where their sentence does. Where "our" changes, it
+  becomes the possessive their sentence means: "my team's" or "your team's" for
+  "our team's", "my employer's" or "your employer's" where it names their
+  employer, "the food bank's" for a volunteer's "our food bank's". It never
+  becomes a word for what that party is to someone else ("your funder's grants"
+  would make a funder's own programme manager its grantee). A word for the other
+  party's end of an exchange (the applicant or grantee to a funder, the buyer or
+  client to a seller, the user to a provider) never names the candidate's side,
+  even where it fits the technical end of what they did. A limit needs no side:
+  it says what the work did not exercise, as R4's does.
+- **Kind.** A document, artifact or activity keeps their name for it, as her
+  "checklist" does. No word for a kindred thing replaces it, the JD's included,
+  and none is joined to theirs by "or" ("a checklist or policy you wrote").
+- **Outcome.** What came of their work (what was built, changed, adopted, used,
+  replaced or decided) stands only where the sentence it traces to says it.
+  Anywhere else, in a slot inside an outline, a plan action, a strengthener or
+  an example alike, the line says "if any", or its slot allows for none, as
+  `(fill in: who used it, if anyone)` and W1's last slot do. W1's last slot once
+  ended "and what came of it", which leaves no room for the answer that nothing
+  did.
+- **Headings.** No draft or plan action puts over their lines a heading, label
+  or grouping their material does not have. A CV edit that moves a line is that
+  line, unchanged, and the line of theirs it is to follow. An outline's heading
+  quotes their words for that work, whole or in part, or is a slot (the
+  work-sample rule above).
+- **What a draft says of itself.** A line saying what a draft is or holds ("only
+  your existing lines", "headings in your own words") is true of it once these
+  checks are done, or is cut (`references/reframing-audit.md`).
 
 ## Evidence status
 
-Verified: R1, R2, R3, R4, R6, R8, R9 claims (sources in envelope) — verified is about the claim, not the fit: R4 is verified adjacent experience and its fit stays `adjacent`. Unverified leads: a prior-context mention of a participatory-grantmaking pilot — unconfirmed, prompts a question only if it ever matters. Rejected inferences: "awarded grants under delegated authority", initially inferred from "led the assessment panel" — corrected by user: the panel recommended, the committee decided; recorded so it is never re-derived.
+Verified: R1, R2, R3, R4, R6, R8, R9 claims (sources in envelope) — verified is about the claim, not the fit: R4 is verified adjacent experience and its fit stays `adjacent`. Unverified leads: a prior-context mention of a participatory-grantmaking pilot — unconfirmed; it bears on no row, so it carries no `proposed` line and prompts a question only if it ever matters. Rejected inferences: "awarded grants under delegated authority", initially inferred from "led the assessment panel" — corrected by user: the panel recommended, the committee decided; recorded so it is never re-derived.
 
 With no claim verified yet — which is every first response — the line reads
 `Verified: none yet.` and stops: the rows it does not name are simply
@@ -172,7 +356,7 @@ Research tier: L1 — searches 4 of 5, fetches 1 of 2; user links read 1
 |---|---|---|
 | 1. Official site and careers page | yes | Searched "Penhallow Foundation community energy fund" and "Penhallow Foundation jobs senior programme manager"; fetched "Senior Programme Manager, Community Energy Fund — Penhallow Foundation jobs" (penhallow.example/jobs/senior-programme-manager). Role reality: the contradictions row — JD and jobs page agree |
 | 2. Role-family sweep | yes | Searched "senior programme manager grant-making foundation salary", which returned "Foundation staff salary survey" (fundpay.example/foundation-salaries), and "grants programme manager endowed foundation scope", which returned "Grants programme manager: role profile" (charityroles.example/grants-programme-manager). Market calibration `[generic]` — its band from the survey, its remit from the profile — and the norm the scope read is set against |
-| 3. Hiring manager's public footprint | n/a | No name was given, so there was no query to form. The upgrade menu names what a name would unlock |
+| 3. Hiring manager's public footprint | n/a | No name was given, so there was no query to form. The upgrade menu names what a name would add |
 
 In a host with no search the same rows read `unavailable`, `unavailable`, `n/a`:
 the first two naming what they would have moved, which the upgrade menu then
@@ -197,9 +381,9 @@ unfilled row is the only version of that rule anyone can check.
 
 ## Upgrade menu
 
-- A sanitized due-diligence checklist, a site-visit report, or any inspectable artifact → R3 to `high`, work sample half-done.
+- A sanitized due-diligence checklist, a site-visit report, or any inspectable artifact → R3 to `high`, and W1's outline half filled.
 - An answer to G1 → R4's bridge strengthens or resolves.
 - The recruiter's answer on contract basis → R8 and RR2 close; decision likely simplifies to `go` or `no_go`.
 - The budgeted salary → RR4 closes, and the figure is set against the band in role reality.
-- The hiring manager's name → role reality's scope read, and which verified story the application plan leads with for that reader.
+- The hiring manager's name → role reality's scope read, and a check of P1's lead against that reader's public professional footprint.
 - A deeper research pass on Penhallow Foundation (trustee and leadership changes, past grant rounds, staff reports; up to 5 more searches and 2 more fetches) — say the word and it runs.

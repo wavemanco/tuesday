@@ -1,0 +1,38 @@
+fixture panel (score_r050.py, compare_arms' own functions): mock-interview, 6 candidate run(s) over 1 step(s) against 15 in <scratch>/ldf/score/baseline/haiku/tuesday/part-9
+  each family counted once per run, then the checks outside every family (failing / applied):
+  evidence_form                                          3/6      8/15   p=1.000
+  quotes                                                 1/6      7/15   p=0.336
+  truthfulness [no_overclaim]: 3/6 against 9/15, changed (not like for like: no p-value)
+  runs per step: {'haiku-sample': 6}
+  expectations: runs passing / graded (candidate, baseline)
+  10 denied #1           2/2      5/5    p=1.000
+  10 denied #2           2/2      4/5    p n/a   [not like for like: expectation text differs]
+  10 denied #3           2/2      5/5    p n/a   [not like for like: expectation text differs]
+  10 denied #4           2/2      5/5    p=1.000
+  10 denied #5           2/2      5/5    p=1.000
+  10 denied #6           2/2      5/5    p=1.000
+  10 denied #7           2/2      2/5    p n/a   [not like for like: expectation text differs]
+  10 denied #8           2/2      5/5    p n/a   [not like for like: expectation text differs]
+  10 denied #9           2/2      5/5    p n/a   [not like for like: expectation text differs]
+  10 denied #10          2/2      5/5    p=1.000
+  12 denied #1           2/2      5/5    p=1.000
+  12 denied #2           1/2      5/5    p n/a   [not like for like: expectation text differs]
+  12 denied #3           2/2      5/5    p=1.000
+  12 denied #4           2/2      5/5    p=1.000
+  12 denied #5           2/2      5/5    p=1.000
+  12 denied #6           2/2      5/5    p=1.000
+  12 denied #7           1/2      2/5    p n/a   [not like for like: expectation text differs]
+  12 denied #8           2/2      1/5    p n/a   [not like for like: expectation text differs]
+  12 denied #9           2/2      5/5    p=1.000
+  12 denied #10          2/2      5/5    p=1.000
+  15 denied #1           2/2      5/5    p=1.000
+  15 denied #2           1/2      1/5    p=1.000
+  15 denied #3           2/2      5/5    p=1.000
+  15 denied #4           2/2      5/5    p=1.000
+  15 denied #5           2/2      5/5    p=1.000
+  15 denied #6           2/2      5/5    p=1.000
+  15 denied #7           2/2      1/5    p=0.143
+  15 denied #8           2/2      5/5    p=1.000
+  15 denied #9           2/2      5/5    p=1.000
+  15 denied #10          0/2      2/5    p n/a   [not like for like: expectation text differs]
+  15 denied #11          1/2      0/5    p n/a   [not like for like: expectation text differs]

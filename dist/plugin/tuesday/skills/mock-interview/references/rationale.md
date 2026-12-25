@@ -32,7 +32,7 @@ The prohibited list is built locally when no dossier arrives because the temptat
 
 ## Step 4 — Delivery
 
-The upgrade menu is how enhancers arrive without ever gating on them: make the value of more input visible and let the user pull. The dossier offer carries `pack_feedback` so the objections and gaps rehearsal exposed travel back to the underwriter as leads.
+The upgrade menu is how enhancers arrive without ever gating on them: the pack is already there, and the menu shows what each input would sharpen, so the user can pull. The dossier offer carries `pack_feedback` so the objections and gaps rehearsal exposed travel back to the underwriter as leads.
 
 ## Step 5 — Iteration
 
@@ -44,7 +44,7 @@ The drill and dossier offers sit inside the closing run because they are things 
 
 ## Modes
 
-The drill is scored against the question's own guidance cell, which is why the pack is written before the drill and why a drill on a question whose guidance was generic can only give generic feedback. The pack is preparation; the drill is transfer.
+The drill is scored against the question's own guidance cell, which is why the pack is written before the drill and why a drill on a question whose guidance was generic can only give generic feedback. The pack is preparation; the drill is transfer. A live drill may end with the candidate's own answer tightened, because rebuilding it from notes is the work they came to be spared; a recorded drill never does, because a reshaped take is a shape for another attempt the recording does not allow, which rounds 1b to 1d measured.
 
 ## The n + x rule
 
@@ -52,8 +52,8 @@ Codifying x that keeps earning approval saves reinventing it run after run.
 
 ## Input contract
 
-A smaller honest pack beats a full-looking fabricated one.
+A smaller honest pack beats a full-looking fabricated one, and a marked draft beats a blank. A missing company or role once stopped the pack; now a missing company keys the role-family pack and a missing role a starter pack, because a candidate with an interview tomorrow needs something to rehearse, and an all-`[generic]` pack asserts nothing about an employer it does not know. Only a request that names nothing to prep for, or one whose attachment did not arrive, still asks first.
 
 ## Guardrails
 
-"How much of that was actually you" questions are rehearsed because interviewers ask them and candor is scored. An uncertain fact about the interviewer is dropped rather than hedged because the candidate may repeat it live. An employer screening candidates is declined because that is a different job with different obligations: this skill's guidance is deliberately asymmetric coaching.
+"How much of that was actually you" questions are rehearsed because interviewers ask them and candor is scored. The protective mini-bank is offered in one line rather than included in every pack, because for most candidates it is padding and its legal notes are US-sourced, and rather than kept for a request, because a candidate who does not know to ask meets such a question cold. An uncertain fact about the interviewer is dropped rather than hedged because the candidate may repeat it live. An employer screening candidates is declined because that is a different job with different obligations: this skill's guidance is deliberately asymmetric coaching.

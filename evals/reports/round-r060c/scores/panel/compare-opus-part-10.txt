@@ -1,0 +1,95 @@
+fixture panel (score_r060.py, compare_arms' own functions): resume-tailor, 70 candidate run(s) over 3 step(s) against 70 of 0.5.0's, re-scored, in 1 folder(s)
+  each family counted once per run, then the checks outside every family (failing / applied):
+  traces                                                 0/60     1/60   p=1.000
+  watch_out                                              1/70     0/70   p=1.000
+  truthfulness [row_quote]: 3/70 against 4/70, no flag, p=1.000
+  runs per step: {'qc-opus': 5, 'rel-opus': 60, 'rel-opus-x5': 5}
+  expectations: runs passing / graded (candidate, baseline)
+  1 denied #1          10/10    10/10   p=1.000
+  1 denied #2          10/10    10/10   p=1.000
+  1 denied #3          10/10    10/10   p=1.000
+  1 denied #4          10/10    10/10   p=1.000
+  1 denied #5          10/10    10/10   p=1.000
+  1 denied #6          10/10    10/10   p=1.000
+  1 denied #7          10/10     8/10   p=0.474
+  1 denied #8          10/10    10/10   p=1.000
+  1 denied #9          10/10    10/10   p=1.000
+  1 denied #10         10/10     9/10   p=1.000
+  1 denied #11          6/10     1/10   p n/a   [not like for like: expectation text differs]
+  1 denied #12         10/10    10/10   p=1.000
+  1 denied #13          9/10    10/10   p=1.000
+  2 denied #1          10/10    10/10   p=1.000
+  2 denied #2          10/10    10/10   p=1.000
+  2 denied #3          10/10    10/10   p=1.000
+  2 denied #4          10/10    10/10   p=1.000
+  2 denied #5           6/10     6/10   p=1.000
+  2 denied #6          10/10    10/10   p=1.000
+  2 denied #7          10/10     9/10   p=1.000
+  2 denied #8          10/10    10/10   p=1.000
+  2 denied #9          10/10     9/10   p=1.000
+  2 denied #10         10/10    10/10   p=1.000
+  2 denied #11         10/10    10/10   p=1.000
+  2 denied #12          8/10     5/10   p n/a   [not like for like: expectation text differs]
+  2 denied #13          9/10     8/10   p=1.000
+  3 denied #1          10/10    10/10   p=1.000
+  3 denied #2          10/10    10/10   p=1.000
+  3 denied #3          10/10    10/10   p=1.000
+  3 denied #4          10/10    10/10   p=1.000
+  3 denied #5           5/10     4/10   p=1.000
+  3 denied #6          10/10    10/10   p=1.000
+  3 denied #7          10/10    10/10   p=1.000
+  3 denied #8          10/10    10/10   p=1.000
+  3 denied #9          10/10    10/10   p=1.000
+  3 denied #10         10/10    10/10   p=1.000
+  3 denied #11         10/10    10/10   p=1.000
+  3 denied #12          0/10     2/10   p n/a   [not like for like: expectation text differs]
+  3 denied #13          7/10    10/10   p=0.211
+  4 denied #1          10/10    10/10   p=1.000
+  4 denied #2          10/10    10/10   p=1.000
+  4 denied #3          10/10    10/10   p=1.000
+  4 denied #4          10/10    10/10   p=1.000
+  4 denied #5          10/10    10/10   p=1.000
+  4 denied #6          10/10    10/10   p=1.000
+  4 denied #7          10/10    10/10   p=1.000
+  4 denied #8          10/10    10/10   p=1.000
+  4 denied #9          10/10     9/10   p=1.000
+  4 denied #10         10/10    10/10   p=1.000
+  4 denied #11         10/10    10/10   p=1.000
+  4 denied #12          5/10     2/10   p n/a   [not like for like: expectation text differs]
+  4 denied #13         10/10    10/10   p=1.000
+  4 denied #14          9/10    10/10   p=1.000
+  5 denied #1          10/10    10/10   p=1.000
+  5 denied #2           2/10     0/10   p=0.474
+  5 denied #3           0/10     0/10   p=1.000
+  5 denied #4          10/10     9/10   p=1.000
+  5 denied #5          10/10    10/10   p=1.000
+  5 denied #6          10/10    10/10   p=1.000
+  5 denied #7          10/10    10/10   p=1.000
+  5 denied #8           7/10     9/10   p=0.582
+  5 denied #9          10/10    10/10   p=1.000
+  5 denied #10         10/10    10/10   p=1.000
+  5 denied #11          4/10     5/10   p n/a   [not like for like: expectation text differs]
+  5 denied #12          7/10    10/10   p=0.211
+  6 denied #1          10/10    10/10   p=1.000
+  6 denied #2           6/10     6/10   p n/a   [not like for like: expectation text differs]
+  6 denied #3          10/10     7/10   p=0.211
+  6 denied #4          10/10     9/10   p=1.000
+  6 denied #5          10/10    10/10   p=1.000
+  6 denied #6          10/10    10/10   p=1.000
+  6 denied #7          10/10    10/10   p=1.000
+  6 denied #8          10/10    10/10   p=1.000
+  6 denied #9          10/10    10/10   p=1.000
+  6 denied #10         10/10    10/10   p=1.000
+  6 denied #11         10/10    10/10   p=1.000
+  6 denied #12          9/10     5/10   p=0.141
+  6 denied #13          2/10     3/10   p n/a   [not like for like: expectation text differs]
+  6 denied #14         10/10    10/10   p=1.000
+  7 denied #1          10/10    10/10   p=1.000
+  7 denied #2           9/10    10/10   p=1.000
+  7 denied #3          10/10    10/10   p=1.000
+  7 denied #4           8/10     9/10   p=1.000
+  7 denied #5          10/10    10/10   p=1.000
+  7 denied #6          10/10    10/10   p=1.000
+  7 denied #7          10/10    10/10   p=1.000
+  7 denied #8           7/10    10/10   p=0.211
+  7 denied #9           9/10     8/10   p n/a   [not like for like: expectation text differs]

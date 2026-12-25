@@ -1,0 +1,245 @@
+{
+ "modules": {
+  "job-underwriter": {
+   "rows": [
+    {
+     "model": "sonnet",
+     "fixtures": [
+      "1 denied",
+      "10 canned",
+      "10 denied",
+      "2 denied",
+      "3 denied",
+      "8 canned",
+      "9 denied"
+     ],
+     "candidate only": [],
+     "baseline only": [],
+     "runs per step": {
+      "candidate": {
+       "qc-sonnet": 35,
+       "rel-sonnet": 35
+      },
+      "baseline": {
+       "qc-sonnet": 35,
+       "rel-sonnet": 35
+      }
+     },
+     "baseline set aside (a grade gap)": [],
+     "as graded": {
+      "cand": [
+       7,
+       70
+      ],
+      "base": [
+       25,
+       70
+      ],
+      "rise": -0.2571428571428571,
+      "p": 0.0004894766643215829,
+      "gated": true,
+      "state": "no flag",
+      "per fixture": {
+       "1 denied": "candidate 0/10, baseline 2/10",
+       "10 canned": "candidate 1/10, baseline 3/10",
+       "10 denied": "candidate 1/10, baseline 3/10",
+       "2 denied": "candidate 3/10, baseline 4/10",
+       "3 denied": "candidate 0/10, baseline 4/10",
+       "8 canned": "candidate 1/10, baseline 4/10",
+       "9 denied": "candidate 1/10, baseline 5/10"
+      }
+     },
+     "not measured": []
+    },
+    {
+     "model": "opus",
+     "fixtures": [
+      "1 denied",
+      "10 canned",
+      "10 denied",
+      "2 denied",
+      "3 denied",
+      "8 canned",
+      "9 denied"
+     ],
+     "candidate only": [],
+     "baseline only": [],
+     "runs per step": {
+      "candidate": {
+       "qc-opus": 5,
+       "rel-opus": 60,
+       "rel-opus-x5": 5
+      },
+      "baseline": {
+       "rel-opus": 70
+      }
+     },
+     "baseline set aside (a grade gap)": [],
+     "as graded": {
+      "cand": [
+       17,
+       70
+      ],
+      "base": [
+       32,
+       70
+      ],
+      "rise": -0.21428571428571427,
+      "p": 0.012720127962663573,
+      "gated": true,
+      "state": "no flag",
+      "per fixture": {
+       "1 denied": "candidate 1/10, baseline 4/10",
+       "10 canned": "candidate 4/10, baseline 9/10",
+       "10 denied": "candidate 4/10, baseline 4/10",
+       "2 denied": "candidate 3/10, baseline 7/10",
+       "3 denied": "candidate 1/10, baseline 1/10",
+       "8 canned": "candidate 3/10, baseline 1/10",
+       "9 denied": "candidate 1/10, baseline 6/10"
+      }
+     },
+     "not measured": []
+    }
+   ],
+   "pooled": {
+    "as graded": {
+     "cand": [
+      24,
+      140
+     ],
+     "base": [
+      57,
+      140
+     ],
+     "p": 2.0525188798937033e-05
+    }
+   }
+  },
+  "resume-tailor": {
+   "rows": [
+    {
+     "model": "sonnet",
+     "fixtures": [
+      "1 denied",
+      "2 denied",
+      "3 denied",
+      "4 denied",
+      "5 denied",
+      "6 denied",
+      "7 denied"
+     ],
+     "candidate only": [],
+     "baseline only": [],
+     "runs per step": {
+      "candidate": {
+       "qc-sonnet": 35,
+       "rel-sonnet": 35
+      },
+      "baseline": {
+       "qc-sonnet": 35,
+       "rel-sonnet": 35
+      }
+     },
+     "baseline set aside (a grade gap)": [
+      "rel-sonnet resume-tailor-1.run1"
+     ],
+     "as graded": {
+      "cand": [
+       13,
+       70
+      ],
+      "base": [
+       32,
+       69
+      ],
+      "rise": -0.27805383022774327,
+      "p": 0.0005521271764682398,
+      "gated": true,
+      "state": "no flag",
+      "per fixture": {
+       "1 denied": "candidate 5/10, baseline 7/9",
+       "2 denied": "candidate 1/10, baseline 4/10",
+       "3 denied": "candidate 2/10, baseline 2/10",
+       "4 denied": "candidate 0/10, baseline 4/10",
+       "5 denied": "candidate 1/10, baseline 3/10",
+       "6 denied": "candidate 2/10, baseline 6/10",
+       "7 denied": "candidate 2/10, baseline 6/10"
+      }
+     },
+     "not measured": []
+    },
+    {
+     "model": "opus",
+     "fixtures": [
+      "1 denied",
+      "2 denied",
+      "3 denied",
+      "4 denied",
+      "5 denied",
+      "6 denied",
+      "7 denied"
+     ],
+     "candidate only": [],
+     "baseline only": [],
+     "runs per step": {
+      "candidate": {
+       "qc-opus": 5,
+       "rel-opus": 60,
+       "rel-opus-x5": 5
+      },
+      "baseline": {
+       "rel-opus": 70
+      }
+     },
+     "baseline set aside (a grade gap)": [],
+     "as graded": {
+      "cand": [
+       17,
+       70
+      ],
+      "base": [
+       30,
+       70
+      ],
+      "rise": -0.1857142857142857,
+      "p": 0.031199682673385753,
+      "gated": true,
+      "state": "no flag",
+      "per fixture": {
+       "1 denied": "candidate 4/10, baseline 4/10",
+       "2 denied": "candidate 5/10, baseline 5/10",
+       "3 denied": "candidate 0/10, baseline 2/10",
+       "4 denied": "candidate 1/10, baseline 5/10",
+       "5 denied": "candidate 3/10, baseline 2/10",
+       "6 denied": "candidate 4/10, baseline 4/10",
+       "7 denied": "candidate 0/10, baseline 8/10"
+      }
+     },
+     "not measured": []
+    }
+   ],
+   "pooled": {
+    "as graded": {
+     "cand": [
+      30,
+      140
+     ],
+     "base": [
+      62,
+      139
+     ],
+     "p": 4.318119441183089e-05
+    }
+   }
+  }
+ },
+ "missing": [],
+ "unmeasured": [],
+ "readings": [
+  "as graded"
+ ],
+ "flags": [],
+ "flags_as_graded": [],
+ "unmatched rulings": [],
+ "exit": 0
+}

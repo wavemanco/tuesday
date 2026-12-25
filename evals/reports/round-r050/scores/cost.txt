@@ -1,0 +1,50 @@
+routing-haiku all            sessions $    7.46  graders $   0.00  streams  330 (0 without a result)  grade files    0  runs 330  scenarios   0  killed 0
+routing-opus all             sessions $  189.05  graders $   0.00  streams  330 (0 without a result)  grade files    0  runs 330  scenarios   0  killed 0
+routing-sonnet all           sessions $   98.86  graders $   0.00  streams  330 (0 without a result)  grade files    0  runs 330  scenarios   0  killed 0
+qc-sonnet part-10            sessions $   13.07  graders $   2.93  streams   35 (0 without a result)  grade files   70  runs  35  scenarios   0  killed 0
+qc-sonnet part-7             sessions $   45.07  graders $   5.95  streams   45 (0 without a result)  grade files   90  runs   0  scenarios  10  killed 0
+qc-sonnet part-8             sessions $   18.21  graders $   5.35  streams   35 (0 without a result)  grade files   70  runs  35  scenarios   0  killed 0
+qc-sonnet part-9             sessions $   19.98  graders $   4.19  streams   26 (0 without a result)  grade files   50  runs  25  scenarios   0  killed 0
+
+routing-haiku          sessions $    7.46  graders $   0.00  total $    7.46  runs 330 scenarios 0 killed 0 streams 330 grade files 0
+routing-opus           sessions $  189.05  graders $   0.00  total $  189.05  runs 330 scenarios 0 killed 0 streams 330 grade files 0
+routing-sonnet         sessions $   98.86  graders $   0.00  total $   98.86  runs 330 scenarios 0 killed 0 streams 330 grade files 0
+qc-sonnet              sessions $   96.33  graders $  18.41  total $  114.74  runs 95 scenarios 10 killed 0 streams 141 grade files 280
+the round              total $  410.11
+
+control/qc-sonnet part-8     sessions $    0.00  graders $   2.58  streams    0 (0 without a result)  grade files   70  runs  35  scenarios   0  killed 0
+control/rel-opus part-8      sessions $    0.00  graders $   5.14  streams    0 (0 without a result)  grade files  140  runs  70  scenarios   0  killed 0
+control/rel-sonnet part-8    sessions $    0.00  graders $   2.69  streams    0 (0 without a result)  grade files   70  runs  35  scenarios   0  killed 0
+haiku-sample part-10         sessions $    0.43  graders $   1.18  streams   17 (0 without a result)  grade files   28  runs  14  scenarios   0  killed 0
+haiku-sample part-7          sessions $    4.50  graders $   2.06  streams   18 (0 without a result)  grade files   36  runs   0  scenarios   4  killed 0
+haiku-sample part-8          sessions $    1.68  graders $   1.68  streams   19 (0 without a result)  grade files   28  runs  14  scenarios   0  killed 0
+haiku-sample part-9          sessions $    1.31  graders $   1.46  streams   13 (0 without a result)  grade files   20  runs  10  scenarios   0  killed 0
+qc-sonnet part-10            sessions $   13.55  graders $   2.92  streams   35 (0 without a result)  grade files   70  runs  35  scenarios   0  killed 0
+qc-sonnet part-7             sessions $   47.62  graders $   5.93  streams   45 (0 without a result)  grade files   90  runs   0  scenarios  10  killed 0
+qc-sonnet part-8             sessions $   18.70  graders $   5.00  streams   35 (0 without a result)  grade files   70  runs  35  scenarios   0  killed 0
+qc-sonnet part-9             sessions $   20.76  graders $   4.20  streams   25 (0 without a result)  grade files   50  runs  25  scenarios   0  killed 0
+rel-opus part-10             sessions $   46.63  graders $   5.88  streams   70 (0 without a result)  grade files  140  runs  70  scenarios   0  killed 0
+rel-opus part-7              sessions $  170.43  graders $  12.51  streams   90 (0 without a result)  grade files  180  runs   0  scenarios  20  killed 0
+rel-opus part-8              sessions $   69.06  graders $   9.97  streams   70 (0 without a result)  grade files  140  runs  70  scenarios   0  killed 0
+rel-opus part-9              sessions $   82.89  graders $  10.38  streams   60 (0 without a result)  grade files  120  runs  60  scenarios   0  killed 0
+rel-sonnet part-10           sessions $   13.44  graders $   2.94  streams   35 (0 without a result)  grade files   70  runs  35  scenarios   0  killed 0
+rel-sonnet part-7            sessions $   46.29  graders $   5.68  streams   45 (0 without a result)  grade files   90  runs   0  scenarios  10  killed 0
+rel-sonnet part-8            sessions $   18.48  graders $   5.08  streams   35 (0 without a result)  grade files   70  runs  35  scenarios   0  killed 0
+rel-sonnet part-9            sessions $   20.47  graders $   4.16  streams   29 (3 without a result)  grade files   50  runs  25  scenarios   0  killed 3
+side-opus part-7             sessions $    9.58  graders $   0.55  streams    6 (0 without a result)  grade files   12  runs   0  scenarios   2  killed 0
+side-opus part-8             sessions $   14.69  graders $   1.80  streams   14 (0 without a result)  grade files   28  runs  14  scenarios   0  killed 0
+side-opus part-9             sessions $   40.33  graders $   4.18  streams   24 (0 without a result)  grade files   48  runs  24  scenarios   0  killed 0
+side-sonnet part-7           sessions $    6.01  graders $   0.50  streams    6 (0 without a result)  grade files   12  runs   0  scenarios   2  killed 0
+side-sonnet part-8           sessions $    8.11  graders $   1.80  streams   14 (0 without a result)  grade files   28  runs  14  scenarios   0  killed 0
+side-sonnet part-9           sessions $   25.75  graders $   4.38  streams   26 (0 without a result)  grade files   52  runs  26  scenarios   0  killed 0
+
+control/qc-sonnet      sessions $    0.00  graders $   2.58  total $    2.58  runs 35 scenarios 0 killed 0 streams 0 grade files 70
+control/rel-opus       sessions $    0.00  graders $   5.14  total $    5.14  runs 70 scenarios 0 killed 0 streams 0 grade files 140
+control/rel-sonnet     sessions $    0.00  graders $   2.69  total $    2.69  runs 35 scenarios 0 killed 0 streams 0 grade files 70
+haiku-sample           sessions $    7.92  graders $   6.38  total $   14.30  runs 38 scenarios 4 killed 0 streams 67 grade files 112
+qc-sonnet              sessions $  100.63  graders $  18.05  total $  118.68  runs 95 scenarios 10 killed 0 streams 140 grade files 280
+rel-opus               sessions $  369.01  graders $  38.74  total $  407.75  runs 200 scenarios 20 killed 0 streams 290 grade files 580
+rel-sonnet             sessions $   98.69  graders $  17.87  total $  116.55  runs 95 scenarios 10 killed 3 streams 144 grade files 280
+side-opus              sessions $   64.60  graders $   6.53  total $   71.13  runs 38 scenarios 2 killed 0 streams 44 grade files 88
+side-sonnet            sessions $   39.88  graders $   6.68  total $   46.56  runs 40 scenarios 2 killed 0 streams 46 grade files 92
+the round              total $  785.38

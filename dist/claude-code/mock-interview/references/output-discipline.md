@@ -68,6 +68,12 @@ Three recall prompts plus a closing block of two is a five-question turn, and it
 reads as an interrogation however neatly it is sectioned. Either the embedded
 prompts *are* the budget or the closing block is — never both.
 
+A draft's marks are not questions. A `proposed` marker and a slot written in
+words (rule 3) carry no question mark and ask for no reply, so neither is
+counted, as an answer slot is not. A marker that ends in a question mark is a
+question, and counts wherever it sits: "Confirm?" beside a proposed row is one.
+What the budget counts is unchanged: every question the message asks.
+
 **Parameter: `question_budget`** — the maximum for one turn. Fewer is always
 allowed and often right; zero is correct when nothing asked could change anything.
 
@@ -122,6 +128,25 @@ enum to it can see what they are choosing.
 tell evidence from inference. No other notation may use square brackets: not `[x]`
 for an n+x offer, not `[TODO]`, not `[optional]`. A reader who has learned to scan
 for brackets must not find something else there.
+
+**A slot is written in words, in parentheses.** Where a draft needs a fact only
+the candidate holds, the gap is a slot naming what they supply, in the form
+`(fill in: how many funded projects)` or `(fill in: your notice period)`: never
+square brackets, which this rule reserves, nor underscores, an "X" or another
+stand-in, and never pre-filled with a value, an estimate, a range or an example.
+Its own words name only the kind of fact supplied: for the candidate's past they
+presuppose no ownership verb, event, use or outcome the material does not hold
+and borrow none of the JD's vocabulary for that history, so
+`(fill in: what you did yourself)`, never `(fill in: how you led it)`; where the
+fact may not exist, the slot says so, `(fill in: who used it, if anyone)`. It
+carries no question mark, asks for no reply and is not counted under rule 1. A
+slot is not a status: the row holding one keeps its own (`pending`, `proposed`
+for a proposal; in rehearsal, `proposed` for a proposal and no status otherwise)
+and cannot be approved until the candidate fills it (a `proposed` lead holding
+one can still be confirmed, its row then `pending` outside rehearsal, the slot
+still open), and no slot survives into the version produced on approval. An
+instruction for the interview written in its own words, such as mock-interview's
+answer slot, is the same kind of thing and keeps its form.
 
 No parameter. This is a collision, not a preference.
 
@@ -227,7 +252,11 @@ Three places it never goes:
 - **After an in-character turn of a live drill.** The interviewer's lines are the
   rehearsal; the feedback that ends the drill closes with the watch-out.
 - **On a turn that delivers nothing** — one that only asks for an input the skill
-  cannot run without, such as a missing job description.
+  cannot run without: a request with nothing to draft toward (no role, posting,
+  employer or invite named), or an attachment the user said they sent, such as a
+  posting or CV, that did not arrive (`interaction-grammar.md` §1). A role named without its posting is
+  not that turn, and neither is an invite that names neither company nor role:
+  each is something to draft toward.
 
 **Parameter: `watch_out`** — the skill's whole line: `**Watch-out:** ` and then
 one sentence, in plain words a user would know, naming what to check and against

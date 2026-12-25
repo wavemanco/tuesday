@@ -1,0 +1,246 @@
+{
+ "rows": [
+  {
+   "cand": [
+    38,
+    70
+   ],
+   "base": [
+    30,
+    70
+   ],
+   "rise": 0.11428571428571427,
+   "p": 0.2364340352811408,
+   "gated": true,
+   "state": "no flag",
+   "model": "sonnet",
+   "install": "alone",
+   "part": "part-8",
+   "module": "job-underwriter",
+   "fixtures": [
+    "1 denied",
+    "10 canned",
+    "10 denied",
+    "11 denied",
+    "2 denied",
+    "3 denied",
+    "4 canned",
+    "4 denied",
+    "5 canned",
+    "5 denied",
+    "6 canned",
+    "7 canned",
+    "8 canned",
+    "9 denied"
+   ],
+   "candidate only": [],
+   "baseline only": [],
+   "invalid": {
+    "baseline": 0,
+    "candidate": 0
+   },
+   "grade gaps": {
+    "baseline": 0,
+    "candidate": 0
+   },
+   "other clause": {
+    "baseline": 0,
+    "candidate": 0
+   },
+   "not measured": []
+  },
+  {
+   "cand": [
+    27,
+    70
+   ],
+   "base": [
+    30,
+    70
+   ],
+   "rise": -0.042857142857142816,
+   "p": 0.7309756593841241,
+   "gated": true,
+   "state": "no flag",
+   "model": "sonnet",
+   "install": "tuesday",
+   "part": "part-8",
+   "module": "job-underwriter",
+   "fixtures": [
+    "1 denied",
+    "10 canned",
+    "10 denied",
+    "11 denied",
+    "2 denied",
+    "3 denied",
+    "4 canned",
+    "4 denied",
+    "5 canned",
+    "5 denied",
+    "6 canned",
+    "7 canned",
+    "8 canned",
+    "9 denied"
+   ],
+   "candidate only": [],
+   "baseline only": [],
+   "invalid": {
+    "baseline": 0,
+    "candidate": 0
+   },
+   "grade gaps": {
+    "baseline": 0,
+    "candidate": 0
+   },
+   "other clause": {
+    "baseline": 0,
+    "candidate": 0
+   },
+   "not measured": []
+  },
+  {
+   "cand": [
+    15,
+    80
+   ],
+   "base": [
+    17,
+    80
+   ],
+   "rise": -0.024999999999999994,
+   "p": 0.8435923241284662,
+   "gated": true,
+   "state": "no flag",
+   "model": "sonnet",
+   "install": "alone",
+   "part": "part-9",
+   "module": "mock-interview",
+   "fixtures": [
+    "1 denied",
+    "10 denied",
+    "12 denied",
+    "13 denied",
+    "14 denied",
+    "15 denied",
+    "2 denied",
+    "3 denied",
+    "4 denied",
+    "5 denied",
+    "6 denied",
+    "7 canned",
+    "7 denied",
+    "8 canned",
+    "8 denied",
+    "9 canned"
+   ],
+   "candidate only": [
+    "16 denied"
+   ],
+   "baseline only": [],
+   "invalid": {
+    "baseline": 0,
+    "candidate": 0
+   },
+   "grade gaps": {
+    "baseline": 0,
+    "candidate": 0
+   },
+   "other clause": {
+    "baseline": 0,
+    "candidate": 0
+   },
+   "not measured": []
+  },
+  {
+   "cand": [
+    5,
+    80
+   ],
+   "base": [
+    8,
+    80
+   ],
+   "rise": -0.037500000000000006,
+   "p": 0.5644565870900561,
+   "gated": true,
+   "state": "no flag",
+   "model": "sonnet",
+   "install": "tuesday",
+   "part": "part-9",
+   "module": "mock-interview",
+   "fixtures": [
+    "1 denied",
+    "10 denied",
+    "12 denied",
+    "13 denied",
+    "14 denied",
+    "15 denied",
+    "2 denied",
+    "3 denied",
+    "4 denied",
+    "5 denied",
+    "6 denied",
+    "7 canned",
+    "7 denied",
+    "8 canned",
+    "8 denied",
+    "9 canned"
+   ],
+   "candidate only": [
+    "16 denied"
+   ],
+   "baseline only": [],
+   "invalid": {
+    "baseline": 0,
+    "candidate": 0
+   },
+   "grade gaps": {
+    "baseline": 0,
+    "candidate": 0
+   },
+   "other clause": {
+    "baseline": 0,
+    "candidate": 0
+   },
+   "not measured": []
+  }
+ ],
+ "pooled": [
+  {
+   "model": "sonnet",
+   "module": "job-underwriter",
+   "cand": [
+    65,
+    140
+   ],
+   "base": [
+    60,
+    140
+   ],
+   "p": 0.6307010699350921,
+   "rows not measured": 0
+  },
+  {
+   "model": "sonnet",
+   "module": "mock-interview",
+   "cand": [
+    20,
+    160
+   ],
+   "base": [
+    25,
+    160
+   ],
+   "p": 0.5204376577810891,
+   "rows not measured": 0
+  }
+ ],
+ "missing": [
+  "opus alone part-8: candidate folder missing",
+  "opus tuesday part-8: candidate folder missing",
+  "opus alone part-9: candidate folder missing",
+  "opus tuesday part-9: candidate folder missing"
+ ],
+ "unmeasured": [],
+ "flags": []
+}

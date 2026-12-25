@@ -11,14 +11,15 @@ imported from the checker rather than restated, so the builder and its check
 cannot drift.
 
 What it writes (README.md, "Install", says who installs which):
-  dist/<skill>.skill           one per skill, Tuesday's own `tuesday.skill` included,
-                               for a claude.ai upload: the source as it ships (packaged_files)
-  dist/claude-code/<skill>/    the personal install: each module hidden (sync.hide)
+  dist/tuesday.skill           the claude.ai upload, Tuesday alone: the source as it ships
+                               (packaged_files). Tuesday is one product, so no module has a
+                               package of its own; Tuesday runs each from its references/
+  dist/claude-code/<skill>/    the personal install, and the folders a project copies: Tuesday,
+                               and each module hidden (sync.hide)
   dist/plugin/tuesday/         the plugin: its manifest, and the same folders under skills/
   .claude-plugin/marketplace.json   the marketplace entry for the plugin
 
     python ci/package.py            # rebuild everything
-    python ci/package.py mock-interview   # rebuild one .skill file, and the trees
 """
 
 from __future__ import annotations
@@ -30,16 +31,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from check_skills import CLAUDE_CODE, DIST, PLUGIN, REPO, SKILLS_DIR, builds, packaged_files, skills
+import sync
+from check_skills import CLAUDE_CODE, DIST, PLUGIN, REPO, SKILLS_DIR, UPLOAD, builds, packaged_files
+
+HUB = SKILLS_DIR / sync.HUB_NAME
 
 
-def build(skill: Path) -> Path:
-    artifact = DIST / f"{skill.name}.skill"
+def build() -> Path:
+    """Write the claude.ai upload, dist/tuesday.skill: Tuesday's folder as it ships, one zip rooted at it."""
+    artifact = UPLOAD
     DIST.mkdir(exist_ok=True)
     # Deterministic: sorted names, fixed timestamps, so an unchanged skill
     # produces an identical file and a rebuild is not noise in the diff.
     with zipfile.ZipFile(artifact, "w", zipfile.ZIP_DEFLATED) as archive:
-        for name in sorted(packaged_files(skill)):
+        for name in sorted(packaged_files(HUB)):
             info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
@@ -61,16 +66,12 @@ def build_trees() -> int:
 
 
 def main() -> int:
-    wanted = set(sys.argv[1:])
-    targets = [s for s in skills() if not wanted or s.name in wanted]
-    unknown = wanted - {s.name for s in targets}
-    if unknown:
-        print(f"no such skill(s): {', '.join(sorted(unknown))}")
+    if sys.argv[1:]:
+        print(f"usage: python ci/package.py (no arguments: it rebuilds {UPLOAD.relative_to(REPO)}, "
+              f"the Claude Code builds and the marketplace file)")
         return 2
-    for skill in targets:
-        artifact = build(skill)
-        print(f"  built {artifact.relative_to(artifact.parent.parent)} "
-              f"({len(packaged_files(skill))} entries)")
+    artifact = build()
+    print(f"  built {artifact.relative_to(REPO)} ({len(packaged_files(HUB))} entries)")
     print(f"  built {CLAUDE_CODE.relative_to(REPO)}/, {PLUGIN.relative_to(REPO)}/ and the marketplace file "
           f"({build_trees()} files)")
     print("\nNow run: python ci/check_skills.py --only package --only builds")

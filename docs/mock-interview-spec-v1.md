@@ -43,22 +43,31 @@ the first response, from whatever inputs exist.
 
 | # | Section | Condition | Contents |
 |---|---|---|---|
-| 1 | **Fit snapshot** | Always | JD requirement × the candidate's evidence, quoted verbatim × gap-and-bridge language. With a dossier, the underwriter's `evidence_map` supplies the grading and its evidence quotes supply the cells |
+| 1 | **Fit snapshot** | Always; in a starter pack with no CV or background, one line in its place (`references/output-template.md`) | JD requirement × the candidate's evidence, quoted verbatim × gap-and-bridge language. With a dossier, the underwriter's `evidence_map` supplies the grading and its evidence quotes supply the cells |
 | 2 | **Interviewer read** | Only with real interviewer information | Career pattern, self-described style, what lands with them and why |
 | 3 | **Persona weights** | Always | Relationship priors adjusted by interviewer signals and by the loop — the rounds a loop source names, or the fallback archetype where none establishes the loop (the skill's research checklist defines both) — reasoning shown |
-| 4 | **Question banks** | Always | Per persona, under the rubric's coverage rules. Roughly 18–26 questions, depth following persona weight |
-| 5 | **Values cheat sheet** | Only when a values-style round is detected, as the research checklist defines it, and the published values are in hand | Each published value mapped to a story one of the candidate's quoted sentences carries (the fit-snapshot row named and its evidence cell quoted exactly), or a selection scaffold ending in its honest branch where none does. Where research could not establish the values, the section is dropped, and the pack says so and labels the values bank generic |
+| 4 | **Question banks** | Always | Per persona, under the rubric's coverage rules. Roughly 18–26 questions, depth following persona weight; 8–12 in a starter pack |
+| 5 | **Values cheat sheet** | Only when a values-style round is detected, as the research checklist defines it, and the published values are in hand | Each published value mapped to a story one of the candidate's quoted sentences carries (the fit-snapshot row named and its evidence cell quoted exactly), or, where none does, a selection scaffold ending in its honest branch, which may name one nearest quote, give a frame of `(fill in: …)` slots and draft the approach in the conditional, marked `proposed`. Where research could not establish the values, the section is dropped, and the pack says so and labels the values bank generic |
 | 6 | **Reverse questions** | Always | With a "why it lands" for each; at least one tied to the interviewer's own path when a profile exists |
 | 7 | **Delivery coaching** | Only when an assessment was provided | Never solicited; feeds from the assessment alone |
-| 8 | **Graded-deliverable build** | Only when the recruiter pre-declared one | A POV, presentation or take-home gets its own build section — theses with mandatory concessions, differentiation strategy, the requested close |
-| 9 | **Upgrade menu** | Always | Each missing input and what adding it would unlock |
+| 8 | **Graded-deliverable build** | Only when the recruiter pre-declared one | A POV, presentation or take-home gets its own build section — theses with mandatory concessions, differentiation strategy, the requested close, and for the recommended thesis a draft talk track opened by `proposed`. Where the recruiter or employer bans AI drafting of the deliverable, or requires it to be the candidate's own work, no talk track is drafted, and the theses, concessions, strategy and requested close stay only where the policy allows notes or an outline; the grounded facts stay, and so does what the policy allows (notes, an outline, feedback on their own draft) |
+| 9 | **Upgrade menu** | Always | Each missing input and what adding it would change in what was delivered, named by row or section |
 
-Two offers ride the delivery and are never pushed: the live drill, and emitting or
-updating `tuesday-dossier.md` with this pack's `pack_feedback`.
+Offers ride the delivery, a line each and never pushed: the live drill, emitting or
+updating `tuesday-dossier.md` with this pack's `pack_feedback`, then the protective
+mini-bank (included instead when the candidate raised such a topic).
 
-**Everything in this table is owed unconditionally where its condition holds.** A
-turn that delivers questions instead is not a lighter version of this skill; it is
-a different and worse product, and the rule that says so is §3.1.
+With the role and no company the pack is the role-family pack, owed like any
+other; with the company and no role, or an invite naming neither, it is a
+`[generic]` starter pack, with flat persona weights and only the sections
+`references/output-template.md` lists for it.
+
+**Everything in this table is owed unconditionally where its condition holds** (in a
+starter pack, where that list keeps it, and in a graded-deliverable build under an
+AI-drafting ban or own-work rule, what row 8 keeps). Only a request that names
+nothing to prep for, or one whose attachment did not arrive, asks and delivers
+nothing. Any other turn that delivers questions instead is not a lighter version of
+this skill; it is a different and worse product, and the rule that says so is §3.1.
 
 ## 3. The rules that bind it
 
@@ -66,7 +75,8 @@ a different and worse product, and the rule that says so is §3.1.
 
 The first response delivers a complete pack. Clarifying questions ride *with* it,
 never before it. Whatever is missing, the pack is built on a stated assumption and
-the questions are framed as what would restructure it.
+the questions are framed as what would restructure it. The one exception is §2's:
+a request that names nothing to prep for, or one whose attachment did not arrive.
 
 This is the repository's one rule and it is stated here because its absence from a
 spec is precisely how it was violated. The degradation ladder (§4) exists so a
@@ -110,12 +120,12 @@ published talks and writing. Nothing personal, no contact-detail hunting.
 |---|---|---|
 | Round type + relationship to interviewer | Structural | Full-loop pack with flat persona weights — noticeably weaker; say so. Always worth the Step 1 question: cheap, un-researchable, reshapes the skeleton |
 | Full JD text | Core | Research a representative JD for the title; label JD-derived questions `[inferred]`, or `[generic]` where research could not run |
-| Candidate CV / background | Core | Fit snapshot becomes a self-assessment worksheet; guidance becomes story-*selection* scaffolds rather than story-mapped answers — as it does, CV or not, for any question none of the candidate's sentences carries |
+| Candidate CV / background | Core | Fit snapshot becomes a self-assessment worksheet; guidance becomes story-*selection* scaffolds rather than story-mapped answers — as it does, CV or not, for any question none of the candidate's sentences carries; work the host remembers becomes marked leads, never evidence |
 | `tuesday-dossier.md` | Enhancer | Everything is derived rather than inherited; `prohibited_claims` must then be built locally (§6) |
 | Interviewer identity / profile | Enhancer | Drop the interviewer read; personas fall back to round-type priors; reverse questions go role-generic |
 | Company research | Enhancer | Generated by the research module at the consented tier — never asked for, made |
 | Recruiter / HR guidance | Enhancer, high-leverage | Coverage assumed from round-type priors; no graded-deliverable section |
-| Prep time available | Structural-lite | Default to the full pack |
+| Prep time available | Structural-lite | Triage sized to a stated default (from the interview date, else about two hours); never asked, and one upgrade-menu line offers to resize it |
 
 ## 5. Triggering
 
