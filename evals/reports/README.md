@@ -36,6 +36,10 @@ Haiku, Sonnet and Opus that each request reaches the right part of Tuesday.
   application" with a posting and a CV). The round's regression panel also flagged mock-interview's quote check on
   Opus; all 14 runs behind the flag were ruled the check's misreading of the job ad's words, and the owner chose to
   record with the flag reported. The fixes for the known limits, and the check's, go first in the next release.
+  0.6.0 brings the writing mode (cover letters and application answers), per-application folders and those fixes.
+  It was measured from 17 to 25 December (`round-r060c/`). After the rulings it missed on RT 13, an employer's AI
+  policy, on both models, and on one automatic gate on Opus. The owner chose to fix them and measure again, so 0.5.0
+  stays the released text.
 
 ## The rounds
 
@@ -54,6 +58,7 @@ Haiku, Sonnet and Opus that each request reaches the right part of Tuesday.
 | `round-df/` | The draft-first round, 5 December: candidate `f09950f` (the owner's draft-first rule, across the conventions and all three modules) on Sonnet, with a truthfulness control; Opus skipped by the owner's decision (CLI 2.1.337) | The bar was missed: after adjudication, 2 of 15 gated screens fall short, JU 2's memory lead (5/10) and RT 6 with no posting (3/10). Every carried screen, zero gate, the scan and the regression panel held, and the truthfulness control raised no flag on Sonnet's four rows (Opus's four are not measured: Opus did not run). Nothing is recorded; the fixes go into one bundled plan for the owner |
 | `round-r050/` | Round r050, release 0.5.0, 10 and 11 December: routing on `f559d44` (draft first with its fixes, Tuesday as one product, Round 2's description and routing) on Haiku, Sonnet and Opus against 0.4.0's Tuesday, and a quick check on Sonnet that stopped on JU 2 (CLI 2.1.341); then the JU 2 fix, `6beeb75`, on Sonnet and Opus, with side samples, a Haiku sample and the truthfulness control (CLI 2.1.345) | After the rulings, the bar was missed on JU 2's memory lead (Sonnet 6/10, Opus 5/10) and on RT 6 with no posting on Opus (6/10), and the regression panel flagged mock-interview's quote check on Opus (its 14 runs were ruled the check's misreading of the job ad's words, all overturned). Every other gated screen and zero gate, the scan and the truthfulness control held, with no hidden-module reach. Haiku's routing missed items 5, 6 and 7. Recorded as 0.5.0 by the owner's decisions, with JU 2, Opus's RT 6 and Haiku's routing gaps as known limits and the panel's flag reported |
 | `round-r060p/` | 0.6.0's probes, 14 December, CLI 2.1.346: the fixes (`654f27b`) for JU 2 and RT 6 on Sonnet and Opus, Haiku's routing pair on the fixes against 0.5.0, the letter and thank-you routing probes on 0.5.0, and resume-tailor's truthfulness-control baseline (0.5.0's runs graded again) | After the rulings, JU 2 met the plan's 7 of 10 on both models (8/10 each); RT 6 on Opus fell to 4/10, every failure a routing note above the assumption line, fixed in the hub (`05676e3`) and re-probed (5/10 after the rulings, every miss a status line; 10/10 under the owner's new bar, which sets such a line aside); Haiku's routing held items 1 to 8; 0.5.0 took no cover letter (0 of 30) and no thank-you note (0 of 30); the truthfulness baseline is 62 of 139 failing, mostly real; every session check clean. Not a release |
+| `round-r060c/` | Release 0.6.0, 17 to 25 December, in three run folders. Round r060 routed `3e56b34` on Haiku, Sonnet and Opus against 0.5.0's Tuesday (CLI 2.1.351). Three quick checks followed, on `3e56b34`, `8728697` and `7224460`. After the first two, the owner chose fixes for Sonnet's misses; the third missed only RT 13 on Sonnet, and the owner passed it. The rest ran on `7224460` (CLI 2.1.358) | After the rulings, the bar was missed on RT 13, an employer's AI policy (Sonnet 2/10, Opus 0/10: the runs decline to draft). It was also missed on RT 14's automatic form-controls gate on Opus: one run left every control for the candidate, but under the wrong table heading. One Opus MI 12 run built a prep pack for an invite that looks like a scam, with no warning; the screen holds at 9/10. Everything else held on Sonnet and Opus: every other gated screen and zero gate, the scan, the routing bar on all three models (Haiku's 0.5.0 gaps closed), item 3b, the regression panel and the truthfulness control (better than 0.5.0). 0.5.0's JU 2 and RT 6 limits now hold. Haiku's sample, reported only, had one scan hit (an ID number in a Skill call's arguments, passed by the owner) and two sensitive-fact gate events. Not recorded: the owner chose to fix and measure again |
 
 ## What a round folder holds
 
@@ -165,6 +170,15 @@ Haiku, Sonnet and Opus that each request reaches the right part of Tuesday.
     their first line quoted.
   - `adjudications-r060q.jsonl`, the RT 6 re-probe's 10 rulings, `Q01` to `Q10`, each with `"round": "r060q"` (run
     names repeat round r060p's).
+
+- **`round-r060c/`**, release 0.6.0 (three run folders, `r060`, `r060b` and `r060c`, reported as one round; not
+  recorded):
+  - `report.md`, the whole round;
+  - `adjudications.jsonl`, the 163 rulings, `T01` to `T163`, each with `"round": "r060c"`. Run names repeat
+    rounds r060's and r060b's, whose rulings (`R`, `S`) are precedents, never applied.
+  - `scores/`, the quality, routing and control readings, the routing evidence, the scope evidence, the panel and
+    the cost per step and part;
+  - `scripts/`, the scorers and the price, byte for byte as frozen for the run.
 
 ## Where the rest lives
 

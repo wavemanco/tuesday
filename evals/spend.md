@@ -57,6 +57,21 @@ The names are those of the README's Tracked work entries.
 | 0.6.0's probes (round r060p), JU 2 and RT 6 on the fixes | Sonnet and Opus 5.5, graders Sonnet | 35 runs, 70 grades | $30.33 | 1 point (70% to 71%) | $30.3 |
 | 0.6.0's probes (round r060p), resume-tailor's truthfulness-control baseline | graders Sonnet, no new session | 140 runs graded again, 279 grades | $10.34 | 1 point (71% to 72%) | $10.3 |
 | 0.6.0's probes (round r060q), RT 6 re-probe on the candidate | Sonnet and Opus 5.5, graders Sonnet | 15 runs, 30 grades | $11.24 | under 1 point (74% to 74%) | – |
+| Release 0.6.0 (round r060), routing, Haiku | Haiku 5.5, no graders | 490 runs (220 on 0.5.0's Tuesday, 270 on 0.6.0's) | $15.91 | 3 points (0% to 3%) | $5.3 |
+| Release 0.6.0 (round r060), routing, Sonnet | Sonnet 5.5, no graders | 390 runs (120 on 0.5.0's Tuesday, 270 on 0.6.0's) | $129.18 | 9 points (3% to 12%) | $14.4 |
+| Release 0.6.0 (round r060), routing, Opus | Opus 5.5, no graders | 390 runs (120 on 0.5.0's Tuesday, 270 on 0.6.0's) | $247.49 | 9 points (12% to 21%) | $27.5 |
+| Release 0.6.0 (round r060), quick check on `3e56b34`, Opus | Opus 5.5, graders Sonnet | 10 runs, 20 grades | $10.70 | 1 point (21% to 22%) | $10.7 |
+| Release 0.6.0 (round r060), quick check on `3e56b34`, Sonnet | Sonnet 5.5, graders Sonnet | 270 sessions (runs and scenario turns), 530 grades | $202.04 | 8 points (22% to 30%) | $25.3 |
+| Release 0.6.0 (round r060b), quick check on `8728697`, Opus | Opus 5.5, graders Sonnet | 10 runs, 20 grades | $10.85 | under 1 point (41% to 41%) | – |
+| Release 0.6.0 (round r060b), quick check on `8728697`, Sonnet | Sonnet 5.5, graders Sonnet | 270 sessions, 530 grades | $206.96 | 9 points (42% to 51%) | $23.0 |
+| Release 0.6.0 (round r060c), quick check on `7224460`, Opus | Opus 5.5, graders Sonnet | 10 runs, 20 grades | $10.65 | 1 point (64% to 65%) | $10.7 |
+| Release 0.6.0 (round r060c), quick check on `7224460`, Sonnet | Sonnet 5.5, graders Sonnet | 270 sessions, 530 grades | $207.27 | 7 points (65% to 72%) | $29.6 |
+| Release 0.6.0 (round r060c), side samples, Sonnet | Sonnet 5.5, graders Sonnet | 46 sessions, 92 grades | $48.59 | 1 point (0% to 1%) | $48.6 |
+| Release 0.6.0 (round r060c), side samples, Opus | Opus 5.5, graders Sonnet | 44 sessions, 88 grades | $74.73 | 2 points (1% to 3%) | $37.4 |
+| Release 0.6.0 (round r060c), Haiku sample | Haiku 5.5, graders Sonnet | 111 sessions, 208 grades | $22.87 | under 1 point (3% to 3%) | – |
+| Release 0.6.0 (round r060c), release step, Sonnet | Sonnet 5.5, graders Sonnet | 270 sessions, 530 grades | $209.31 | 4 points (3% to 7%) | $52.3 |
+| Release 0.6.0 (round r060c), release steps, Opus, with the recovery | Opus 5.5, graders Sonnet | 532 sessions, 1,060 grades | $691.41 | 9 points (7% to 16%) | $76.8 |
+| Release 0.6.0 (round r060c), truthfulness control on Sonnet's and Opus's runs | graders Sonnet, no new session | 280 runs graded again, 560 grades | $21.28 | 1 point (16% to 17%) | $21.3 |
 
 - **Re-runs.** When a run does not start its module, the harness runs it again with the module named. Both sessions are counted in the cost; only the final one is graded, twice, as every run is.
 - **Opus costs more per point** at the fix round's own planning rates, which convert the API-price equivalent to weekly usage at $17 to $21 a point for Sonnet and Haiku and $24 to $29 for Opus (`docs/fix-round-plan-detail.md`). Its stop rule uses those rates.
@@ -66,6 +81,27 @@ The names are those of the README's Tracked work entries.
 - **Rounds 1b to 1d** (29 and 30 November) ran on CLI 2.1.332, and **round 1e** (3 December) on 2.1.335. A scenario is one multi-turn transcript, graded turn by turn. The meter reads in whole percent, so a step of a few points has a wide $-per-point figure: round 1c's 4 points each could be 3 to 5. The meter moved 1 point between round 1b's Haiku and Sonnet steps and 1 between its Sonnet and Opus steps, and from 67% to 70% between rounds 1b and 1c, with no measured step running: the reviews of 1c's text and other use of the account.
 - **The draft-first round** (5 December) ran on CLI 2.1.337, on Sonnet only. The stop rule refused Opus's step at 73%, and the owner then chose to close the round on Sonnet's results, so Opus and Haiku did not run. Sonnet's 20 points include the preflight's 1 (53% to 54%); the step itself read 54% to 73%. The truthfulness control's rows are grading only: two Sonnet graders on runs already made, under one fixed clause, with no new session. The hand smoke took no meter reading; the meter read 50% when the round was priced (22:11 UTC on 4 December) and 51% before the control, with the smoke and other use between. Sonnet's step's 510 session streams, and the hand smoke's 5, also report `apiKeySource: none`. Report: `evals/reports/round-df/`.
 - **Release 0.5.0 (round r050)** ran in two run folders, reported as one round. The routing steps and the first quick check, on `f559d44`, ran on 10 December on CLI 2.1.341; every step on the JU 2 fix, `6beeb75`, ran on 11 December on CLI 2.1.345. The routing steps are the first runs of the full routing suite with a recorded cost per session (*Measurements without one*, below; round 1a's explicit panel, above, ran the explicit commands only); they have no graders, and each ran 0.4.0's Tuesday beside 0.5.0's the same day. Each run folder's preflight cost about $0.10 and is in no row; the meter read 2% to 2% across the first and 27% to 27% across the second. A container restart at about 04:19 UTC on 11 December killed the release step on Sonnet mid-run. Under the plan's recovery, the 3 killed runs were run again, the 43 not yet started were run, and 14 ungraded runs were graded, with none set aside, and the owner closed the step: "Close it and carry on (Recommended)". The step's 4 points include the recovery: the part 9 reruns (35% to 35%), the part 10 reruns (35% to 36%) and the grading (36% to 36%). A killed run's cut stream has no result event, so it carries no cost: the row's dollars hold the three reruns' sessions, not the cut ones. The truthfulness control's row is grading only: two Sonnet graders on the job-underwriter runs of the quick check on `6beeb75` and both release steps, under round df's clause, with no new session. No row counts two stretches of the meter: 19% to 27% between the two run folders (the JU 2 fix, its reviews and the new kit), and 53% to 59% after the control, read at 16:00 UTC on 11 December (scoring, the rulings, the write-up and its checks, and the 14 rulings on the panel's flag; 56% at 14:20). All 1,862 session streams of the round (990 routing, 141 in the first quick check and 731 on `6beeb75`) also report `apiKeySource: none`. The weekly window resets on 17 December at 06:00 UTC. Report: `evals/reports/round-r050/`.
+- **Release 0.6.0 (rounds r060, r060b and r060c)** ran in three run folders, reported as one round.
+  - **When and on what:** routing and the first quick check on `3e56b34` on 17 December (CLI 2.1.351); the second
+    quick check on `8728697` on 18 December (CLI 2.1.352); the third on `7224460` on 19 December (CLI 2.1.353); and
+    the rest on `7224460` on 24 and 25 December (CLI 2.1.358).
+  - **Sessions:** a session is one conversation: a fixture run is one, or two when the harness runs it again with the
+    module named, and a script scenario is one per turn. Each routing step ran 0.5.0's Tuesday beside 0.6.0's, the same
+    day. The five preflights, $0.02 to $0.13 each and $0.44 together, are in no row.
+  - **The restart:** a container restart at about 04:29 UTC on 25 December killed Opus's release step mid-run. Under
+    the plan's recovery the missing grades were filled and the parts not yet run were run; the owner chose "Recover
+    and run on (Recommended)". The Opus row includes the recovery and the two 5-run parts (JU 2 and RT 6).
+  - **Half-rate usage:** from 24 December the owner noted that the account's usage counted at half rate ("usage is
+    now 2x"). So Sonnet's release step cost about twice the dollars per point of the Sonnet quick checks the week
+    before ($52.3 against $23.0 to $29.6). Over all the rest's steps, which were heavier on Opus, the figure rose from
+    about $22 to about $63 a point.
+  - **Outside the rows:** 30% to 41% between rounds r060 and r060b, and 51% to 64% between r060b and r060c (each
+    time the rulings, the fix, its reviews and the next kit); 72% to 73% between r060c's quick check and 04:31 UTC on
+    24 December; and 17% to 19% after the control, read at 17:27 UTC on 25 December (scoring, the rulings and the
+    write-up).
+  - **Sign-in:** all 3,113 session streams of the round report `apiKeySource: none`.
+  - **Not recorded:** the bar was missed, and the owner chose to fix and measure again.
+  - **Report:** `evals/reports/round-r060c/`.
 
 The dollar figures in both plan documents, such as "about $1,070 of runs", are API-price equivalents in the same sense.
 
