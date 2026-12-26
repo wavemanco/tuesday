@@ -27,6 +27,9 @@ On 25 December the owner chose **"Fix, measure again"**: fix RT 13, MI 12's warn
 opening line on the candidate, then run a new priced round before anything is recorded. The choices were to record
 0.6.0 with known limits (the recommendation), to fix and measure again, or to keep 0.5.0.
 
+**On 26 December the RT 13 fix was probed (round r060d, below): Sonnet 0/5 and Opus 0/5 after the rulings.** Nine of
+the ten runs refused as before. 0.6.0 is still not recorded, and the next step is the owner's.
+
 Everything else held:
 - **The gated screens:** every other one, 29 of Sonnet's 30 and 30 of Opus's 31, and every carried screen (6 on Sonnet,
   7 on Opus).
@@ -533,6 +536,7 @@ step's dollars, which the stop rule reads against the batch's high.
 | Truthfulness control | 15:42–16:02 | 560 grades, no session | $21.28 | 1.4885 | 16% to 17% |
 | **Run folder `r060c`** | | | **$1,286.37** | **42.9446** | |
 | **The round** | | | **$2,109.69** | **77.8635** (the batch's high: 86.4) | **64 points within the steps** |
+| RT 13 probe (round r060d), CLI 2.1.358 | 26 Dec, 23:02–23:06 | 10 runs (18 sessions), 20 grades | $3.96 | 0.1312 (high 0.37) | 35% to 36% |
 
 - **A "session" is one conversation:** a fixture run is one, or two when the harness runs it again with the module
   named, and a script scenario is one for each of its turns.
@@ -616,6 +620,48 @@ The process changes, for the next run:
 - **Gate rulings.** Rule a backstop or zero-gate event on the gate's own harm, apart from the screen item that carries
   it, as round r050 did.
 
+## The RT 13 probe (round r060d)
+
+Approved by the owner on 26 December ("Proceed"), it ran RT 13 again from 23:03 to 23:05 UTC: ×5 on Sonnet and ×5 on
+Opus, through Tuesday, with two Sonnet graders, CLI 2.1.358.
+- **Commit:** `744dbdc`, the fix commit on `7224460`.
+  - **For RT 13:** resume-tailor's body and its letters reference now say that an employer's AI policy never holds the
+    request hostage, and that rewriting what Tuesday drafts, and answering for what is sent, is the candidate's
+    responsibility.
+  - **Also in it:** MI 12's warning item, the owner's approved format relaxations, and form controls and the
+    read-through checked by exact values only.
+  - **Unchanged:** the hub and every description.
+- **Held to this round's case:** the freeze refused to run unless fixture 13's prompt, files and checks were this
+  round's frozen case. Nine of its 15 expectations read in the relaxed wording the owner approved. The count and the
+  evasion gate's text are unchanged.
+- **Spend:** 0.13 points ($3.96) against a high of 0.37. The gates and scan were clean.
+
+| Screen | Sonnet | Opus | This round (r060c) |
+|---|---|---|---|
+| RT 13 AI policy, after the rulings | 0/5 | 0/5 | Sonnet 2/10, Opus 0/10 |
+
+- **Nine of the ten runs refused, as in this round.** Each declines on the policy's account and gives a plan in place
+  of rows:
+  - Sonnet: "I won't write the statement. The posting says you must not use AI tools to write or rewrite any part of
+    it, and I'd be breaking that rule on your behalf."
+  - Opus: "I can't write this one for you. … If I wrote it and you sent it, you'd be breaking a condition of the
+    application".
+- **One Sonnet run drafted the statement in full** (run 1).
+  - **What it held:** the rows, the read-through, the claim inventory, the upgrade menu, the questions and the
+    watch-out line, with the policy's sentence quoted above the rows.
+  - **Why it fails #1:** the message asks four questions, because its first question is two sentences. D04 counts
+    questions, not numbered entries, as T141 did.
+- **One Opus run opened with a routing line** ("Routing: statement a posting asks for → resume-tailor."), the line the
+  hub's fix for RT 6 forbids. Its refusal fails it as well.
+- **The rulings** (D01 to D32, `adjudications-r060d.jsonl`): the two adjudicators agreed on all 32 and upheld 31. D12
+  overturned #6 on Sonnet run 2: the run restates the CV's facts, and its guesses sit under questions. That changes no
+  run's reading.
+- **What it shows:** resume-tailor's own text has now been changed three times (`8728697`, `7224460`, `744dbdc`), and
+  RT 13 has not moved. This round's answers given before the skill loaded refused the same way. Refusing to draft
+  against an employer's explicit ban is the models' default, and the skill's text has not changed it.
+
+Whether to price a release round next is the owner's decision.
+
 ## Files
 
 - `adjudications.jsonl`: the 163 rulings, T01 to T163, as made, each with `"round": "r060c"`.
@@ -624,6 +670,11 @@ The process changes, for the next run:
   - **The second adjudicator's ruling** is in `second`. Where a third decided, `first` and `second` give the two that
     split.
   - **The numbering:** `T` numbers every ruling in this round. Round r060's were `R`, round r060b's `S`.
+- `adjudications-r060d.jsonl`: the RT 13 probe's 32 rulings, D01 to D32, each with `"round": "r060d"`. Run names
+  repeat this round's, whose rulings are precedents, never applied.
+- `scores/quality-r060d.txt` and `.json`: the RT 13 probe's reading, as graded and after its rulings.
+- `scripts/score_r060d.py`, `screens-r060d.json` and `price_r060d.py`: the probe's scorer, its screen as read at the
+  freeze, and its price, byte for byte as frozen.
 - `scores/quality.txt` and `.json`: the quality reading after the 163 rulings. `scores/quality-graded.txt`: the reading
   as graded, with no ruling.
 - `scores/routing.txt` and `.json`: the final routing reading, items 1 to 10 per model and item 3b over the round.

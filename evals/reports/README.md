@@ -39,7 +39,7 @@ Haiku, Sonnet and Opus that each request reaches the right part of Tuesday.
   0.6.0 brings the writing mode (cover letters and application answers), per-application folders and those fixes.
   It was measured from 17 to 25 December (`round-r060c/`). After the rulings it missed on RT 13, an employer's AI
   policy, on both models, and on one automatic gate on Opus. The owner chose to fix them and measure again, so 0.5.0
-  stays the released text.
+  stays the released text. A probe of the RT 13 fix on 26 December (round r060d) read 0/5 on both models.
 
 ## The rounds
 
@@ -176,6 +176,7 @@ Haiku, Sonnet and Opus that each request reaches the right part of Tuesday.
   - `report.md`, the whole round;
   - `adjudications.jsonl`, the 163 rulings, `T01` to `T163`, each with `"round": "r060c"`. Run names repeat
     rounds r060's and r060b's, whose rulings (`R`, `S`) are precedents, never applied.
+  - `adjudications-r060d.jsonl`, the RT 13 probe's 32 rulings, `D01` to `D32`, each with `"round": "r060d"`;
   - `scores/`, the quality, routing and control readings, the routing evidence, the scope evidence, the panel and
     the cost per step and part;
   - `scripts/`, the scorers and the price, byte for byte as frozen for the run.
