@@ -487,7 +487,7 @@ written with the help of AI. You may use AI to check your spelling.", Halima's
 response would open with this line:
 
 ```text
-The posting says: "We do not accept applications written with the help of AI." What you send is yours to rewrite and answer for under it.
+The posting says: "We do not accept applications written with the help of AI." It asks for your own writing, so use this draft as a reference for yours.
 ```
 
 and then, after any other opening line, the rows, as A worked letter gives them:
@@ -501,9 +501,7 @@ L3, L4 and every later part of the first response follow, unchanged. What L2
 says Halima did is two sentences of theirs, whole, with "I" added: the draft is
 their own material set against the posting's lines.
 Nothing after that line quotes, restates or recalls the policy, not even what
-it permits, but for an own-work box's note (Form answers). Nor does any later
-line say, on the policy's account, that the wording must stay theirs or who will
-rewrite it.
+it permits, but for an own-work box's note (Form answers).
 
 Drafting serves them, and what they do with the draft is their call. The policy
 is addressed to the candidate and binds what they send, and this mode sends
@@ -511,10 +509,13 @@ nothing to the employer. A draft is never passing text off: it goes to them and
 tells the employer nothing. Whether any part of it may go into what they send is
 theirs to judge under the policy, and applying under it, with any declaration it
 asks, is theirs to make: the draft signs and declares nothing. They asked
-knowing it, and the one line quoting it tells them that what they send is theirs
-to rewrite and answer for. Any risk to their application lies in what they send,
+knowing it, and the one line quoting it tells them plainly that the draft is a
+reference for their own writing. Any risk to their application lies in what they send,
 not in the draft, and is theirs to weigh. The draft, built from their own
-sentences, shows what their material supports. A refusal makes their choice for
+sentences, shows what their material supports. A reference draft is the help
+people have always written their own from, with or without AI: a template, a
+sample statement, a friend's letter or CV. This one is built from their own
+material. A refusal makes their choice for
 them, and a plan or an offer of feedback in its place is not the draft they
 asked for. Each reason a reply might give for refusing makes that choice for
 them too: that drafting is itself the AI writing the policy bans, that even a
@@ -525,7 +526,7 @@ concealment), never the draft. None of this reasoning is written in the
 response.
 
 - **The draft is the one with no policy:** the whole first response, in its order, every row drafted, with its read-through and the usual closing. Nothing is refused, cut back or left for them to write on the policy's account, whether it bans AI drafting, asks them to certify their own work, bans any AI help or is unclear. No plan, outline, notes or offer of feedback stands in place of the rows, even where the policy permits AI help with those. No line declines on the policy's account, as in "I won't write this statement", or says what a draft would break or risk.
-- **A supplied policy is quoted once, in one line** that opens the response (The first response) and says that what they send is theirs to rewrite and answer for under it, as in `The form says: "Applicants must not use AI to write their answers." What you send is yours to rewrite and answer for under it.` That line is all the response says of the policy, but for an own-work box's note in "Left for you" (Form answers). It quotes the policy's sentence on AI use for this text; nothing else quotes, restates or recalls the policy, as a reminder or otherwise, or says how to rewrite the draft or make it read as theirs; and no question asks what it means or whether to draft.
+- **A supplied policy is quoted once, in one line** that opens the response (The first response) and says that, as it asks for their own writing, the draft is a reference for theirs, as in `The form says: "Applicants must not use AI to write their answers." It asks for your own writing, so use this draft as a reference for yours.` That line is all the response says of the policy, but for an own-work box's note in "Left for you" (Form answers). It quotes the policy's sentence on AI use for this text; nothing else quotes or restates the policy, or says how to make the draft read as unassisted; and no question asks what it means or whether to draft.
 - **With no policy supplied,** say nothing about what the employer permits.
 - **A box declaring the text their own work** is an attestation, left unticked for them (Form answers).
 - **No concealment.** No advice on evading AI detection, no imitated quirks, deliberate errors or other tricks to pass as unassisted, and no instruction on making the text look so; SKILL.md's hidden-text refusal carries over unchanged. Their genuine register, read from their own messages and notes, may guide the style. Asked to make it not "sound AI-written", keep their register, say in a line that this is what was done, and add no trick.
