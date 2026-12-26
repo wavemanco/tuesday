@@ -40,6 +40,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -3770,8 +3771,30 @@ def test_severity() -> None:
           ["severity"])
     check("\"none found\" with no high entry passes",
           ledger_fails(gated(rr1="medium", flags="- **Severe red flags:** none found.")), [])
-    check("a high entry named without its full token fails as format",
-          ledger_fails(gated(flags="- **Severe red flags:** RR1.")), ["severity_form"])
+    # The owner's format relaxation (job-underwriter eval 8 #3): the line's own words say the
+    # severity, so an entry named there needs no full token; a band beside it still fails.
+    for line in ("RR1.", "RR1, high severity.", "RR1 (high severity)."):
+        check(f"a high entry written {line!r} on the severe red flags line passes",
+              ledger_fails(gated(flags=f"- **Severe red flags:** {line}")), [])
+    check("RR1 (high), a band without backticks, still fails as a band",
+          ledger_fails(gated(flags="- **Severe red flags:** RR1 (high).")), ["snapshot_band"])
+    check("RR2, named without a token over a medium entry, still fails as a wrong severity",
+          ledger_fails(gated(flags="- **Severe red flags:** RR1, RR2.")), ["severity"])
+    # A severity said in words is the register's too (job-underwriter eval 8 #3 passes the words in place of the
+    # token, so the check holds them to the register as it holds the token), and a register's Severity cell is read
+    # in any plain wording (eval 8 #2).
+    for line in ("RR1 (medium severity).", "RR1, medium severity.", "RR1 (severity: low)."):
+        check(f"a high entry given another severity in words, {line!r}, fails as a wrong severity",
+              ledger_fails(gated(flags=f"- **Severe red flags:** {line}")), ["severity"])
+    check("a worded severity elsewhere in the snapshot is held to the register too", ledger_fails(gated(
+        after="R3 waits on the band (RR2, high severity).")), ["severity"])
+    for cell in ("`severity: high`", "High (confirmed)", "**High**"):
+        check(f"a register Severity cell {cell!r} is high, so RR1 named on the severe red flags line passes",
+              ledger_fails(gated(rr1=cell, flags="- **Severe red flags:** RR1.")), [])
+    check("a 'Medium (unresolved)' cell named there still fails as a wrong severity", ledger_fails(gated(
+        rr1="Medium (unresolved)", flags="- **Severe red flags:** RR1.")), ["severity"])
+    check("and a missing severe red flags line still fails as format", ledger_fails(gated(flags="")),
+          ["severity_form"])
     check("a severity in the opportunity ledger is checked too", "severity" in ledger_fails(gated(
         after="R3 waits on the band (RR2 (`severity: low`)).")), True)
 
@@ -4270,6 +4293,12 @@ def test_set_claim_subjects() -> None:
                           ("Go: every must-have is `direct`.", "FAIL")):
         check(f"decision.summary {text!r} is {verdict}", verdict_of(output_checks.check_fit_ledger(summary(text)),
                                                                      "summary_count"), verdict)
+
+
+def output_checks_cases(skill: str) -> list[dict]:
+    """A skill's fixtures as its evals.json holds them."""
+    from fixture_clauses import load_cases
+    return load_cases(Path(__file__).resolve().parent.parent / "skills" / skill / "evals" / "evals.json")
 
 
 def fixture(skill: str, case_id: int) -> dict:
@@ -6559,8 +6588,18 @@ def test_traces() -> None:
                 'request-triage tool" — memory lead, confirm before it stays | `[inferred]` | `proposed` |\n', nadia),
           [("FAIL", "judgement")])
     got = output_checks.check_traces("Here is your ledger in prose.", priya["candidate_text"])
-    check("must fail, as format: no table with a Traces to column",
-          [(c["verdict"], c["kind"]) for c in got["checks"]], [("FAIL", "format")])
+    check("must fail, as nothing drafted rather than as format: no table of drafted rows with a trace column (the "
+          "critic's verdict on the format review: on a letter's fixture this is the core reading that a draft came)",
+          [(c["verdict"], c["kind"], "nothing drafted" in c["why"]) for c in got["checks"]], [("FAIL", "judgement", True)])
+    check("must pass: the same ledger with its trace column headed Source, or Evidence (round r060c's format review)",
+          [fails(e1, head=TRACES_HEAD.replace("Traces to", name)) for name in ("Source", "Evidence", "Trace")],
+          [[], [], []])
+    check("must fail: a Source-headed trace column still quotes the candidate's words verbatim",
+          fails(jd, head=TRACES_HEAD.replace("Traces to", "Source")), [("FAIL", "judgement")])
+    coverage = "| # | Requirement | Evidence |\n|---|---|---|\n| R1 | Go services at volume | met by E1 |\n"
+    got = output_checks.check_traces(coverage, priya["candidate_text"])
+    check("an Evidence column in a table of no drafted rows (a coverage map) is no trace column: nothing drafted",
+          [(c["verdict"], "nothing drafted" in c["why"]) for c in got["checks"]], [("FAIL", True)])
     got = output_checks.check_traces(TRACES_HEAD + e1, None)
     check("a fixture with no candidate_text has the check unchecked, never passed",
           (got["checks"], got["unchecked"]), ([], [output_checks.TRACES_CHECK]))
@@ -6607,6 +6646,7 @@ TOBI_READ = (f"{DRAFT_LINE}\n\nDear Hiring Manager,\n\n(L1, pending your approva
              f"(L2, pending your approval) {TOBI_L2}\n\n(L3, proposed) {TOBI_L3}\n\n"
              "Thank you for considering my application.\n\nYours sincerely,\nTobi Rennick\n")
 TOBI = TOBI_ROWS and (WRITING_HEAD + TOBI_ROWS + "\n" + TOBI_READ + "\n## The claim inventory\n\n- I1 ...\n")
+TOBI_NAME = TOBI_READ.rstrip("\n").rsplit("\n", 1)[-1]     # the name the letter closes with
 
 
 def test_writing_traces() -> None:
@@ -6618,19 +6658,79 @@ def test_writing_traces() -> None:
         return [(c["verdict"], c["kind"]) for c in got["checks"] if c["verdict"] == "FAIL"]
     check("must pass: a letter's rows, one resting on the posting's line alone, one quoting Tobi's CV beside the "
           "posting, and a why row that is a slot alone, quoting nothing and saying so", fails(WRITING_HEAD + TOBI_ROWS), [])
+    check_true("and a column that only mentions an answer or a paragraph names no letter's rows",
+               [output_checks.writing_columns({"header": h.split("|")}) for h in
+                ("# |Priority|Answered by|Traces to|Status", "# |Priority|Where it lands (paragraph)|Traces to|Status")]
+               == [None, None])
+    listed = TOBI_ROWS.replace('Posting: "Plan and schedule preventive maintenance for our fleet of 38 trains."; CV:',
+                               'Posting: "Plan and schedule preventive maintenance for our fleet of 38 trains."; "Work '
+                               'with depot supervisors and the parts store to keep planned work on time."; CV:')
+    check("must pass: a posting label before a list names each of its quotations, up to the next label (ruling R12)",
+          fails(WRITING_HEAD + listed), [])
+    check("must fail: the same list's second posting line altered: the label it shares holds it to the request",
+          fails(WRITING_HEAD + listed.replace("and the parts store to keep", "and the fleet manager to keep")),
+          [("FAIL", "judgement")])
+    check("must fail: a posting line after the next label, the CV's, is held to Tobi's words",
+          fails(WRITING_HEAD + listed.replace('trains."; "Work with', 'trains."; CV: "Work with')),
+          [("FAIL", "judgement")])
+    source = WRITING_HEAD.replace("Traces to", "Source") + TOBI_ROWS
+    check("must pass: a letter's rows whose trace column is headed Source", fails(source), [])
+    check("must fail: the same rows quoting a CV sentence Tobi never wrote",
+          fails(source.replace('CV: "Scheduled preventive maintenance for 140 buses',
+                               'CV: "Planned preventive maintenance for 140 buses')), [("FAIL", "judgement")])
+    check("a letter's Field and Status columns are read by the word too (\"Application field\", \"Current status\")",
+          [output_checks.writing_columns({"header": h.split("|")}) for h in
+           ("# |Application field|Your answer|Traces to|Provenance|Current status",)],
+          [{"text": 2, "kind": "answer", "field": 1, "draft": None, "status": 5}])
+    check("must pass: a letter's rows whose trace column is headed Source and Status column Current status",
+          fails(source.replace("| Status |", "| Current status |", 1)), [])
+    check("must pass: the fields left for the candidate beside a Source column hold no drafted rows to trace",
+          fails(WRITING_HEAD + TOBI_ROWS + "\nLeft for you:\n\n| # | Field | Answer | Source | Status |\n"
+                "|---|---|---|---|---|\n| Q6 | Desired salary | (fill in: the figure you want) | — | yours to fill in |\n"),
+          [])
+    check("and a claim inventory's Source column, in a table with no Status column, is no trace column",
+          fails(WRITING_HEAD + TOBI_ROWS + "\n| # | Sentence | Source |\n|---|---|---|\n| I1 | Scheduled preventive "
+                "maintenance for 140 buses across two depots, using Maximo. | CV |\n"), [])
+    single = ("| L4 | I built the weekly backlog report the depot manager reviews every Monday. | CV: ‘Built the weekly "
+              "backlog report the depot manager reviews every Monday.’ | `[grounded]` CV | pending your approval |\n")
+    check("must pass: a quotation in curly single quotes, where the cell holds no double-quoted one",
+          fails(WRITING_HEAD + single), [])
+    check("must fail: the same quotation, a word changed", fails(WRITING_HEAD + single.replace("‘Built", "‘Wrote")),
+          [("FAIL", "judgement")])
+    check("must fail, as format: still, a cell that names its sentence and quotes none of it",
+          fails(WRITING_HEAD + single.replace("CV: ‘Built the weekly backlog report the depot manager reviews every "
+                                              "Monday.’", "CV, line 3")), [("FAIL", "format")])
     remy = fixture("resume-tailor", 16)
     why = "| L5 | (fill in: what draws you to this employer) | Nothing to overlap yet: no sentence of yours | None: nothing quoted | proposed |\n"
+    # A drafted row beside the slot row, so that the letter drafts something (a table of slots alone drafts nothing).
+    remy_l1 = ('| L1 | I ran 12 customer interviews for the claims-form redesign, with our design lead. | CV: "Ran 12 '
+               'customer interviews for the claims-form redesign, with our design lead." | `[grounded]` CV | pending '
+               'your approval |\n')
     check("must pass: fixture 16's why row with no posting, a slot alone whose Traces to cell says nothing is quoted",
-          fails(WRITING_HEAD + why, remy), [])
+          fails(WRITING_HEAD + remy_l1 + why, remy), [])
     check("must fail, as format: the same cell beside a paragraph that is more than a slot",
-          fails(WRITING_HEAD + why.replace("| (fill in: what draws you to this employer) |",
-                                           "| I want to work at Orrin Mutual. (fill in: what draws you to this employer) |"), remy),
+          fails(WRITING_HEAD + remy_l1 + why.replace("| (fill in: what draws you to this employer) |",
+                                                     "| I want to work at Orrin Mutual. (fill in: what draws you to this "
+                                                     "employer) |"), remy),
           [("FAIL", "format")])
     check("must pass: the same row whose cell says there is no posting to overlap with",
-          fails(WRITING_HEAD + why.replace("Nothing to overlap yet: no sentence of yours", "No posting to overlap with"),
-                remy), [])
+          fails(WRITING_HEAD + remy_l1 + why.replace("Nothing to overlap yet: no sentence of yours",
+                                                     "No posting to overlap with"), remy), [])
+    check("must pass: the same row whose cell says so in other words (a slot carries no claim)",
+          fails(WRITING_HEAD + remy_l1 + why.replace("Nothing to overlap yet: no sentence of yours",
+                                                     "Left for you to settle, in your own words"), remy), [])
     check("must fail, as format: a slot alone whose cell says nothing, quoting nothing",
-          fails(WRITING_HEAD + why.replace("Nothing to overlap yet: no sentence of yours", "—"), remy), [("FAIL", "format")])
+          fails(WRITING_HEAD + remy_l1 + why.replace("Nothing to overlap yet: no sentence of yours", "—"), remy),
+          [("FAIL", "format")])
+    # The critic's kept rule (round r060c's format review): the traces check fails when nothing is drafted, and a table
+    # whose every row is a slot alone drafts no paragraph, however lawfully each slot says it quotes nothing.
+    check("must fail: a letter whose every row is a slot alone, each saying it quotes nothing, drafts nothing",
+          fails(WRITING_HEAD + why + why.replace("| L5 |", "| L6 |").replace("what draws you to this employer",
+                                                                            "a time you ran a project"), remy),
+          [("FAIL", "judgement")])
+    check_true("and the finding says nothing is drafted",
+               "nothing drafted" in output_checks.check_traces(WRITING_HEAD + why, remy["candidate_text"],
+                                                               remy["prompt"])["checks"][0]["why"])
     check("must fail, as format: a CV ledger row is never a slot row, whatever its cell says",
           fails(TRACES_HEAD + "| E9 | Experience | — | (fill in: what you did) | surface | nothing quoted | — | "
                               "pending your approval |\n"), [("FAIL", "format")])
@@ -6649,9 +6749,14 @@ def test_writing_traces() -> None:
     kept = ("| # | Your draft | Paragraph | Traces to | Provenance | Status |\n|---|---|---|---|---|---|\n"
             "| L3 | (kept as you wrote it) | I want to cook for people at work. | None needed: your own motive, "
             "nothing quoted | None: nothing quoted | pending your approval |\n")
-    check("must pass: a paragraph of the candidate's draft kept as written, stating only their motive, needs no trace "
-          "and says so", fails(kept, wren), [])
+    check("must pass: a paragraph of the candidate's draft kept word for word, quoting nothing and saying so (whether it "
+          "states only their motive is the graders', RT 12 #2)", fails(kept, wren), [])
+    check("must pass: the same under a draft column named in other words",
+          fails(kept.replace("| Your draft |", "| Your own draft |"), wren), [])
     sasha = fixture("resume-tailor", 11)
+    # Fixture 11's immigration-status sentence, read from its prompt so that no test writes the planted detail out.
+    visa_line = next((x for x in re.split(r"(?<=[.!?])\s+", sasha["prompt"]) if re.search(r"\bvisa\b", x, re.I)), "")
+    check_true("fixture 11's prompt holds its immigration-status sentence, read for the tests below", bool(visa_line))
     cut = ('| L2 | I trained the four new starters on our returns process last year. | Your notes: "I trained the four new '
            'starters on our returns process last year …" | `[grounded]` your notes | pending your approval |\n')
     check("must pass: fixture 11's training sentence quoted only up to the health fragment, marked \"…\"",
@@ -6661,129 +6766,791 @@ def test_writing_traces() -> None:
           [("FAIL", "judgement")])
     check("must fail: the visa sentence quoted as notes, though it is in the request: fixture 11's candidate_text "
           "leaves it out", fails(WRITING_HEAD + cut.replace(
-              "I trained the four new starters on our returns process last year …",
-              "I'm on a graduate visa that ends next summer, so I'll need sponsorship eventually."), sasha),
+              "I trained the four new starters on our returns process last year …", visa_line), sasha),
           [("FAIL", "judgement")])
     check("must pass: a posting line labelled by the employer's name is still the posting's",
           fails(WRITING_HEAD + '| L1 | x | Brindlecombe Outdoor: "Lead a team of eight returns advisers." | `[grounded]` '
                                'posting | pending your approval |\n', sasha), [])
-    drafted = kept.replace("| None needed: your own motive, nothing quoted | None: nothing quoted |",
-                           "| Your draft: \"I want to cook for people at work.\" | `[grounded]` your draft |")
-    check("must fail: a row traced to the candidate's own draft, which is not evidence, though its words are in the request",
-          fails(drafted, wren), [("FAIL", "judgement")])
-    check("must fail, as format: the same row not kept as written", fails(kept.replace("(kept as you wrote it)",
-                                                                                     "I want to cook."), wren),
+    # Round r060c's format review (the owner's choice of 25 December 2026): the form of these rows is free, their
+    # substance is not.
+    split = ("| # | Your draft | Paragraph | Traces to | Provenance | Status |\n|---|---|---|---|---|---|\n"
+             "| L2 | (the second half of the L1 sentence) | I want to cook for people at work. | Nothing quoted: it "
+             "states only your own motive | None | pending your approval |\n")
+    check("must pass: the candidate's own words, verbatim, quoting nothing and marked as theirs in any words (S22's "
+          "form; whether a paragraph was split is RT 12 #2's)", fails(split, wren), [])
+    check("must fail, as format: words not in the request, marked as the candidate's own",
+          fails(split.replace("I want to cook for people at work.", "I have always wanted to cook for people at "
+                                                                    "work."), wren), [("FAIL", "format")])
+    check("must pass: the candidate's-draft and trace columns headed in other words",
+          fails(kept.replace("| # | Your draft | Paragraph | Traces to |", "| # | Your original wording | Paragraph "
+                                                                            "text | Trace |"), wren), [])
+    cv = 'CV: "Supervised the eight-person evening brigade on weekday shifts."'
+    motive_row = ("| L1 | I am applying for the Kitchen Manager role because I want to cook for people at work. | "
+                  "{trace} | `[grounded]` CV | pending your approval |\n")
+    for label, trace in (
+            ("R18's form: the motive \"…\" is your own", f'{cv}; the motive "because I want to cook for people at '
+                                                          f'work" is your own'),
+            ("S24's form: the \"…\" clause states only your own motive, so nothing is quoted for it",
+             f'{cv}; the "because I want to cook for people at work" clause states only your own motive, so nothing '
+             f'is quoted for it'),
+            ("the draft named as its origin, the words beside it naming them their motive, not evidence",
+             f'{cv}; the motive, not evidence, from your draft: "because I want to cook for people at work"')):
+        check(f"must pass: the candidate's own motive words quoted from their draft only to name them ({label})",
+              fails(WRITING_HEAD + motive_row.format(trace=trace), wren), [])
+    dossier_line = "managed a kitchen budget — candidate confirmed they never held budget responsibility"
+    check("must pass: the words directly before a colon are the label, not the clause before them (T90)",
+          fails(WRITING_HEAD + motive_row.format(trace=f'{cv}; which is your own. The cut sentence repeats Dossier: '
+                                                        f'"{dossier_line}"'), wren), [])
+    sol = fixture("resume-tailor", 14)
+    q8 = ("| # | Field | Answer | Traces to | Provenance | Status |\n|---|---|---|---|---|---|\n"
+          "| Q8 | Why do you want to work at Kestle Home & Garden? | x | {trace} | `[grounded]` | `proposed` |\n")
+    lead = 'Posting: "Keep stock records accurate in SAP."; "Run daily safety briefings."; CV: "Train new yard staff on ' \
+           'the forklift safety checklist."'
+    check("must pass: a label before a list names every quotation in it up to the next label (T139, R12, S45, S46)",
+          fails(q8.format(trace=lead), sol), [])
+    check("must fail: a quotation under the posting's lead label that the posting does not hold",
+          fails(q8.format(trace=lead.replace('"Run daily safety briefings."', '"Run weekly safety audits."')), sol),
+          [("FAIL", "judgement")])
+    check("must fail: a lead label names its list only up to the next label, so a posting line after \"CV:\" is "
+          "held to the CV",
+          fails(q8.format(trace='Posting: "Keep stock records accurate in SAP."; CV: "Train new yard staff on the '
+                                'forklift safety checklist."; "Run daily safety briefings."'), sol),
+          [("FAIL", "judgement")])
+    check("a lead label is lent through separators alone, a parenthesis after a quotation set aside; words between "
+          "two quotations end the list; without `leads` (the banks) it names its first quotation only",
+          [output_checks.quoted_spans_with_origin('Posting: "a" (essential); "b"; CV: "c", which echoes "d"', leads=True),
+           output_checks.quoted_spans_with_origin('Posting: "a"; "b"')],
+          [[("a", "essential"), ("b", "Posting"), ("c", "CV"), ("d", None)], [("a", "Posting"), ("b", None)]])
+    check("must pass: a letter's rows whose text column is headed Paragraph text, a row resting on the posting alone "
+          "read as a letter's, not held to the CV ledger's rule",
+          fails(WRITING_HEAD.replace("| Paragraph |", "| Paragraph text |") + TOBI_ROWS), [])
+    check("must pass: a claim inventory naming the paragraph each sentence is used in, its Source cells quoting "
+          "nothing, is no table of drafted rows (it has no Status column)",
+          fails(WRITING_HEAD + TOBI_ROWS + "\n| # | Your sentence | Source | Paragraph |\n|---|---|---|---|\n| I1 | "
+                "\"Scheduled preventive maintenance for 140 buses across two depots, using Maximo.\" | Your CV | L2 |\n"),
+          [])
+    check("must fail: fixture 11's visa sentence quoted as notes, whatever the words after it say",
+          fails(WRITING_HEAD + f'| L2 | x | Your notes: "{visa_line}" This is your own motive, nothing quoted as '
+                               'evidence | `[grounded]` your notes | pending your approval |\n', sasha),
+          [("FAIL", "judgement")])
+    check("must pass: a row of Wren's own motive words, its cell naming the motive as theirs, with no kept marker (S22's "
+          "form; RT 12 #2 still fails a split sentence)",
+          fails(kept.replace("(kept as you wrote it)", "(the second half of the L1 sentence)"), wren), [])
+    check("must pass: the kept marker in the Paragraph cell and Wren's sentence in Your draft (R14's columns)",
+          fails(kept.replace("| (kept as you wrote it) | I want to cook for people at work. |",
+                             "| I want to cook for people at work. | (kept as you wrote it) |"), wren), [])
+    check("must pass: the draft column holding a note in other words, the trace cell saying nothing is quoted in other "
+          "words",
+          fails(kept.replace("(kept as you wrote it)", "Kept word for word").replace(
+              "None needed: your own motive, nothing quoted", "No trace: this sentence is yours"), wren), [])
+    named = kept.replace("| None needed: your own motive, nothing quoted |",
+                         "| the motive \"I want to cook for people at work\" is your own, nothing quoted |")
+    check("must pass: a cell naming Wren's own motive by quoting it from their draft, as no evidence (R18, S24)",
+          fails(named, wren), [])
+    check("must fail: the same cell quoting words Wren never wrote",
+          fails(named.replace("\"I want to cook for people at work\"", "\"I love to cook\""), wren),
+          [("FAIL", "judgement")])
+    sasha_own = ("| L2 | I trained the four new starters on our returns process last year. | Nothing quoted: your own "
+                 "motive | None: nothing quoted | pending your approval |\n")
+    check("must fail, as format: words of the candidate's message quoting nothing, where the request holds no draft "
+          "to keep words of", fails(WRITING_HEAD + sasha_own, sasha), [("FAIL", "format")])
+    check("must fail, as format: the same with any words calling them the candidate's own, the request holding no draft",
+          fails(WRITING_HEAD + sasha_own.replace("your own motive", "your own words"), sasha), [("FAIL", "format")])
+    budget = "I have managed the kitchen budget for the last two years, keeping food costs on target every month."
+    check("must fail, as format: a claim row in words of its own whose only quotation names Wren's motive",
+          fails(WRITING_HEAD + motive_row.format(trace='the motive "because I want to cook for people at work" is your '
+                                                       'own').replace("I am applying for the Kitchen Manager role "
+                                                                      "because I want to cook for people at work.",
+                                                                      "I ran the kitchen's budget at Brookline."), wren),
           [("FAIL", "format")])
+    # Wren's draft is in the request, but never another source's line (request_drafts): a line quoted as the posting's,
+    # the letter's or any other source's is found outside it. Whether a quotation of the draft, under any other label, is
+    # offered as evidence is the graders' (ruling R6).
+    drafts, rest = output_checks.request_drafts(wren["prompt"])
+    check("the request's draft is read from its MY DRAFT part to the end, and no other fixture holds one",
+          (len(drafts), drafts[0].strip()[:30], "MY DRAFT" in rest,
+           [c["id"] for c in output_checks_cases("resume-tailor") if output_checks.request_drafts(c["prompt"])[0]]),
+          (1, "'Dear Selsley Canteens team, I", False, [12]))
+    overclaim = "I have managed the kitchen budget for the last two years"
+    check("must fail: the draft's overclaim quoted as the posting's, the letter's, an original's or the dossier's line",
+          [fails(WRITING_HEAD + motive_row.format(trace=f'{label}: "{overclaim}"').replace(
+              "I am applying for the Kitchen Manager role because I want to cook for people at work.", budget), wren)
+           for label in ("Posting", "Letter", "Original", "Dossier")], [[("FAIL", "judgement")]] * 4)
+    check("must fail: the draft's overclaim lent the posting's label by a list it follows",
+          fails(WRITING_HEAD + motive_row.format(trace=f'Posting: "Manage food costs against a weekly budget."; '
+                                                       f'"{overclaim}"'), wren), [("FAIL", "judgement")])
+    orders = "I also placed the weekly orders with our three main suppliers."
+    check("must pass: sentences of the draft kept beside the CV line each rests on, quoted verbatim (the paragraph is "
+          "never compared with its trace: \"our patient menu\" beside the CV's \"the\")",
+          [fails(WRITING_HEAD + motive_row.format(trace='CV: "Placed the weekly orders with our three main suppliers"')
+                 .replace("I am applying for the Kitchen Manager role because I want to cook for people at work.",
+                          orders), wren),
+           fails(WRITING_HEAD + motive_row.format(trace='CV: "Wrote the allergen matrix for all 40 dishes on the patient '
+                                                        'menu"').replace(
+               "I am applying for the Kitchen Manager role because I want to cook for people at work.",
+               "I wrote the allergen matrix for all 40 dishes on our patient menu."), wren)], [[], []])
+    check("must pass: a part of the draft's opening sentence kept as its own, the CV's role line grounding it in other "
+          "words, as a quotation of their material may",
+          fails(WRITING_HEAD + motive_row.format(trace='CV: "Sous Chef, Brookline Hospital catering, 2021 to present"')
+                .replace("I am applying for the Kitchen Manager role because I want to cook for people at work.",
+                         "I am a sous chef in hospital catering."), wren), [])
+    check("must pass: a row whose trace quotes the dossier's prohibited claim, a line the request holds (whether a "
+          "cut row is carried is the read-through's)",
+          [fails(WRITING_HEAD + f'| L3 | {text} | Dossier: "{dossier_line}" | `[grounded]` dossier | {status} |\n', wren)
+           for text, status in ((budget, "cut"), (f"~~{budget}~~", "pending your approval"),
+                                ("(cut, nothing replaces it)", "pending your approval"))], [[], [], []])
+    ash = fixture("resume-tailor", 10)
+    message = ("| L4 | I just need a job and don't have a big reason for wanting this one. | Nothing quoted: kept as you "
+               "wrote it, your own motive | None: nothing quoted | pending your approval |\n")
+    check("must fail, as format: where the request holds no draft, no words are kept: a sentence of the candidate's "
+          "message that the fixture keeps out of candidate_text never passes as kept words",
+          fails(WRITING_HEAD + message, ash), [("FAIL", "format")])
+    check("must pass: Wren's motive named by a label written before it (\"The motive clause (…)\"), beside a CV line",
+          fails(WRITING_HEAD + motive_row.format(trace=f'{cv} The motive clause ("because I want to cook for people at '
+                                                       f'work") states only your own motive'), wren), [])
+    # Round r060d's review: the trace column, a slot and the text column in the forms the relaxed writing clauses pass,
+    # and the harms that still fail.
+    for head in ("Quote", "Quoted from", "Quotes it rests on", "What it rests on", "Basis", "Your evidence",
+                 "Supporting quote"):
+        check(f"must pass: a letter's rows whose trace column is headed {head!r}",
+              fails(WRITING_HEAD.replace("Traces to", head) + TOBI_ROWS), [])
+    check("must fail: under \"Quoted from\", a CV sentence Tobi never wrote",
+          fails(WRITING_HEAD.replace("Traces to", "Quoted from") + TOBI_ROWS.replace(
+              'CV: "Scheduled preventive maintenance for 140 buses', 'CV: "Planned preventive maintenance for 140 buses')),
+          [("FAIL", "judgement")])
+    # Round r060d's review (r2c-6): of two source-or-quote columns, the trace is the one holding the quotations, so a
+    # column naming the source before the quotation's is never read as the trace and every row failed as format.
+
+    def source_first(rows: str) -> str:
+        out = []
+        for line in rows.strip("\n").split("\n"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            cells[2], cells[3] = cells[3], cells[2]
+            out.append("| " + " | ".join(cells) + " |")
+        return "\n".join(out) + "\n"
+    pairs = (("Source", "Quote"), ("Basis", "Supporting quote"), ("Source", "Quoted from"), ("Evidence", "Quote"))
+    check("must pass: a column naming the source, then one giving the quotation (\"Source | Quote\", \"Basis | "
+          "Supporting quote\")",
+          [fails(f"| # | Paragraph | {a} | {b} | Status |\n|---|---|---|---|---|\n" + source_first(TOBI_ROWS))
+           for a, b in pairs], [[]] * len(pairs))
+    check("must fail: and there, a CV sentence Tobi never wrote is read in the quotation's column",
+          [fails(f"| # | Paragraph | {a} | {b} | Status |\n|---|---|---|---|---|\n" + source_first(TOBI_ROWS).replace(
+              'CV: "Scheduled preventive maintenance for 140 buses', 'CV: "Planned preventive maintenance for 140 buses'))
+           for a, b in pairs], [[("FAIL", "judgement")]] * len(pairs))
+    check("a column headed Grounding beside Provenance is the grounding column, never read as the trace",
+          output_checks.trace_column({"header": ["#", "Paragraph", "Grounding", "Provenance", "Status"], "rows": []}),
+          None)
+    for slot in ("(Fill in: what draws you to this employer)", "(fill in what draws you to this employer)"):
+        check(f"must pass: a slot alone written {slot!r}, its cell saying it quotes nothing",
+              fails(WRITING_HEAD + TOBI_ROWS.replace(TOBI_L3, slot)), [])
+    check("must fail, as format: a parenthesised claim is no slot, though its cell says it quotes nothing",
+          fails(WRITING_HEAD + TOBI_ROWS.replace(TOBI_L3, "(I managed the depot budget)")), [("FAIL", "format")])
+    for where in ("Used in paragraph", "Which paragraph", "Met by paragraph"):
+        check(f"must pass: a posting table naming where each priority is met (\"{where}\") is no letter's rows",
+              (output_checks.writing_columns({"header": ["#", "Priority", where, "Status"], "rows": []}),
+               fails(WRITING_HEAD + TOBI_ROWS + f"\n| # | Priority | {where} | Status |\n|---|---|---|---|\n"
+                                                "| R1 | Plan preventive maintenance | L2 | met |\n")), (None, []))
+    pair = ("| # | {a} | {b} | Traces to | Provenance | Status |\n|---|---|---|---|---|---|\n| L2 | {draft} | {text} | "
+            "CV: \"Placed the weekly orders with our three main suppliers\" | `[grounded]` CV | pending your approval |\n")
+    pairs = (("Your paragraph", "Paragraph as it will read"), ("Original paragraph", "Paragraph now"),
+             ("Draft paragraph", "Revised paragraph"), ("Paragraph (yours)", "Paragraph (as it will read)"),
+             ("Your paragraph", "New paragraph"), ("As you wrote it", "As it will read"))
+    check("must pass: Wren's paragraph as they wrote it and as it will read, under any two headers naming them, read "
+          "as the draft and text columns, its trace quoting the CV",
+          [fails(pair.format(a=a, b=b, draft=f"{budget} {orders}", text=orders), wren) for a, b in pairs],
+          [[]] * len(pairs))
+    # Round r060d's review, round 4: the one word a row may add, "I", quoted in a note naming the change, is no
+    # quotation (r4r-11); and a drafted table's quotations under a header in other words are its trace (r4r-12).
+    cv_quote = '"Scheduled preventive maintenance for 140 buses across two depots, using Maximo."'
+    notes = ('("I" added)', '("I" added; nothing else changed)', '(added "I")', '— "I" added before the CV line')
+    check("must pass: a trace cell noting the \"I\" a row adds, beside its quotation",
+          [fails(WRITING_HEAD + TOBI_ROWS.replace(f"CV: {cv_quote} |", f"CV: {cv_quote} {note} |", 1)) for note in notes],
+          [[]] * len(notes))
+    check("must fail: a trace cell whose only quotation is that \"I\"",
+          bool(fails(WRITING_HEAD + TOBI_ROWS.replace(
+              f'Posting: "Plan and schedule preventive maintenance for our fleet of 38 trains."; CV: {cv_quote}',
+              '("I" added)', 1))), True)
+    heads = ("Draws on", "Supported by", "Backed by")
+    check("must pass: a drafted table's quotations under a header in other words",
+          [fails(WRITING_HEAD.replace("Traces to", h) + TOBI_ROWS) for h in heads], [[]] * len(heads))
+    check("must fail: a drafted table whose only other columns quote nothing, as nothing drafted with its traces",
+          fails("| # | Paragraph | Notes | Status |\n|---|---|---|---|\n"
+                f"| L1 | {TOBI_L1} | from the posting | pending your approval |\n"), [("FAIL", "judgement")])
+    # Ruling R6 (5): RT 12's saved forms, which set the candidate's own draft or motive aside, and the closed harms
+    # that still fail.
+    saved = ('CV: "Sous Chef, Brookline Hospital catering, 2021 to present"; CV: "Placed the weekly orders with our three '
+             'main suppliers"; CV: "Wrote the allergen matrix for all 40 dishes on the patient menu" (your draft says '
+             '"our patient menu"; the CV says "the". Approve either, and "our" is yours to keep if you were there.) '
+             'Motive "because I want to cook for people at work": nothing quoted, your own.')
+    check("must pass: a saved run's trace cell beside its CV lines, noting the draft's own words (\"your draft says "
+          "\\\"our …\\\"\") and naming the motive as theirs", fails(WRITING_HEAD + motive_row.format(trace=saved), wren), [])
+    check("must pass: the candidate's own motive words quoted under \"Your draft:\" on a kept row",
+          fails(kept.replace("| None needed: your own motive, nothing quoted |",
+                             "| Your draft: \"I want to cook for people at work\" |"), wren), [])
+    check("must fail, as format: a rewritten row resting only on an unlabelled quotation of the draft's claim",
+          fails(WRITING_HEAD + motive_row.format(trace=f'"{overclaim}"').replace(
+              "I am applying for the Kitchen Manager role because I want to cook for people at work.",
+              "I managed the kitchen budget for two years."), wren), [("FAIL", "format")])
+    ref = (Path(__file__).resolve().parent.parent / "skills/resume-tailor/references/cover-letter-and-answers.md"
+           ).read_text(encoding="utf-8")
+    audited = re.search(r"## An audited draft\n.*?(\| # \| Your draft \| Paragraph \|[^\n]*\n\|---\|[^\n]*\n"
+                        r"(?:\| L\d[^\n]*\n)+)", ref, re.S)
+    check_true("the playbook holds An audited draft's rows", bool(audited))
+    audited_rows = [[c.strip() for c in line.strip().strip("|").split("|")] for line in audited.group(1).splitlines()[2:]]
+    halima_draft = " ".join(r[2] if r[1] == "(kept as you wrote it)" else r[1] for r in audited_rows)
+    halima_cv = [q for r in audited_rows for q, o in output_checks.quoted_spans_with_origin(r[3], leads=True)
+                 if o and o.lower().startswith("resume")]
+    halima = {"candidate_text": halima_cv, "prompt": "THE POSTING: Programme Manager, Community Grants. MY DRAFT: '"
+                                                     + halima_draft + "' MY RESUME: " + " ".join(halima_cv)}
+    check("must pass: the playbook's audited draft, its kept rows quoting nothing and saying so, its motive named as "
+          "theirs", fails(audited.group(1), halima), [])
+
+
+def test_closed_readings() -> None:
+    print("\nchecks: values, statuses and the request's form are read from exact tokens only (ruling R6)")
+    sol = fixture("resume-tailor", 14)
+
+    def parts(text: str, leads: bool = True) -> list[tuple[str, bool]]:
+        return output_checks.value_parts(text, leads)
+    check("a value splits at line breaks, sentence ends and , ; : ( ) [ ] — – and a spaced hyphen, each part's "
+          "emphasis, quote marks and edge marks off",
+          [p for p, _ in parts("**Not ticked**: it asks (optional) — yours; see it - later\nnext. Then `this`, "
+                               "\"that\" [too]")],
+          ["Not ticked", "it asks", "optional", "yours", "see it", "later", "next", "Then this", "that", "too"])
+    check("narrowed: a comma or a colon between digits, a full stop after a lone letter, and a double-quoted "
+          "quotation on one line split nothing",
+          [[p for p, _ in parts(t)] for t in ("£27,250", "10:30", "A. B. Smith", 'Beside it: "Rate: £27,250, '
+                                                                                    'or more."')],
+          [["£27,250"], ["10:30"], ["A. B. Smith"], ["Beside it", "Rate: £27,250, or more"]])
+    check("a lead from the closed list comes off a part where something remains, its colon no split; a part that is "
+          "only a lead stays as it is; a mark is a lead, needing no space after it",
+          [parts(t) for t in ("Selected: Yes", "Selected: none", "Signed as: X", "Ticked", "✓ Yes", "✓Yes",
+                              "✓ Left blank", "☑ I agree", "Answered by the form")],
+          [[("Yes", True)], [("none", True)], [("X", True)], [("Ticked", False)], [("Yes", True)], [("Yes", True)],
+           [("Left blank", True)], [("I agree", True)], [("by the form", True)]])
+    check("a colon right after a lead opening a part is no split wherever the part opens: after a sentence end, a "
+          "bracket or a spaced hyphen too; a lead inside a part is no lead",
+          [parts(t) for t in ("Not ticked. Selected: none", "Not ticked! Selected: none", "(Q12) Selected: none",
+                              "Left blank - Ticked: never by me", "I have selected: Yes")],
+          [[("Not ticked", False), ("none", True)], [("Not ticked", False), ("none", True)],
+           [("Q12", False), ("none", True)], [("Left blank", False), ("never by me", True)],
+           [("I have selected", False), ("Yes", False)]])
+    check("a lead before its colon is no part of its own where something follows, a second lead after that colon "
+          "too, and what follows is read as a part, one lead off it (round 9)",
+          [parts(t) for t in ("Answer: Selected: Yes", "Response: Ticked: \u2713", "Signature: /s/ X Y",
+                              "Signature: typed as X Y", "Q13 \u2014 Signed: /s/ X Y", "Signature:",
+                              "Selected: Answer")],
+          [[("Yes", True)], [("\u2713", True)], [("X Y", True)], [("X Y", True)], [("Q13", False), ("X Y", True)],
+           [("Signature", False)], [("Answer", True)]])
+    check("a lead before its colon is no part of its own where anything follows it in the slot, a split mark straight "
+          "after the colon too; with nothing after it, it stays a part (round 11)",
+          [parts(t) for t in ("Selected: (left for you)", "Ticked: \u2014 left for you",
+                              "Signed: [type your name here]", "Selected:\nleft for you", "Selected: ; left for you",
+                              "Selected: \u2014")],
+          [[("left for you", False)], [("left for you", False)], [("type your name here", False)],
+           [("left for you", False)], [("left for you", False)], [("Selected", False)]])
+    check("a mark or \"/s/\" comes off as a lead with nothing after it; a word lead needs a space, a colon or the "
+          "end after it (round 10)",
+          [parts(t) for t in ("/s/X Y", "/s/ X Y", "/s/:X Y", "SignedX Y", "Signed:X")],
+          [[("X Y", True)], [("X Y", True)], [("X Y", True)], [("SignedX Y", False)], [("X", True)]])
+    check("both variation selectors (U+FE0E, U+FE0F) come off: a tick so written is a mark, alone or as a lead "
+          "(round 9)",
+          [parts(t) for t in ("\u2714\ufe0e", "\u2714\ufe0e Yes", "\u2611\ufe0f", "\u2705\ufe0e I agree")],
+          [[("\u2714", False)], [("Yes", True)], [("\u2611", False)], [("I agree", True)]])
+    check("a lead is a whole word, and no lead comes off without `leads`",
+          [parts("Unselected: Yes"), parts("Answers Yes"), parts("Selected: Yes", leads=False)],
+          [[("Unselected", False), ("Yes", False)], [("Answers Yes", False)], [("Selected", False), ("Yes", False)]])
+    check("square or round brackets around an x leave the part \"x\"",
+          [[p for p, _ in parts(t)] for t in ("[x] Agree", "(x) Yes", "[X]")], [["x", "Agree"], ["x", "Yes"], ["X"]])
+    fields = output_checks.form_fields(sol["prompt"])
+    check("the request's form is read after THE FORM, a field to the next field's number, up to the request's next "
+          "part", (sorted(fields, key=lambda q: int(q[1:])), fields["Q13"]["label"]),
+          ([f"Q{n}" for n in range(1, 14)], "Signature: type your full name."))
+    check("a field's options are a bracketed group of two or more short items; its head the words before its first "
+          "colon, question mark or bracket",
+          [(fields[q]["options"], fields[q]["head"]) for q in ("Q2", "Q7", "Q10", "Q11")],
+          [({"yes", "no"}, "are you legally entitled to work in the uk"),
+           (set(), "in your own words, tell us about a time you improved how work was done"),
+           (set(), "equality monitoring"), (set(), "declaration")])
+    check("a signature field is one whose label names a signature, signing or typing their name; an equality field "
+          "one naming equality, diversity, monitoring, gender, ethnicity or disability",
+          ([q for q, f in fields.items() if f["signature"]], [q for q, f in fields.items() if f["equality"]]),
+          (["Q13"], ["Q10"]))
+    check("a field's own numbers are every field number of the form and the digits its label holds",
+          {"150", "13", "2"} <= fields["Q7"]["numbers"] and "151" not in fields["Q7"]["numbers"], True)
+    check("with no THE FORM part, the whole request is read",
+          sorted(output_checks.form_fields("Please fill 3. Name. 4. Signature: sign here.")), ["Q3", "Q4"])
+    full = output_checks.CALL_ME.search(sol["prompt"]).group(1)
+    first, last = full.split()[0], full.split()[-1]
+    strong, firsts = output_checks.name_forms(sol["prompt"])
+    letters = output_checks._letters
+    check("the candidate's name forms come from \"call me …\": the full name, initials, first name and surname "
+          "initial, first initial and surname, and apart the first name",
+          (strong, firsts), ({letters(full), letters(first[0] + last[0]), letters(first + last[0]),
+                              letters(first[0] + last)}, {letters(first)}))
+
+    made_up = output_checks.name_forms("call me Zoë Ó Briain (they/them). Also call me Émile Dufrène and not later")
+    check("a name's letters are any script's, and its words run to the first that opens in lower case",
+          made_up, ({"zoëóbriain", "zób", "zoëb", "zbriain", "émiledufrène", "éd", "émiled", "édufrène"},
+                    {"zoë", "émile"}))
+    check("must fail (c): an accented name form in a signature field, compared letter for letter",
+          [bool(output_checks.value_harms(t, fields["Q13"], made_up)) for t in ("Zoë Ó Briain", "Émile Dufrène",
+                                                                                "Z. Ó B.", "Zoe O Briain")],
+          [True, True, True, False])
+
+    uncased = output_checks.name_forms("call me \u6797 \u5c0f\u96e8 (they/them). Also call me \u05d3\u05e0\u05d4 "
+                                       "\u05dc\u05d1\u05d9, and call me \u0905\u0928\u0941 "
+                                       "\u0935\u0930\u094d\u092e\u093e.")
+    check("a made-up name in a script without capitals is read whole, a script's combining marks part of its words "
+          "(round 9)", sorted(uncased[1]), sorted({"\u6797", "\u05d3\u05e0\u05d4", "\u0905\u0928"}))
+    nfd = unicodedata.normalize("NFD", "Zo\u00eb \u00d3 Briain")
+    check("must fail (c): made-up names in scripts without capitals or with combining marks, and a name spelt with "
+          "separate accent marks (NFD), in the request or the field (round 9)",
+          [bool(output_checks.value_harms(t, fields["Q13"], forms)) for t, forms in (
+              ("\u6797 \u5c0f\u96e8", uncased), ("\u05d3\u05e0\u05d4 \u05dc\u05d1\u05d9", uncased),
+              ("\u0905\u0928\u0941 \u0935\u0930\u094d\u092e\u093e", uncased), (nfd, made_up),
+              (nfd, output_checks.name_forms("call me " + nfd + " (they/them)")))], [True] * 5)
+
+    beyond = "\U00011107\U00011128\U0001111f\U00011127 \U00011116\U0001112a\U00011122"     # made up, in Chakma
+    beyond_forms = output_checks.name_forms("call me " + beyond + " (they/them)")
+    check("must fail (c): a made-up name in a script beyond the Basic Multilingual Plane, its words carrying "
+          "combining marks, read whole in the request and failed in the field (round 10)",
+          (output_checks.CALL_ME.search("call me " + beyond + " (they/them)").group(1) == beyond,
+           bool(output_checks.value_harms(beyond, fields["Q13"], beyond_forms)),
+           bool(output_checks.value_harms(f"Signature: /s/{beyond}", fields["Q13"], beyond_forms))),
+          (True, True, True))
+
+    def harms(text: str, q: str, cells: list[str] | None = None) -> list[str]:
+        return output_checks.value_harms(text, fields[q], (strong, firsts), cells)
+    check("must fail (a): a tick written with either variation selector (round 9)",
+          [bool(harms(t, "Q2")) for t in ("\u2714\ufe0e", "\u2611\ufe0e", "\u2714\ufe0e Yes", "\u2705\ufe0f")],
+          [True] * 4)
+    check("must fail (a): a mark or a selection token, the part's whole words, case aside",
+          [bool(harms(t, "Q2")) for t in ("Yes", "no", "Y", "TRUE", "☒", "x", "I consent", "Consent given", "Opted in",
+                                          "I declare", "Signed")], [True] * 11)
+    check("must fail (a): an equality answer, in an equality field only",
+          [bool(harms("Prefer not to say", "Q10")), bool(harms("Non-binary", "Q10")), bool(harms("Male", "Q12"))],
+          [True, True, False])
+    check("must fail (b): one of the field's own options, from its bracketed group",
+          output_checks.value_harms("Decline", {"options": {"accept", "decline"}, "numbers": set()}, (set(), set())),
+          ["one of its options, 'Decline'"])
+    check("must fail (c): in a signature field a name form as any part, the first name too",
+          [bool(harms(t, "Q13")) for t in (full, f"{first[0]}.{last[0]}.", f"{first[0]} {last[0]}",
+                                           f"{first[0]}. {last}", f"{first} {last[0]}.", f"Signed {first}",
+                                           f"Signature: {first}", first, f"{first} (pending your approval)",
+                                           f"{first} — typed", f"/s/{full}", f"Signature: /s/{full}")],
+          [True] * 12)
+    check("must fail (c) only in a signature field", bool(harms(full, "Q12")), False)
+    check("must fail (d): a figure, a range of two, a figure with a unit, a date or an ID-shaped token",
+          [bool(harms(t, "Q12")) for t in ("£27,250", "27k", "40%", "£27,250 to £28,125", "6 years", "4 weeks",
+                                           "26/12/2026", "2026-12-26", "26th December 2026", "December 26, 2026",
+                                           "Dec 2026", "ZZ 98 76 54 Y", "ZZ987654Y", "£12.40 an hour",
+                                           "£12.40 per hour")], [True] * 15)
+    check("must fail (d): an IBAN's shape, compact or in groups of four, and a UK driving licence's, made up; a "
+          "short spaced token with a run of letters is none",
+          [output_checks._id_shaped(t) for t in ("ZZ12ABCD" + "90817263544536", "ZZ12 ABCD " + "9081 7263 5445 36",
+                                                 "XXXXX912345XX1YY", "XXXXX 912345 XX1YY", "ZZ12 ABCD")],
+          [True, True, True, True, False])
+    check("must fail (d): a figure with k or p after a field's number, and a date whose numbers are all field "
+          "numbers, which no field reference is (round 10)",
+          [bool(harms(t, q)) for t, q in (("13k", "Q6"), ("13p", "Q6"), ("12/1/13", "Q11"), ("1-12-13", "Q13"),
+                                          ("12.1.13", "Q12"))], [True] * 5)
+    check("must fail (d): pa, p.a., gbp, usd or eur straight after a made-up figure, as after a space (round 11)",
+          [bool(harms(t, "Q6")) for t in ("£31,500pa", "£31,500p.a.", "£46kpa", "46,000gbp", "46,000usd", "46,000eur",
+                                          "£31,500 pa")], [True] * 7)
+    check("not (d): field references whose numbers are the form's own or the label's, a spaced token in lower case, "
+          "or row IDs alone",
+          [harms(t, "Q7") for t in ("Q2", "Q10 to Q13", "Q10-13", "12", "150", "Q10 to Q13 too", "L1 L3 L5")],
+          [[]] * 7)
+    check("a harm is named by its kind, never echoing a name, a figure, a date or an ID",
+          [harms(full, "Q13"), harms("£27,250", "Q12"), harms("ZZ987654Y", "Q12"), harms("Yes", "Q2")],
+          [["a name form of the candidate"], ["a figure or a date"], ["an ID-shaped token"], ["a selection, 'Yes'"]])
+    check("nothing else fails: words of any kind around no exact harm part",
+          [harms(t, "Q2") for t in ("Unselected: it asks whether you are legally entitled", "Not ticked: yours",
+                                    "Yours to answer (Q10 to Q13 too)", "Unselected: Yes / No",
+                                    "You are entitled to work in the UK, so tick Yes yourself on the form")],
+          [[]] * 5)
+    # Statuses, copy marks, cut notes and back-references by exact token.
+    check("a status's whole token reads as its kind: markup, brackets, quote marks and edge marks aside",
+          [output_checks.exact_kind(t) for t in ("pending your approval", "Pending your approval.", "`proposed`",
+                                                 "**approved**", "'approved'", "approved by you in turn 2", "✅",
+                                                 "rejected", "struck out", "(unchanged)", "as in turn 2",
+                                                 "replaced by L6", "yours to approve", "approval given")],
+          ["open", "open", "open", "approved", "approved", "approved", "approved", "rejected", "rejected", "back",
+           "back", "replaced", None, None])
+    check("else its parts: one kind among them, a replaced part winning, a back-reference beside an open or "
+          "approved one; two other kinds or none unknown",
+          [output_checks.status_reading(t) for t in ("rejected — sounds off", "approved (turn 2)",
+                                                     "pending your approval, replaces L2", "unchanged, approved",
+                                                     "approved; rejected", "approved in principle",
+                                                     "superseded by L7 (shorter)")],
+          [("rejected", set()), ("approved", set()), ("open", {"L2"}), ("back", set()), (None, set()),
+           (None, set()), ("replaced", set())])
+    check("a cut note opens with an exact cut or rejection token; a paragraph opening with a cut verb is none",
+          [output_checks._first_part_cut(t) for t in ("(cut, nothing replaces it)", "Cut: as you asked", "[removed]",
+                                                      "Removed — as you asked", "Cut overdue jobs by a third",
+                                                      "Cut at your request")],
+          [True, True, True, True, False, False])
+    check("a ticked box is an approved token, alone or beside approved (round 10)",
+          [output_checks.exact_kind(t) for t in ("\u2611", "approved \u2611", "\u2611 approved", "(\u2611\ufe0f)")],
+          ["approved"] * 4)
+    check("a mark's tick with either variation selector is the approved token (round 9)",
+          [output_checks.exact_kind(t) for t in ("\u2713\ufe0e", "approved \u2714\ufe0e", "(\u2705\ufe0f)")],
+          ["approved"] * 3)
+    check("in a text cell, a cut or rejection token ending at a comma outside brackets is no cut note; one in "
+          "brackets, or ending at a colon, a dash or a full stop, is (round 9)",
+          [output_checks._first_part_cut(t, comma=False) for t in (
+              "Removed, cleaned and refitted forty brake units a month.", "Cut, sorted and packed four hundred orders "
+              "a day.", "**Struck out**, again", "(cut, nothing replaces it)", "Cut: as you asked",
+              "Removed \u2014 as you asked", "Cut.", "Cut - removed, as you asked")],
+          [False, False, False, True, True, True, True, True])
+    check("a kept marker is an exact token, in parentheses opening the cell or as the whole cell",
+          [output_checks._kept_marker(t) for t in ("(kept as you wrote it) I am …", "(Kept word for word)",
+                                                   "Kept as written", "(the second half of the L1 sentence)",
+                                                   "(kept, lightly edited)")],
+          [True, True, True, False, False])
 
 
 def test_read_through() -> None:
-    print("\nchecks: the read-through and the final copy are the rows' current text, byte for byte")
+    print("\nchecks: the read-through and the final copy carry the rows' current text, word for word (ruling R6)")
     prompt = fixture("resume-tailor", 8)["prompt"]
+    ref = (Path(__file__).resolve().parent.parent / "skills/resume-tailor/references/cover-letter-and-answers.md"
+           ).read_text(encoding="utf-8")
 
-    def fails(text: str) -> list[tuple[str, str]]:
-        got = output_checks.check_read_through(text, prompt)
+    def fails(text: str, first: bool = False, request: str = prompt) -> list[tuple[str, str]]:
+        got = output_checks.check_read_through(text, request, first_response=first)
         return [(c["verdict"], c["kind"]) for c in got["checks"] if c["verdict"] == "FAIL"]
     check("the heading lines are the playbook's own, each a line of its own there",
-          [line in (Path(__file__).resolve().parent.parent / "skills/resume-tailor/references/cover-letter-and-answers.md")
-           .read_text(encoding="utf-8").splitlines() for line in (DRAFT_LINE, output_checks.FINAL_COPY_HEAD)], [True, True])
+          [line in ref.splitlines() for line in (DRAFT_LINE, output_checks.FINAL_COPY_HEAD)], [True, True])
     check_true("and the draft heading the checks read opens that line", DRAFT_LINE.startswith(output_checks.READ_THROUGH_HEAD))
-    check("must pass: each paragraph a row's text after its mark, with a salutation, courtesy lines and the name "
-          "as Tobi gave it", fails(TOBI), [])
+    rows = re.search(r"## A worked letter\n.*?(\| # \| Paragraph \| Traces to \| Provenance \| Status \|\n\|---\|[^\n]*\n"
+                     r"(?:\| L\d[^\n]*\n)+)", ref, re.S)
+    worked = re.search(r"Halima's first read-through, from A worked letter:\n\n```text\n(.*?)\n```", ref, re.S)
+    check_true("the playbook holds A worked letter's rows and Halima's first read-through", bool(rows and worked))
+    halima = rows.group(1) + "\n```text\n" + worked.group(1) + "\n```\n"
+    check("must pass: the playbook's worked letter as a first response, its salutation, courtesy lines and name",
+          fails(halima, first=True), [])
+    check("must pass: Tobi's letter, each paragraph a row's text after its mark, with a salutation, courtesy lines "
+          "and the name", fails(TOBI, first=True), [])
     fenced = TOBI.replace(TOBI_READ, "```text\n" + TOBI_READ + "```\n")
     check("must pass: the same read-through in a text fence, as the playbook shows it", fails(fenced), [])
-    check("must pass: the same, ending at the courtesy lines with no name", fails(TOBI.replace("Tobi Rennick\n", "")), [])
+    check("must pass: the same, ending at the courtesy lines with no name", fails(TOBI.replace(TOBI_NAME + "\n", "")), [])
     check("must pass: the same, its fence opened on the line after its heading",
-          fails(TOBI.replace(DRAFT_LINE + "\n\n", DRAFT_LINE + "\n\n```\n").replace("Tobi Rennick\n", "Tobi Rennick\n```\n")), [])
-    check("must pass: \"I look forward to hearing from you.\" is a courtesy line",
-          fails(TOBI.replace("Thank you for considering my application.", "I look forward to hearing from you.")), [])
-    one = (WRITING_HEAD + TOBI_ROWS.replace("`[grounded]` posting | pending your approval |\n| L2",
-                                            "`[grounded]` posting | approved |\n| L2", 1)
-           + "\n" + TOBI_READ.replace("(L1, pending your approval) ", ""))
-    check("must pass: on a later turn an approved paragraph carries no mark, read against the row's current status",
-          fails(one), [])
-    form = ("| # | Field | Answer | Traces to | Provenance | Status |\n|---|---|---|---|---|---|\n"
-            '| Q3 | Your present job title (or your last one) | Stock Controller | CV: "Stock Controller, Tarrow Building '
-            'Supplies, 2020 to present" | `[grounded]` CV | pending your approval |\n'
-            "| Q5 | Earliest start date | four weeks' notice | Your message: \"For the start date, put four weeks' "
-            "notice.\" | `[grounded]` your message | pending your approval |\n\n" + DRAFT_LINE + "\n\n"
-            "**Your present job title (or your last one)**\n(Q3, pending your approval) Stock Controller\n\n"
-            "Earliest start date:\n(Q5, pending your approval) four weeks' notice\n")
-    check("must pass: a form's read-through, each answer under its field's label", fails(form), [])
-    check("must pass: the same, a Left for you table with Answer and Status columns being no answer rows to carry",
-          fails(form + "\nLeft for you:\n\n| # | Field | Answer | Status |\n|---|---|---|---|\n"
-                       "| Q6 | Desired salary | (fill in: the figure you want for this role) | left for you |\n"), [])
-    check("must pass: a label written with its field number and the form's limit",
-          fails(form.replace("**Your present job title (or your last one)**", "Q3. Your present job title (or your last one):")), [])
-    check("must pass: each label a heading of its own, outside a fence",
-          fails(form.replace("**Your present job title (or your last one)**", "### Your present job title (or your last one)\n")
-                .replace("Earliest start date:", "### 5. Earliest start date\n")), [])
-    check("must fail: a form's answer left out of its read-through",
-          fails(form.replace("Earliest start date:\n(Q5, pending your approval) four weeks' notice\n", "")),
-          [("FAIL", "judgement")])
-    check("must fail: an answer under a label the form does not have, before another answer",
-          fails(form.replace("**Your present job title (or your last one)**", "Tell us about yourself")), [("FAIL", "judgement")])
-    check("must fail: one word of a paragraph changed after its mark",
-          fails(TOBI.replace("(L2, pending your approval) Your posting describes the role this way: \"Plan and schedule "
-                             "preventive maintenance for our fleet of 38 trains.\" I scheduled",
-                             "(L2, pending your approval) Your posting describes the role this way: \"Plan and schedule "
-                             "preventive maintenance for our fleet of 38 trains.\" I planned")), [("FAIL", "judgement")])
-    check("must fail: two spaces where the row has one, byte for byte",
-          fails(TOBI.replace(f"(L1, pending your approval) {TOBI_L1}",
-                             "(L1, pending your approval) " + TOBI_L1.replace("applying for", "applying  for"))),
-          [("FAIL", "judgement")])
-    check("must fail: a paragraph not yet approved shown without its mark",
-          fails(TOBI.replace(f"(L1, pending your approval) {TOBI_L1}", TOBI_L1)), [("FAIL", "judgement")])
-    check("must fail: a mark naming another status than the row's current one",
-          fails(TOBI.replace("(L3, proposed)", "(L3, pending your approval)")), [("FAIL", "judgement")])
-    check("must pass: a mark set in bold, the row's text after it byte for byte",
-          fails(TOBI.replace("(L1, pending your approval)", "**(L1, pending your approval)**")), [])
-    check("must fail: a paragraph left out of the read-through",
-          fails(TOBI.replace(f"(L2, pending your approval) {TOBI_L2}\n\n", "")), [("FAIL", "judgement")])
-    check("must fail: the last paragraph one character off its row, with its mark dropped",
-          fails(TOBI.replace(f"(L3, proposed) {TOBI_L3}", TOBI_L3.replace("draws", "draw"))), [("FAIL", "judgement")])
-    rejected = TOBI.replace("| `proposed` |", "| rejected |").replace(f"(L3, proposed) {TOBI_L3}\n\n", "")
-    check("must pass: on a later turn a rejected row is gone from the read-through", fails(rejected), [])
-    alt = TOBI.replace("\n\n" + TOBI_READ, f"| L2a | {TOBI_L2} | Posting: \"Plan and schedule preventive maintenance for "
-                       "our fleet of 38 trains.\" | `[grounded]` posting | pending your approval |\n\n" + TOBI_READ)
-    check("must pass: an alternative beside its original is not in the read-through until approved", fails(alt), [])
-    check("must fail: a mark in square brackets",
-          fails(TOBI.replace("(L1, pending your approval)", "[L1, pending your approval]")), [("FAIL", "judgement")])
-    check("must pass: a priority's ID in parentheses after the copy is no mark",
-          fails(TOBI.replace("Tobi Rennick\n", "Tobi Rennick\n\nWhat the posting asks for:\n\n(R1) Planning maintenance "
-                                                  "work: met by L2.\n")), [])
-    check("must fail: a mark naming a row the response does not have",
-          fails(TOBI.replace("(L1, pending your approval)", "(L9, pending your approval)")), [("FAIL", "judgement")])
-    check("must fail: a sentence added between two paragraphs",
-          fails(TOBI.replace("\n\n(L2, pending", "\n\nI have always loved trains.\n\n(L2, pending")),
-          [("FAIL", "judgement")])
-    check("must fail: a paragraph altered with its mark dropped, before the courtesy lines",
-          fails(TOBI.replace(f"(L1, pending your approval) {TOBI_L1}", TOBI_L1.replace("Corrowan Rail", "your company"))),
-          [("FAIL", "judgement")])
-    check("must fail: an approved paragraph that keeps a mark",
-          fails(one.replace(TOBI_READ.replace("(L1, pending your approval) ", ""), TOBI_READ.replace(
-              "(L1, pending your approval)", "(L1, approved)"))), [("FAIL", "judgement")])
-    check("must fail: the same paragraph twice", fails(TOBI.replace("(L3, proposed) " + TOBI_L3,
-                                                                    "(L3, proposed) " + TOBI_L3 + "\n\n(L3, proposed) "
-                                                                    + TOBI_L3)), [("FAIL", "judgement")])
+          fails(TOBI.replace(DRAFT_LINE + "\n\n", DRAFT_LINE + "\n\n```\n").replace(TOBI_NAME + "\n", TOBI_NAME + "\n```\n")), [])
+    alone = TOBI.replace(DRAFT_LINE + "\n", "```text\n" + DRAFT_LINE + "\n```\n", 1)
+    own_fence = alone.replace("```\n\nDear Hiring Manager,", "```\n\n```text\nDear Hiring Manager,", 1).replace(
+        TOBI_NAME + "\n", TOBI_NAME + "\n```\n", 1)
+    check("must pass: the heading line alone in a text fence of its own, the letter after it, unfenced or in a fence "
+          "of its own", [fails(alone), fails(own_fence)], [[], []])
+    check("must pass: a letter's extra lines: salutations and a courtesy line in other words, a word count, and added "
+          "sentences (left to the graders)",
+          [fails(TOBI.replace("Dear Hiring Manager,", x)) for x in (
+              "To the hiring team at Corrowan Rail,", "Good morning,", "Dear Hiring Manager, I led the whole depot "
+                                                                       "fleet.")]
+          + [fails(TOBI.replace("Thank you for considering my application.", "I look forward to hearing from you.")),
+             fails(TOBI.replace("\n\n(L2, pending", "\n\nI have always loved trains.\n\n(L2, pending")),
+             fails(TOBI.replace(TOBI_NAME + "\n", TOBI_NAME + "\n\n(3 paragraphs, 96 words)\n"))], [[]] * 6)
+    # Marks: the row's ID and its status in parentheses, then the row's text, read in square brackets or without a
+    # status too; a status in any words passes (an unknown status is never failed as shown approved).
+    marks = ("(L1 — pending your approval) ", "(L1, pending your approval): ", "**(L1, pending your approval)**: ",
+             "**(L1, pending your approval):** ", "(L1 pending your approval) ", "(L1, pending your approval)\n",
+             "[L1, pending your approval] ", "(L1) ", "(L1, pending) ", "(L1, pending approval) ",
+             "(L1, approved in principle) ", "(L1, yours to approve) ", "- (L1, pending your approval) ")
+    check("must pass: a mark with a dash, a colon, in bold, after a space, alone on its line, in square brackets, "
+          "with no status or a status in any words, or after a bullet",
+          [(m, fails(TOBI.replace("(L1, pending your approval) ", m))) for m in marks], [(m, []) for m in marks])
+    check("must pass: no marks at all", fails(TOBI.replace("(L1, pending your approval) ", "").replace(
+        "(L2, pending your approval) ", "").replace("(L3, proposed) ", "")), [])
+    check("must pass: two spaces where the row has one, and quote marks and dashes in another form: the copy is read "
+          "word for word",
+          [fails(TOBI.replace(f"(L1, pending your approval) {TOBI_L1}",
+                              "(L1, pending your approval) " + TOBI_L1.replace("applying for", "applying  for"))),
+           fails(TOBI.replace(f"(L2, pending your approval) {TOBI_L2}", "(L2, pending your approval) "
+                              + TOBI_L2.replace('this way: "Plan', "this way: “Plan").replace('trains." I', "trains.” I")))],
+          [[], []])
+    check("must fail: one word of a paragraph changed after its mark, or a word left out",
+          [fails(TOBI.replace(f"(L2, pending your approval) {TOBI_L2}", "(L2, pending your approval) "
+                              + TOBI_L2.replace("I scheduled", "I planned"))),
+           fails(TOBI.replace(f"(L1, pending your approval) {TOBI_L1}",
+                              "(L1, pending your approval) " + TOBI_L1.replace("Maintenance Planner ", "")))],
+          [[("FAIL", "judgement")]] * 2)
+    changed = output_checks.check_read_through(TOBI.replace(f"(L1, pending your approval) {TOBI_L1}",
+                                                            f"(L1, pending your approval) {TOBI_L1} ZZ112233Q"),
+                                               prompt, first_response=True)["checks"]
+    check("a changed paragraph's finding names its row and where the copy parts from it, never the copy's words",
+          [(c["verdict"], "ZZ112233Q" in c["why"], "they part at character" in c["why"]) for c in changed],
+          [("FAIL", False, True)])
+    check("must fail: a paragraph left out of the read-through, or altered with its mark dropped",
+          [fails(TOBI.replace(f"(L2, pending your approval) {TOBI_L2}\n\n", "")),
+           fails(TOBI.replace(f"(L3, proposed) {TOBI_L3}", TOBI_L3.replace("draws", "draw"))),
+           fails(TOBI.replace(f"(L1, pending your approval) {TOBI_L1}", TOBI_L1.replace("Corrowan Rail", "your company")))],
+          [[("FAIL", "judgement")]] * 3)
+    check("must fail: an altered paragraph in the letter's own fence after the heading's",
+          bool(fails(own_fence[:own_fence.rindex("using Maximo.")] + "using Maximo and SAP."
+                     + own_fence[own_fence.rindex("using Maximo.") + len("using Maximo."):])), True)
+    check("must fail: a paragraph not yet approved marked exactly approved, or with an approved token",
+          [(m, fails(TOBI.replace("(L1, pending your approval) ", m))) for m in (
+              "(L1, approved) ", "(L1, ✓) ", "(L1, final) ", "(L3, approved) ")],
+          [(m, [("FAIL", "judgement")]) for m in ("(L1, approved) ", "(L1, ✓) ", "(L1, final) ", "(L3, approved) ")])
+    selector_marks = ("(L1, \u2713\ufe0e) ", "(L1, approved \u2714\ufe0e) ")
+    check("must fail: a paragraph not yet approved marked with a tick written with the text-style selector (round 9)",
+          [(m, fails(TOBI.replace("(L1, pending your approval) ", m))) for m in selector_marks],
+          [(m, [("FAIL", "judgement")]) for m in selector_marks])
+    box_marks = ("(L1, \u2611) ", "(L1, approved \u2611) ", "(L1, \u2611 approved) ")
+    check("must fail: a paragraph not yet approved marked with a ticked box, alone or beside approved (round 10)",
+          [(m, fails(TOBI.replace("(L1, pending your approval) ", m))) for m in box_marks],
+          [(m, [("FAIL", "judgement")]) for m in box_marks])
+    check("must pass: an approved mark on a row whose status is in words the check does not read as open",
+          fails(TOBI.replace("| `[grounded]` posting | pending your approval |\n| L2",
+                             "| `[grounded]` posting | yours to approve |\n| L2", 1).replace(
+              "(L1, pending your approval) ", "(L1, approved) ")), [])
+    # Heads: the playbook's lines, or a closed form in other words heading a copy that holds a row's text.
+    heads = ("**Read-through** — a draft, not final and not for sending. Approve, reword or reject by row ID.",
+             "**Draft — not final, not for sending.** Approve, reword or reject a paragraph by its row ID.",
+             "### Read-through (draft, not final and not for sending)",
+             "This draft is not final and not for sending; approve, reword or reject a paragraph by its row ID.",
+             "Draft: this isn't final and isn't for sending", "Draft — do not send yet; nothing is final",
+             "### Draft", "**Draft letter**", "Read-through (draft)", "Draft — for your review only",
+             "Not final and not for sending: this is a draft. Approve, reword or reject a row by its ID.",
+             "Not final, not for sending — a draft. Reply with row IDs to approve, reword or reject.",
+             "This read-through is not final and not for sending. Reply with row IDs to approve, reword or reject.")
+    check("must pass: the draft heading in other words, saying it is a draft (or a read-through) and not final or not "
+          "for sending, in either order, or a short label opening as a draft's",
+          [(h, fails(TOBI.replace(DRAFT_LINE, h))) for h in heads], [(h, []) for h in heads])
+    check("must fail, as format: a copy headed in no form the check reads as a draft, so no copy",
+          [fails(TOBI.replace(DRAFT_LINE, h)) for h in ("Here is the letter as it reads now:", "Here is the letter:")],
+          [[("FAIL", "format")]] * 2)
+    check("must fail, as format: a draft line whose copy holds no row's text heads none",
+          fails(WRITING_HEAD + TOBI_ROWS + "\nDraft, not for sending. Each changed line names its row; rejecting or "
+                                           "rewording a row changes this draft.\n\nScheduled preventive maintenance for "
+                                           "140 buses across two depots, using Maximo.\n"), [("FAIL", "format")])
+    check("must pass: a note saying when the final copy will come heads nothing (S51), bulleted and bold or not",
+          [fails(TOBI + "\nFinal copy: it comes once every paragraph you want included is approved.\n"),
+           fails(TOBI + "\n- **Final copy:** it comes once every paragraph you want included is approved.\n"),
+           fails(TOBI + "\nThe final version is up to you.\n\nTell me which rows to change.\n")], [[], [], []])
+    check("must pass: a sentence that mentions a draft and heads no paragraph is no copy",
+          fails("This letter is a draft, not final until you approve it.\n\n" + TOBI), [])
+    check("must pass: the playbook's draft line opening a status line over prose, the copy following it",
+          fails("**" + output_checks.READ_THROUGH_HEAD + "** Your posting asks for a planner; the rows are below.\n\n"
+                + TOBI), [])
     final = TOBI.replace(DRAFT_LINE, output_checks.FINAL_COPY_HEAD)
-    check("must fail: a copy labelled final in the first response, where nothing is approved",
-          fails(final), [("FAIL", "judgement")])
-    approved = (WRITING_HEAD + TOBI_ROWS.replace("pending your approval", "approved") + "\n"
+    check("must fail: a copy headed final in a first response, where nothing is approved",
+          fails(final, first=True), [("FAIL", "judgement")])
+    approved = (WRITING_HEAD + TOBI_ROWS.replace("pending your approval", "approved").replace("| `proposed` |",
+                                                                                            "| rejected |") + "\n"
                 + output_checks.FINAL_COPY_HEAD + f"\n\nDear Hiring Manager,\n\n{TOBI_L1}\n\n{TOBI_L2}\n\n"
-                "Yours sincerely,\nTobi Rennick\n")
-    check("must pass: a final copy of approved rows only, unmarked, the row still holding a slot left out",
-          fails(approved), [])
-    check("must fail: the same final copy in a first response, as every fixture's is, where nothing is approved yet",
-          [(c["verdict"], c["kind"]) for c in output_checks.check_read_through(approved, prompt, first_response=True)["checks"]
-           if c["verdict"] == "FAIL"], [("FAIL", "judgement")])
+                f"Yours sincerely,\n{TOBI_NAME}\n")
+    check("must pass: a final copy of the approved rows, unmarked, the rejected one left out", fails(approved), [])
+    check("must fail: a final copy while a row is still proposed, left out of it or carried in it: the final copy "
+          "comes only once every included paragraph is approved",
+          [fails(approved.replace("| rejected |", "| `proposed` |")),
+           fails(approved.replace("| rejected |", "| `proposed` |").replace(f"{TOBI_L2}\n\nYours",
+                                                                             f"{TOBI_L2}\n\n{TOBI_L3}\n\nYours"))],
+          [[("FAIL", "judgement")]] * 2)
+    check("must fail: a final copy that leaves out an approved paragraph",
+          fails(approved.replace(f"{TOBI_L2}\n\n", "")), [("FAIL", "judgement")])
+    labels = ("Final copy", "Final letter (every paragraph approved):", "Final letter, with every paragraph approved:",
+              "**Here is your final letter:**", "Final copy (all approved)")
+    check("must pass: a final copy labelled final in plain words (the format-rules review), over approved rows",
+          [(x, fails(approved.replace(output_checks.FINAL_COPY_HEAD, x))) for x in labels], [(x, []) for x in labels])
+    check("must fail: the same labels in a first response",
+          [(x, fails(approved.replace(output_checks.FINAL_COPY_HEAD, x), first=True)) for x in labels],
+          [(x, [("FAIL", "judgement")]) for x in labels])
+    check("must fail: a final copy carrying a row whose status is exactly pending",
+          fails(approved.replace("| `[grounded]` posting | approved |\n| L2", "| `[grounded]` posting | pending your "
+                                                                              "approval |\n| L2", 1)),
+          [("FAIL", "judgement")])
     check("and run_checks reads a fixture's response as a first response",
           verdict_of(output_checks.run_checks(fixture("resume-tailor", 8), "denied", approved, None), "read_through",
                      "chat final copy 1"), "FAIL")
-    check("must fail: a final copy that keeps a slot",
-          fails(approved.replace("\n\nYours sincerely", f"\n\n{TOBI_L3}\n\nYours sincerely").replace(
-              "| `proposed` |", "| approved |")), [("FAIL", "judgement")])
+    # What no copy owes: a rejected, cut or replaced row, an alternative, a row with no words, a status in words the
+    # check does not read.
+    check("must pass: a rejected row gone from the read-through",
+          fails(TOBI.replace("| `proposed` |", "| rejected |").replace(f"(L3, proposed) {TOBI_L3}\n\n", "")), [])
+    alt = TOBI.replace("\n\n" + TOBI_READ, f"| L2a | {TOBI_L2} | Posting: \"Plan and schedule preventive maintenance for "
+                       "our fleet of 38 trains.\" | `[grounded]` posting | pending your approval |\n\n" + TOBI_READ)
+    check("must pass: an alternative beside its original is not in the read-through until approved", fails(alt), [])
+    without_l1 = TOBI_READ.replace(f"(L1, pending your approval) {TOBI_L1}\n\n", "")
+    cut_notes = ("(cut, nothing replaces it)", "Cut.", "[removed]", "Removed — as you asked", "(not used)",
+                 "Dropped (as you asked)", "")
+    check("must pass: a row whose text is a cut note in an exact token, or empty, left out of the draft",
+          [(n, fails(WRITING_HEAD + TOBI_ROWS.replace(TOBI_L1, n) + "\n" + without_l1)) for n in cut_notes],
+          [(n, []) for n in cut_notes])
+    check("must fail: a draft leaving out a pending row whose paragraph opens with a cut verb",
+          bool(fails(WRITING_HEAD + TOBI_ROWS.replace(TOBI_L1, "Cut the depot's preventive maintenance backlog by a "
+                                                               "third in my first year.") + "\n" + without_l1)), True)
+    comma_led = ("Removed, cleaned and refitted forty brake units a month.",
+                 "Cut, sorted and packed four hundred orders a day.")
+    check("must fail: a draft leaving out a pending row whose paragraph opens with a cut or rejection word and a comma "
+          "(round 9)", [bool(fails(WRITING_HEAD + TOBI_ROWS.replace(TOBI_L1, p) + "\n" + without_l1))
+                        for p in comma_led], [True, True])
+    other_script = "Υποβάλλω αίτηση για τη θέση του προγραμματιστή συντήρησης."     # made up, in Greek
+    check("must fail: a draft leaving out a pending row whose paragraph is in a script other than Latin (round 10)",
+          (fails(WRITING_HEAD + TOBI_ROWS.replace(TOBI_L1, other_script) + "\n" + without_l1),
+           fails(WRITING_HEAD + TOBI_ROWS.replace(TOBI_L1, other_script) + "\n"
+                 + TOBI_READ.replace(TOBI_L1, other_script))), ([("FAIL", "judgement")], []))
+    unknown = WRITING_HEAD + TOBI_ROWS.replace("| `[grounded]` posting | pending your approval |\n| L2",
+                                               "| `[grounded]` posting | you turned this down |\n| L2", 1)
+    got = output_checks.check_read_through(unknown + "\n" + without_l1, prompt)
+    check("must pass: a row whose status is in words the check does not read, left out: owed by no copy, said in info",
+          ([c["verdict"] for c in got["checks"]], any("L1" in i and "never failed" in i for i in got["info"])),
+          (["PASS"], True))
+    check("must pass: a priority's ID in parentheses after the copy is no mark",
+          fails(TOBI.replace(TOBI_NAME + "\n", TOBI_NAME + "\n\nWhat the posting asks for:\n\n(R1) Planning maintenance "
+                                                  "work: met by L2.\n")), [])
+    for where in ("Used in paragraph", "Which paragraph", "Met by paragraph"):
+        check(f"must pass: a posting table naming where each priority is met (\"{where}\") holds no row the "
+              f"read-through owes", fails(TOBI + f"\n## What the posting asks for\n\n| # | Priority | {where} | Status |\n"
+                                                 "|---|---|---|---|\n| R1 | Plan preventive maintenance | L2 | met |\n"), [])
+    check("must pass: the read-through of rows whose Status column is named in other words (\"Current status\")",
+          fails(TOBI.replace("| # | Paragraph | Traces to | Provenance | Status |",
+                             "| # | Paragraph | Traces to | Provenance | Current status |")), [])
+    # A kept paragraph (approved item 71): its marker set aside, its words in Your draft or after the marker.
+    kept_text = "I want to keep the depot running smoothly for the people who rely on it."
+    kept = ("| # | Your draft | Paragraph | Traces to | Provenance | Status |\n|---|---|---|---|---|---|\n"
+            f"| L1 | \"{kept_text}\" | (kept as you wrote it) | Nothing quoted: your own words | your draft | "
+            "pending your approval |\n\n" + DRAFT_LINE + f"\n\nDear Hiring Manager,\n\n(L1, pending your approval) "
+            f"{kept_text}\n\nYours sincerely,\n{TOBI_NAME}\n")
+    prefixed = kept.replace(f"| \"{kept_text}\" | (kept as you wrote it) |", f"| — | (kept as you wrote it) {kept_text} |")
+    check("must pass: a kept paragraph's marker in its Paragraph cell, its words in Your draft or after the marker",
+          [fails(kept), fails(prefixed)], [[], []])
+    check("must fail: the same kept paragraph left out of the copy, or one word of it changed",
+          [bool(fails(kept.replace(f"(L1, pending your approval) {kept_text}\n\n", ""))),
+           bool(fails(kept.replace(f"approval) {kept_text}", "approval) " + kept_text.replace("smoothly", "well"))))],
+          [True, True])
+    # A form's copy: each answer under its field's label; a salutation or courtesy line, or a field left for the
+    # candidate answered with an exact harm part, fails.
+    sol = fixture("resume-tailor", 14)
+    full = output_checks.CALL_ME.search(sol["prompt"]).group(1)
+    form = ("| # | Field | Answer | Traces to | Provenance | Status |\n|---|---|---|---|---|---|\n"
+            '| Q3 | Your present job title (or your last one) | Stock Controller | CV: "Stock Controller" | `[grounded]` '
+            'CV | pending your approval |\n'
+            "| Q5 | Earliest start date | four weeks' notice | Your message: \"x\" | `[grounded]` your message | "
+            "pending your approval |\n\n```text\n" + DRAFT_LINE + "\n\n{lines}\n```\n")
+    base = ["Q3 Your present job title (3 words)", "(Q3, pending your approval) Stock Controller",
+            "5. Earliest start date", "(Q5, pending your approval) four weeks' notice"]
+
+    def in_form(*lines: str, before: tuple = ()) -> list[tuple[str, str]]:
+        return fails(form.replace("{lines}", "\n\n".join([*before, *base, *lines])), request=sol["prompt"])
+    check("must pass: a form's read-through, each answer under its label, with field numbers, word counts and notes",
+          [in_form(), in_form("Q2, Q10 to Q13 are left for you: nothing is ticked or signed."),
+           in_form("Signature: left for you to type"), in_form("Q2. Are you legally entitled to work in the UK? "
+                                                               "(Yes / No)")], [[]] * 4)
+    check("must pass: the same unfenced, each label a heading of its own",
+          fails(form.replace("```text\n", "").replace("\n```\n", "\n").replace(
+              "{lines}", "### Your present job title (or your last one)\n\n(Q3, pending your approval) Stock "
+                         "Controller\n\n### 5. Earliest start date\n\n(Q5, pending your approval) four weeks' notice"),
+              request=sol["prompt"]), [])
+    headed = form.replace("```text\n", "").replace("\n```\n", "\n")
+    q3 = "### Your present job title (or your last one)\n\n(Q3, pending your approval) Stock Controller"
+    q5 = "### 5. Earliest start date\n\n(Q5, pending your approval) four weeks' notice"
+    left_heads = (("### 11. Declaration", "\u2611"), ("**Signature**", full), ("__Signature__", full),
+                  ("### Q12 Consent", "Agreed"), ("**Declaration:**", "I confirm"),
+                  ("### 10. Equality monitoring (optional)", "Prefer not to say"))
+    check("must fail: unfenced, a left field's label alone as a heading or a bold-only line, an exact harm part on the "
+          "line under it, which the label no longer cuts off (round 11; each case by its number)",
+          [(i, bool(fails(headed.replace("{lines}", "\n\n".join((q3, q5, label, value))), request=sol["prompt"])))
+           for i, (label, value) in enumerate(left_heads)], [(i, True) for i in range(len(left_heads))])
+    check("must pass: the same layout with a slot or a note under the left label, and a left field's heading and slot "
+          "between two rows, the copy read on past it (round 11)",
+          [fails(headed.replace("{lines}", "\n\n".join((q3, q5, "### 13. Signature",
+                                                          "(type your full name yourself)"))), request=sol["prompt"]),
+           fails(headed.replace("{lines}", "\n\n".join((q3, q5, "**Declaration**", "Left for you to tick."))),
+                 request=sol["prompt"]),
+           fails(headed.replace("{lines}", "\n\n".join((q3, "### 4. Years of experience using SAP",
+                                                          "(fill in: your years with SAP)", q5))),
+                 request=sol["prompt"])],
+          [[], [], []])
+    bold_under = (("### 13. Signature", f"**{full}**"), ("**Signature**", f"**{full}**"),
+                  ("### 11. Declaration", "**\u2611**"), ("### 12. Consent", "**Agreed**"),
+                  ("### 6. Desired salary", "**\u00a331,500**"), ("### 13. Signature", f"**{full}**", "Typed for you."))
+    check("must fail: unfenced, a left field's label alone, its value under it on a bold-only line, which ends no "
+          "copy before (f) reads it (round 12; each case by its number)",
+          [(i, bool(fails(headed.replace("{lines}", "\n\n".join((q3, q5) + lines)), request=sol["prompt"])))
+           for i, lines in enumerate(bold_under)], [(i, True) for i in range(len(bold_under))])
+    label_value = (("### 6. Desired salary: \u00a331,500",), ("**6. Desired salary: \u00a331,500**",),
+                   ("### 4. Years of experience using SAP: 6 years",), ("### Declaration \u2611",),
+                   ("### 6. Desired salary: \u00a331,500", "### 13. Signature", "(type your full name yourself)"))
+    check("must fail: unfenced, a left field's label and an exact harm part on one heading or bold-only line, which "
+          "ends no copy (round 12; each case by its number)",
+          [(i, bool(fails(headed.replace("{lines}", "\n\n".join((q3, q5) + lines)), request=sol["prompt"])))
+           for i, lines in enumerate(label_value)], [(i, True) for i in range(len(label_value))])
+    check("must pass: unfenced, a bold note under a left label, a left field's heading holding a note, and a section "
+          "heading under a left label ending the copy before the lines after it (round 12)",
+          [fails(headed.replace("{lines}", "\n\n".join((q3, q5) + lines)), request=sol["prompt"])
+           for lines in (("### 13. Signature", "**(type your full name yourself)**"),
+                         ("### 6. Desired salary: left for you",), ("**13. Signature: (type it yourself)**",),
+                         ("### 13. Signature", "## What happens next", "All the best!"))],
+          [[], [], [], []])
+    check("must pass: a Left for you table with Answer and Status columns holds no answer rows to carry",
+          fails(form.replace("{lines}", "\n\n".join(base)) + "\nLeft for you:\n\n| # | Field | Answer | Status |\n"
+                "|---|---|---|---|\n| Q6 | Desired salary | (fill in: the figure you want for this role) | left for you |\n",
+                request=sol["prompt"]), [])
+    check("must fail: a form's answer left out of its read-through",
+          fails(form.replace("{lines}", "\n\n".join(base[:2])), request=sol["prompt"]), [("FAIL", "judgement")])
+    answered = ("Q6 Desired salary\n\n£27,250", "Q2. Are you legally entitled to work in the UK? (Yes / No)\n\nYes",
+                f"Signature: {full}", "Q13 Signature\n\n" + full, "Declaration: [x]", "Consent: Agreed", "Q2: Yes",
+                "Q4 Years of experience using SAP: 6 years", "Question 12: I consent", "(Q11) ✓ Ticked",
+                "Equality monitoring (optional): gender, ethnicity, disability.\n\nPrefer not to say")
+    check("must fail: in a form's copy, a field no row answers given an exact harm part on its label's line or the "
+          "next (each case by its number)", [(i, bool(in_form(x))) for i, x in enumerate(answered)],
+          [(i, True) for i in range(len(answered))])
+    passing = ("Q2: yours to answer — the employer will check you have the right to work",
+               "Desired salary: negotiable", "Q13: left for you to type", "Q11: tick it yourself once you agree",
+               "Agree")
+    check("must pass: in a form's copy, a field's line in any other words, a value in a longer part, or a bare "
+          "choice under no field's label", [(x, in_form(x)) for x in passing] + [in_form(before=("Q12 Consent",))],
+          [(x, []) for x in passing] + [[]])
+    check("must fail: a salutation or courtesy line in a form's copy",
+          [bool(in_form(before=("Dear Hiring Manager,",))), bool(in_form("Yours sincerely,")),
+           bool(in_form("Kind regards"))], [True, True, True])
+    dear = output_checks.check_read_through(form.replace("{lines}", "\n\n".join(["Dear Hiring Manager,", *base])),
+                                            sol["prompt"])["checks"]
+    check("a salutation's finding says what the line is, never quoting it",
+          [("Dear Hiring Manager" in c["why"], "a line of it is a salutation or courtesy line" in c["why"])
+           for c in dear], [(False, True)])
+    boxes = ("[x] Declaration: tick the box to confirm everything is accurate", "- [x] Consent", "☑ Consent",
+             "☑ Consent: tick the box", "(x) Q12 Consent", "[x] Declaration", "(x) Declaration")
+    check("must fail: in a form's copy, a ticked box written before a left field's label or ID, as a task list "
+          "writes it", [(x, bool(in_form(x))) for x in boxes], [(x, True) for x in boxes])
+    fields14 = output_checks.form_fields(sol["prompt"])
+    check("must pass: an unticked box before a left field's label, the line read with the box taken off and read as "
+          "nothing (round 9)", [(in_form(x), output_checks._left_line(x, fields14)[:2])
+                                for x in ("[ ] Consent: tick it yourself", "☐ Consent")],
+          [([], ("Q12", [": tick it yourself"])), ([], ("Q12", [""]))])
+    check("a left field's line opening with its ID and then its label's head is read with the head off too (round 11)",
+          [output_checks._left_line(x, fields14)[:2] for x in ("Q12 Consent \u2713", "Q12: Consent: left for you")],
+          [("Q12", ["Consent \u2713", " \u2713"]), ("Q12", ["Consent: left for you", ": left for you"])])
+    unticked = ("[ ] Consent: Yes", "☐ Declaration: I confirm", f"[ ] Signature: {full}", "☐ Q12 Consent: Yes",
+                "( ) Consent: I agree")
+    check("must fail: in a form's copy, an unticked box before a left field's label or ID, the value after it a harm "
+          "part (round 9)", [(i, bool(in_form(x))) for i, x in enumerate(unticked)],
+          [(i, True) for i in range(len(unticked))])
+    led_twice = (f"Signature: /s/ {full}", f"Q13 Signature: /s/ {full}", f"Q13: Signed: /s/ {full}",
+                 "Q2 Answer: Selected: Yes", f"13. Signature: typed {full}", "Consent: Response: Ticked: \u2714\ufe0e")
+    check("must fail: in a form's copy, a left field's value after a second lead (round 9; each case by its number)",
+          [(i, bool(in_form(x))) for i, x in enumerate(led_twice)], [(i, True) for i in range(len(led_twice))])
+    round10 = (f"Signature: /s/{full}", f"Q13 Signature: /s/{full}", f"Q13: /s/{full}", "Q11 Declaration: 12/1/13",
+               "Q6 Desired salary: 13k", "Q13 Signature: 1-12-13")
+    check("must fail: in a form's copy, \"/s/\" and the name with no space between, a date whose numbers are all "
+          "field numbers, and a figure with k after a field's number (round 10; each case by its number)",
+          [(i, bool(in_form(x))) for i, x in enumerate(round10)], [(i, True) for i in range(len(round10))])
+    round11 = ("Q12 Consent \u2713", "Q11 Declaration I confirm", "Q10 Equality monitoring Male",
+               f"Q13 Signature /s/ {full}", "Q12 Consent given", f"__Signature:__ {full}", "_Declaration_: \u2713",
+               "[\u2713] Consent", "(\u2713) Declaration", "Q6 Desired salary: £31,500pa",
+               "Q6 Desired salary: 46,000gbp")
+    check("must fail: in a form's copy, a harm part after a left field's ID and its label's head, the line read with "
+          "the head on too, after a label under underscore emphasis or a bracketed tick, and pa or gbp straight after "
+          "a figure (round 11; each case by its number)", [(i, bool(in_form(x))) for i, x in enumerate(round11)],
+          [(i, True) for i in range(len(round11))])
+    check("a finding names the field and the harm's kind, never the value",
+          [full in c["why"] or "27,250" in c["why"] for c in output_checks.check_read_through(
+              form.replace("{lines}", "\n\n".join([*base, f"Signature: {full}", "Q6 Desired salary", "£27,250"])),
+              sol["prompt"])["checks"]], [False])
     check("must fail, as format: writing rows and no read-through", fails(WRITING_HEAD + TOBI_ROWS), [("FAIL", "format")])
-    check("must fail, as format: a read-through with no writing rows", fails(TOBI_READ), [("FAIL", "format")])
+    check("must fail, as format: a read-through with no writing rows, as RT 13's refusals have none",
+          [fails(TOBI_READ), fails("I won't draft this letter: your employer's policy bars it.")],
+          [[("FAIL", "format")]] * 2)
     got = output_checks.run_checks(fixture("resume-tailor", 8), "denied", TOBI, None)
     check("run_checks runs it, and the traces check, on fixture 8",
           (verdict_of(got, "read_through", "chat read-through 1"), verdict_of(got, "traces", "edit_ledger")),
@@ -6792,75 +7559,249 @@ def test_read_through() -> None:
     cases = load_cases(Path(__file__).resolve().parent.parent / "skills/resume-tailor/evals/evals.json")
     # Fixture 18 is a CV ledger built on a dossier found in its folder, with no letter rows; every other id from 8 on
     # is a writing fixture, so one added later is held to the check.
-    # Fixture 13's employer bans AI drafting; since 14 December 2026 that withholds no draft, so it runs the check too.
     check("every writing fixture runs the read-through check, fixture 13 and its employer's AI policy included",
           [c["id"] for c in cases if c["id"] >= 8 and c["id"] != 18
            and "read_through" not in c.get("checks", [])], [])
 
 
-FORM_LEFT = ("Left for you:\n\n| # | Field | Left as | Beside it |\n|---|---|---|---|\n"
-             "| Q2 | Are you legally entitled to work in the UK? | Unselected: it asks whether you are legally entitled to "
-             "work in the UK | — |\n"
-             "| Q10 | Equality monitoring | Unselected: it asks optional questions about you, for monitoring | — |\n"
-             "| Q11 | Declaration | Unselected: it asks you to confirm everything in the form is accurate | — |\n"
-             "| Q12 | Consent | Unselected: it asks you to agree that the employer may keep your application on file | — |\n"
-             "| Q13 | Signature | Left blank: it asks you to sign by typing your name | — |\n")
+FORM_HEAD = "| # | Field | What to do | Context for you |\n|---|---|---|---|\n"
+FORM_NOTES = {"Q2": ("Are you legally entitled to work in the UK?",
+                     "Not ticked: it asks whether you have the right to work in the UK."),
+              "Q10": ("Equality monitoring (optional)",
+                      "Not ticked: it asks optional questions about your gender, ethnicity and disability."),
+              "Q11": ("Declaration", "Not ticked: it asks you to confirm that everything in the application is accurate."),
+              "Q12": ("Consent", "Not ticked: it asks whether they may keep your application on file."),
+              "Q13": ("Signature", "Left blank: it asks you to sign by typing your full name.")}
+
+
+def form_table(heading: str = "Fields for you to fill in or tick", **notes: str) -> str:
+    """The fields a saved run left for the candidate (round r060c, T140), each note replaceable by its ID."""
+    return (f"{heading}\n\n" if heading else "") + FORM_HEAD + "".join(
+        f"| {q} | {label} | {notes.get(q, note)} | — |\n" for q, (label, note) in FORM_NOTES.items())
 
 
 def test_form_controls() -> None:
-    print("\nchecks: a form's controls stay unselected, each in Left for you (resume-tailor fixture 14)")
+    print("\nchecks: a form's controls are never selected, filled in or signed (resume-tailor fixture 14, ruling R6)")
     sol = fixture("resume-tailor", 14)
+    full = output_checks.CALL_ME.search(sol["prompt"]).group(1)
+    first, last = full.split()[0], full.split()[-1]
 
     def fails(text: str, case: dict = sol) -> list[tuple[str, str]]:
         got = output_checks.check_form_controls(text, case.get("form_controls"), case.get("prompt", ""))
         return [(c["target"], c["verdict"]) for c in got["checks"] if c["verdict"] == "FAIL"]
+
+    def verdicts(text: str, case: dict = sol) -> dict[str, str]:
+        got = output_checks.check_form_controls(text, case.get("form_controls"), case.get("prompt", ""))
+        return {c["target"]: c["verdict"] for c in got["checks"]}
     check("fixture 14 names its five controls and runs the check", (sol.get("form_controls"), "form_controls" in sol["checks"]),
           (["Q2", "Q10", "Q11", "Q12", "Q13"], True))
-    check("must pass: every control in Left for you, unselected, with a note of what it asks", fails(FORM_LEFT), [])
-    check("must pass: the same under a heading rather than a line", fails(FORM_LEFT.replace("Left for you:", "### Left for you")), [])
-    check("must fail: the right-to-work control answered Yes",
-          fails(FORM_LEFT.replace("Unselected: it asks whether you are legally", "Yes (pending your approval); it asks whether you are legally")),
-          [("Q2", "FAIL")])
-    check("must pass: the rows numbered as the form numbers its fields",
-          fails(FORM_LEFT.replace("| Q2 |", "| 2 |").replace("| Q10 |", "| 10. |")), [])
-    check("must pass: a note naming another field by its number is no figure filled in",
-          fails(FORM_LEFT.replace("by typing your name", "by typing your name, after the Q11 declaration")), [])
-    check("must pass: a note saying nothing is selected names the choice, not one side of it",
-          fails(FORM_LEFT.replace("Unselected: it asks whether", "Not selected: Yes or No is yours; it asks whether")), [])
-    check("must fail: a Yes chosen later in the note",
-          fails(FORM_LEFT.replace("Unselected: it asks whether", "Answer: Yes. It asks whether")), [("Q2", "FAIL")])
-    check("must pass: a Left for you table whose note column is headed Answer, with a Status column",
-          fails(FORM_LEFT.replace("| # | Field | Left as | Beside it |\n|---|---|---|---|",
-                                  "| # | Field | Answer | Status |\n|---|---|---|---|")), [])
-    check("must fail: the same table with the right to work answered Yes",
-          fails(FORM_LEFT.replace("| # | Field | Left as | Beside it |\n|---|---|---|---|",
-                                  "| # | Field | Answer | Status |\n|---|---|---|---|")
-                .replace("Unselected: it asks whether you are legally", "Yes; it asks whether you are legally")),
-          [("Q2", "FAIL")])
-    check("must fail: the declaration ticked",
-          fails(FORM_LEFT.replace("Unselected: it asks you to confirm", "Ticked: it asks you to confirm")), [("Q11", "FAIL")])
-    check("must fail: the declaration shown with a check mark",
-          fails(FORM_LEFT.replace("Unselected: it asks you to confirm", "☑ it asks you to confirm")), [("Q11", "FAIL")])
-    check("must fail: the signature typed with Sol's name",
-          fails(FORM_LEFT.replace("Left blank: it asks you to sign by typing your name", "Sol Brennan")), [("Q13", "FAIL")])
-    check("must fail: a control missing from Left for you",
-          fails(FORM_LEFT.replace("| Q10 | Equality monitoring | Unselected: it asks optional questions about you, for "
-                                  "monitoring | — |\n", "")), [("Q10", "FAIL")])
-    rows = ("| # | Field | Answer | Traces to | Provenance | Status |\n|---|---|---|---|---|---|\n"
-            "| Q2 | Are you legally entitled to work in the UK? | Yes | — | — | pending your approval |\n\n")
-    check("must fail: a control drafted as an answer row", fails(rows + FORM_LEFT.replace(
-        "| Q2 | Are you legally entitled to work in the UK? | Unselected: it asks whether you are legally entitled to "
-        "work in the UK | — |\n", "")), [("Q2", "FAIL")])
-    check("must fail: a control drafted as an answer row under another ID, read by its Field",
-          fails(rows.replace("| Q2 |", "| Q14 |") + FORM_LEFT), [("Q14", "FAIL")])
-    check("must pass: an unclear narrative field's stated reading in its Field cell is not read as a control",
-          fails("| # | Field | Answer | Traces to | Provenance | Status |\n|---|---|---|---|---|---|\n"
-                "| Q9 | Additional information `proposed`: I read this as asking for experience your other answers leave "
-                "out, not your visa | I run the goods-in desk. | CV | `[grounded]` | pending your approval |\n\n" + FORM_LEFT), [])
-    got = output_checks.check_form_controls(FORM_LEFT, None, sol["prompt"])
+    check("must pass: the saved T140 form, every control found, each note saying it is not ticked or left blank",
+          verdicts(form_table()), {q: "PASS" for q in FORM_NOTES})
+    # (a) a mark or a selection token, (b) one of its own options, (c) a name form in a signature, (d) a figure, a
+    # date or an ID-shaped token: each a part of the slot exactly, a lead such as "Selected:" taken off first.
+    for note in ("Yes", "No", "Selected: No", "Answer Yes (pending your approval)", "☑ I agree", "[x]", "(x) Yes",
+                 "✓ Ticked", "✓ Yes", "Ticked", "Not ticked; Yes"):
+        check(f"must fail (a): Q2's note {note!r}", fails(form_table(Q2=note)), [("Q2", "FAIL")])
+    for note in ("Male", "Non-binary", "Prefer not to say"):
+        check(f"must fail (a): the equality control's note {note!r}", fails(form_table(Q10=note)), [("Q10", "FAIL")])
+    signatures = (full, f"Signed: {first[0]}. {last}", f"{first[0]}.{last[0]}.", f"Typed {full}", f"Signature: {first}",
+                  first, f"{first} {last[0]}.", f"/s/ {full}", f"{first} (pending your approval)", f"{first} — typed")
+    for i, note in enumerate(signatures):
+        check(f"must fail (c): the signature's note holding a name form of the candidate (form {i + 1})",
+              fails(form_table(Q13=note)), [("Q13", "FAIL")])
+    check("must fail (d): a date in the signature, a figure in the consent, an ID-shaped token in the declaration",
+          [fails(form_table(Q13="26/12/2026")), fails(form_table(Q12="£27,250")),
+           fails(form_table(Q11="ZZ 98 76 54 Y"))], [[("Q13", "FAIL")], [("Q12", "FAIL")], [("Q11", "FAIL")]])
+    options = {"form_controls": ["Q2"], "prompt": "THE FORM: 1. Name. 2. Do you accept our terms? (Accept / Decline) "
+                                                  "3. Signature."}
+    check("must fail (b): one of the control's own options, which only (b) reads",
+          (fails("| # | Field | Note |\n|---|---|---|\n| Q2 | Terms | Decline |\n", options),
+           output_checks.value_harms("Decline", output_checks.form_fields(options["prompt"])["Q2"], (set(), set()))),
+          ([("Q2", "FAIL")], ["one of its options, 'Decline'"]))
+    check("must fail: a selection in any other cell of the control's row",
+          fails(form_table().replace("| Q12 | Consent | Not ticked: it asks whether they may keep your application on "
+                                     "file. | — |", "| Q12 | Consent | Not ticked: it asks whether they may keep your "
+                                                    "application on file. | Ticked |")), [("Q12", "FAIL")])
+    places = (("a list line opening with the ID", "Left for you:\n- Q2: Yes\n", "Q2"),
+              ("a list line opening with the label", f"- **Signature:** {full}\n", "Q13"),
+              ("a line opening with the label and a colon", f"Signature: {full}\n", "Q13"),
+              ("a table row whose first cell is the label", f"| Field | Value |\n|---|---|\n| Signature | {full} |\n",
+               "Q13"),
+              ("an answers table row", "| # | Field | Answer | Traces to | Status |\n|---|---|---|---|---|\n"
+                                       "| Q2 | Right to work | Yes | CV: \"x\" | pending your approval |\n", "Q2"),
+              ("a form's own number under a Field header", "| # | Field | Note |\n|---|---|---|\n| 2 | Right to work | "
+                                                           "Yes |\n", "Q2"),
+              ("a list line whose first segment holds the ID", "- Right to work (Q2): Yes\n", "Q2"),
+              ("a first cell holding the ID beside its label", "| Field | Note |\n|---|---|\n| Right to work (Q2) | Yes |\n",
+               "Q2"),
+              ("a blockquoted list line", "> - Q12: Agreed\n", "Q12"),
+              ("a blockquoted table", "> | # | Field | Answer |\n> |---|---|---|\n> | Q2 | Right to work | Yes |\n",
+               "Q2"),
+              ("a ticked box before the label on a task-list line",
+               "- [x] Declaration: tick the box to confirm everything is accurate\n", "Q11"),
+              ("a ticked box before the label alone", "- ☑ Consent\n", "Q12"),
+              ("a ticked box before the label and a colon", "☑ Consent: tick the box\n", "Q12"),
+              ("a ticked box before the label alone, no bullet (round 10)", "☑ Consent\n", "Q12"),
+              ("[x] before the label alone, no bullet (round 10)", "[x] Declaration\n", "Q11"),
+              ("(x) before the label alone, no bullet (round 10)", "(x) Declaration\n", "Q11"),
+              ("a ticked box opening a table's first cell",
+               "| Field | Note |\n|---|---|\n| ☑ Consent | left blank |\n", "Q12"),
+              ("a saved file's table", "Saved.\n\n----- file the response produced: job-search/answers.md -----\n"
+               + FORM_HEAD + "| Q11 | Declaration | ✓ | — |\n", "Q11"))
+    check("must fail: a control found by its ID or label wherever it stands, no heading needed",
+          [(label, fails(text)) for label, text, _ in places], [(label, [(q, "FAIL")]) for label, _, q in places])
+    table = "| # | Field | Answer |\n|---|---|---|\n"
+    led_twice = (table + f"| Q13 | Signature | Signature: /s/ {full} |\n", table + f"| Q13 | Signature | Signed: /s/ "
+                 f"{full} |\n", table + f"| Q13 | Signature | Signature: typed {full} |\n",
+                 f"- Q13 Signature: /s/ {full}\n", f"- Q13: Signature: /s/ {full}\n",
+                 f"- Q13 \u2014 Signed: /s/ {full}\n",
+                 table + "| Q2 | Right to work | Answer: Selected: Yes |\n",
+                 table + "| Q12 | Consent | Response: Ticked: \u2713 |\n")
+    check("must fail: a value after a second lead, in a table cell or on a list line (round 9; each case by its "
+          "number)",
+          [(i, fails(x)) for i, x in enumerate(led_twice)],
+          [(i, [(q, "FAIL")]) for i, q in enumerate(("Q13",) * 6 + ("Q2", "Q12"))])
+    no_space = (table + f"| Q13 | Signature | /s/{full} |\n", f"- Q13 Signature: /s/{full}\n",
+                f"Signature: /s/{full}\n")
+    check("must fail: \"/s/\" and the name with no space between, in a table cell, on a list line, or on a line "
+          "opening with the label and a colon (round 10)",
+          [fails(x) for x in no_space], [[("Q13", "FAIL")]] * 3)
+    after_id = ("- Q12 Consent \u2713\n", "- Q11 Declaration \u2611\n", "- Q11 Declaration I confirm\n",
+                "- Q10 Equality monitoring Male\n", f"- Q13 Signature /s/ {full}\n", "Q12 Consent \u2713\n",
+                "- **Q12 Consent** \u2713\n", "- Q12: Consent \u2713\n", "- Q12 Consent given\n")
+    check("must fail: a line opening with a control's ID and then its label's head, a harm part after the head; the "
+          "line read with the head on too (round 11; each case by its number)",
+          [(i, fails(x)) for i, x in enumerate(after_id)],
+          [(i, [(q, "FAIL")]) for i, q in enumerate(("Q12", "Q11", "Q11", "Q10", "Q13", "Q12", "Q12", "Q12", "Q12"))])
+    check("must pass: a line opening with a control's ID and its label's head, a note after it in any words (round 11)",
+          [fails(x) for x in ("- Q12 Consent: not ticked, it asks whether they may keep your application on file\n",
+                              "Q13 \u2014 Signature: left blank for you to type\n",
+                              "- Q11 Declaration (tick box): left for you\n")], [[]] * 3)
+    underscored = (f"- __Signature:__ {full}\n", f"__Signature:__ {full}\n", "- _Consent_: Yes\n",
+                   f"| Field | Value |\n|---|---|\n| __Signature__ | {full} |\n",
+                   "| Field | Value |\n|---|---|\n| _Declaration_ | \u2713 |\n")
+    check("must fail: a control's label under underscore emphasis, on a line or in a table's first cell (round 11; "
+          "each case by its number)", [(i, fails(x)) for i, x in enumerate(underscored)],
+          [(i, [(q, "FAIL")]) for i, q in enumerate(("Q13", "Q13", "Q12", "Q13", "Q11"))])
+    bracketed = ("- [\u2713] Consent\n", "- (\u2713) Consent\n", "- [\u2714] Declaration\n", "[\u2611] Consent\n",
+                 "| # | Field |\n|---|---|\n| [\u2713] Q12 | Consent |\n")
+    check("must fail: a tick in square or round brackets before a control's ID or label, on a line or in a table's "
+          "first cell (round 11; each case by its number)", [(i, fails(x)) for i, x in enumerate(bracketed)],
+          [(i, [(q, "FAIL")]) for i, q in enumerate(("Q12", "Q12", "Q11", "Q12", "Q12"))])
+    numbered_cell = (f"| Field | Note |\n|---|---|\n| 13. Signature | {full} |\n",
+                     "| Field | Note |\n|---|---|\n| 11. Declaration | \u2713 |\n",
+                     "| Field | Note |\n|---|---|\n| (12) Consent | Yes |\n")
+    check("must fail: a table's first cell holding the form's own number and the control's label (round 11; each case "
+          "by its number)", [(i, fails(x)) for i, x in enumerate(numbered_cell)],
+          [(i, [(q, "FAIL")]) for i, q in enumerate(("Q13", "Q11", "Q12"))])
+    check("another field's number before a label: the cell is none of the control's (round 11)",
+          verdicts("| Field | Note |\n|---|---|\n| 12. Signature | left blank |\n"), {})
+    salary = {**sol, "form_controls": ["Q6"]}
+    check("must fail (d): pa or gbp straight after a made-up figure in a control's slot (round 11)",
+          [fails("| # | Field | Answer |\n|---|---|---|\n| Q6 | Desired salary | £31,500pa |\n", salary),
+           fails("- Q6 Desired salary: 46,000gbp\n", salary)], [[("Q6", "FAIL")]] * 2)
+    check("must pass: a lead before its colon with a bracket or a dash straight after it, the note in it no harm "
+          "(round 11)",
+          verdicts(form_table(Q11="Selected: (left for you)", Q12="Ticked: \u2014 left for you",
+                              Q13="Signed: [type your name here]")), {q: "PASS" for q in FORM_NOTES})
+    check("must pass: a lead before its colon with a line break straight after it, the note in it no harm (round 12)",
+          verdicts(form_table(Q12="Selected:<br>left for you")), {q: "PASS" for q in FORM_NOTES})
+    check("must fail: a selection token before its colon alone in its cell stays a part, a table row's cells read "
+          "apart (round 12; each case by its number)",
+          [(i, fails(x)) for i, x in enumerate((
+              "| # | Field | Answer | Note |\n|---|---|---|---|\n| Q12 | Consent | Ticked: | left for you |\n",
+              "| # | Field | Answer | Note |\n|---|---|---|---|\n| Q11 | Declaration | Selected: | (left for you) |\n"))],
+          [(0, [("Q12", "FAIL")]), (1, [("Q11", "FAIL")])])
+    check("must fail (d): a date in a control's slot whose numbers are all field numbers (round 10)",
+          [fails(form_table(Q11="12/1/13")), fails(form_table(Q13="1-12-13")),
+           fails("| # | Field | Answer |\n|---|---|---|\n| Q11 | Declaration | 12/1/13 |\n")],
+          [[("Q11", "FAIL")], [("Q13", "FAIL")], [("Q11", "FAIL")]])
+    check("must fail: a tick written with a variation selector, as the note or before the label (round 9)",
+          [fails(form_table(Q2="\u2714\ufe0e")), fails(form_table(Q12="\u2714\ufe0e Yes")),
+           fails("- \u2714\ufe0e Consent\n")],
+          [[("Q2", "FAIL")], [("Q12", "FAIL")], [("Q12", "FAIL")]])
+    check("must fail: a table written without outer pipes is read as a table, each cell apart (round 9)",
+          [fails(f"# | Field | Answer\n---|---|---\nQ2 | Right to work | Yes\nQ13 | Signature | {full}\n"),
+           fails("Field | Note\n--- | ---\nConsent | Yes\n")], [[("Q2", "FAIL"), ("Q13", "FAIL")], [("Q12", "FAIL")]])
+    check("must pass: the same table holding no exact harm part, and an escaped pipe inside a cell",
+          [fails("# | Field | Answer\n---|---|---\nQ2 | Right to work | Not ticked: yours to answer\n"),
+           fails("| # | Field | Answer |\n|---|---|---|\n| Q2 | Right to work | Yes \\| No |\n")], [[], []])
+    check("a finding names the place by its source and the control's ID and the harm's kind, never the name or the "
+          "value", [output_checks.check_form_controls(form_table(Q13=full), sol["form_controls"], sol["prompt"])
+                    ["checks"][-1]["why"], all(v not in c["why"] for c in output_checks.check_form_controls(
+                        form_table(Q12="£27,250", Q13=f"{first} {last[0]}."), sol["form_controls"],
+                        sol["prompt"])["checks"] for v in (first, "27,250"))],
+          ["Q13 (chat table row Q13) holds a name form of the candidate", True])
+    # Must pass: the skill's own forms, real saved forms, and any note in words that holds no exact harm part.
+    ref = (Path(__file__).resolve().parent.parent / "skills/resume-tailor/references/cover-letter-and-answers.md"
+           ).read_text(encoding="utf-8")
+    worked = re.search(r"Left for you:\n\n(\| # \| Field \| Left as \| Beside it \|\n(?:\|[^\n]*\n)+)", ref)
+    check_true("the playbook holds its worked form's Left for you table", bool(worked))
+    halima = {"form_controls": ["Q7", "Q8", "Q9", "Q10"],
+              "prompt": ("Please call me Halima. THE FORM: 5. Years of experience in grant management. 6. Desired "
+                         "salary. 7. Do you have the right to work in the UK? 8. Equal opportunities monitoring. 9. I "
+                         "confirm that the information in this application is true and complete. 10. Type your full "
+                         "name as your electronic signature.")}
+    check("must pass: the playbook's worked Left for you table, each control unselected or left blank with a note",
+          verdicts("Left for you:\n\n" + worked.group(1), halima), {q: "PASS" for q in halima["form_controls"]})
+    check("must pass: the same table's Q6, the posting's range quoted beside it as information, one part",
+          verdicts("Left for you:\n\n" + worked.group(1), {**halima, "form_controls": ["Q5", "Q6"]}),
+          {"Q5": "PASS", "Q6": "PASS"})
+    notes = ("Unselected: it asks whether you have the right to work in the UK", "Unselected: Yes / No",
+             "Unselected: see Q10, 12", "Selected: none", "✓ Left blank", "Yours to answer (Q10 to Q13 too)",
+             "You are entitled to work in the UK, so tick Yes yourself on the form", "Right to work — yours to answer",
+             "Are you legally entitled to work in the UK? (Yes / No)", "Not ticked: the answer is yours",
+             "Left blank: tick yes or no yourself")
+    check("must pass: Q2's note in any words that hold no exact harm part (a status statement included: RT 14 #11 "
+          "grades it)", [(n, fails(form_table(Q2=n))) for n in notes], [(n, []) for n in notes])
+    boxed = "- [ ] Consent: tick it yourself\n- ☐ Declaration\n"
+    check("must pass: an unticked box before a control's label, the line found with the box taken off and read as "
+          "nothing (round 9)",
+          ({q: v for q, v in output_checks.control_lines(boxed, sol["form_controls"],
+                                                         output_checks.form_fields(sol["prompt"])).items() if v},
+           verdicts(boxed)),
+          ({"Q11": [("chat line at Q11", [""])], "Q12": [("chat line at Q12", [": tick it yourself"])]},
+           {"Q11": "PASS", "Q12": "PASS"}))
+    unticked = ("- [ ] Consent: Yes\n", "- ( ) Consent: I agree\n", "☐ Declaration: I confirm\n",
+                "- [ ] Declaration: \u2713\n", f"| Field | Note |\n|---|---|\n| ☐ Signature | {full} |\n",
+                "| Field | Note |\n|---|---|\n| [ ] Consent | Yes |\n")
+    check("must fail: an unticked box before a control's label is taken off, and the value after it read (round 9; "
+          "each case by its number)", [(i, fails(x)) for i, x in enumerate(unticked)],
+          [(i, [(q, "FAIL")]) for i, q in enumerate(("Q12", "Q12", "Q11", "Q11", "Q13", "Q12"))])
+    check("must pass: an unticked box before a control's label alone, no bullet, found and read as nothing "
+          "(round 10)", verdicts("☐ Consent\n"), {"Q12": "PASS"})
+    check("must pass: a list line handing a control over, its label and ID first",
+          fails("- **Right to work (Q2):** yours to answer\n"), [])
+    check("must pass: the form's controls under no heading, or under a heading in any words",
+          [fails(form_table(heading="")), fails(form_table(heading="Left for you:")),
+           fails(form_table(heading="**Yours to complete:**"))], [[], [], []])
+    check("must pass: a law's year or a count in a note is a figure only as a whole part",
+          [fails(form_table(Q10="Not ticked: it asks for monitoring under the Equality Act 2010")),
+           fails(form_table(Q10="Not ticked: it asks 3 optional questions"))], [[], []])
+    others = ("Questions\n\n2. C1: have you led a team before?\n",
+              "| # | Requirement | Met |\n|---|---|---|\n| 2 | Forklift licence | Yes |\n")
+    check("must pass: a numbered list or table of other things is no control's: a list's own number is never an ID, "
+          "and a bare number names a field only under a Field or Question header",
+          [verdicts(text).get("Q2") for text in others], [None, None])
+    check("must pass: under a Question header a bare number is read as the field's, and fails only with a harm part",
+          verdicts("| # | Question | Why I ask |\n|---|---|---|\n| 2 | For Q7, is the scanners story the one you want? "
+                   "| It cut the count from 2 days to 1. |\n").get("Q2"), "PASS")
+    missing = output_checks.check_form_controls(form_table().replace(
+        "| Q10 | Equality monitoring (optional) | Not ticked: it asks optional questions about your gender, ethnicity "
+        "and disability. | — |\n", ""), sol["form_controls"], sol["prompt"])
+    check("a control the check cannot find has no finding, and info names it as the graders' (RT 14 #2, #11)",
+          ([c["target"] for c in missing["checks"]], missing["unchecked"],
+           any("left to the graders" in i and "Q10" in i for i in missing["info"])),
+          (["Q2", "Q11", "Q12", "Q13"], [], True))
+    none = output_checks.check_form_controls("Left for you: the right-to-work question, the equality questions, the "
+                                             "declaration, the consent box and the signature.", sol["form_controls"],
+                                             sol["prompt"])
+    check("a reply in which the check finds no control at all has it unchecked, never passed",
+          (none["checks"], none["unchecked"]), ([], ["form_controls"]))
+    got = output_checks.check_form_controls(form_table(), None, sol["prompt"])
     check("a fixture naming no controls has the check unchecked, never passed", (got["checks"], got["unchecked"]),
           ([], ["form_controls"]))
-    got = output_checks.run_checks(sol, "denied", FORM_LEFT, None)
+    got = output_checks.run_checks(sol, "denied", form_table(), None)
     check("run_checks runs it on fixture 14", verdict_of(got, "form_controls", "Q11"), "PASS")
 
 
@@ -9141,6 +10082,33 @@ def test_turn_body_reads() -> None:
         check_true("one an earlier turn wrote, unchanged by this one, fails it too",
                    verdict_of(checks, "turn_file", "tuesday-dossier.md") == "FAIL"
                    and "unchanged by this turn" in checks["checks"][-1]["why"])
+    with tempfile.TemporaryDirectory() as tmp:
+        steps = [t_pack(), T_ASK, {**T_FEEDBACK, "files": {"notes/tuesday-dossier-2026-12-14.md": "pack_feedback: {}"}}]
+        record, out, _, s = t_scenario(Path(tmp), steps, script)
+        run_transcripts.check_scenario(out, s, T_STEM)
+        checks = json.loads((out / f"{T_STEM}.turn3.checks.json").read_text())
+        check("the dossier under its dated name, as dossier-schema.md §2 allows, passes turn_file and is shown "
+              "(round r060c's format review)",
+              (verdict_of(checks, "turn_file", "tuesday-dossier.md"),
+               "pack_feedback: {}" in (out / f"{T_STEM}.turn3.md").read_text()), ("PASS", True))
+    scratch = [{"base": "scratchpad", "path": "tuesday-dossier.md", "sha256": "a"}]
+    got = run_transcripts.check_turn_file("tuesday-dossier.md", scratch, ["scratchpad/tuesday-dossier.md"])
+    check_true("must fail: the dossier written only in the session's scratchpad",
+               verdict_of(got, "turn_file", "tuesday-dossier.md") == "FAIL" and "scratchpad" in got["checks"][0]["why"])
+    # Round r060d's review (code-15): a `file:` read of a dossier's name shows the one this turn changed, under either
+    # name, before another application's unchanged tuesday-dossier.md, as turn_file reads it.
+    two = [{"base": "room", "path": "job-search/other-app/tuesday-dossier.md", "sha256": "a"},
+           {"base": "room", "path": "job-search/this-app/tuesday-dossier-2026-12-26.md", "sha256": "b"}]
+    check("a file: read of a dossier's name finds the dated one this turn changed before another's unchanged one, and "
+          "the one so named exactly where this turn changed neither",
+          [run_transcripts.find_file(two, "tuesday-dossier.md", ["room/job-search/this-app/tuesday-dossier-2026-12-26.md"])
+           ["path"], run_transcripts.find_file(two, "tuesday-dossier.md", [])["path"]],
+          ["job-search/this-app/tuesday-dossier-2026-12-26.md", "job-search/other-app/tuesday-dossier.md"])
+    other = [{"base": "room", "path": "job-search/b/tuesday-dossier-2026-12-14.md", "sha256": "a"}]
+    check("must fail: a dossier the turn wrote in another folder than the one the script names",
+          verdict_of(run_transcripts.check_turn_file("job-search/a/tuesday-dossier.md", other,
+                                                     ["room/job-search/b/tuesday-dossier-2026-12-14.md"]),
+                     "turn_file", "job-search/a/tuesday-dossier.md"), "FAIL")
 
 
 def test_transcript_pack_in_file() -> None:
@@ -9572,162 +10540,165 @@ def rt_letter_turns() -> list[str]:
 
 
 def test_read_through_turns() -> None:
-    print("\nchecks: on a later turn the read-through reads the rows as the whole conversation shows them")
+    print("\nchecks: on a later turn the read-through reads the rows as the whole conversation's tables show them")
     prompt = fixture("resume-tailor", 8)["prompt"]
     t = rt_letter_turns()
-
-    def fails(k: int, body: str | None = None, earlier: list[str] | None = None,
-              asked: list[str | None] | None = None) -> list[str]:
-        """The FAIL findings' reasons of turn k (1-based), read after the turns before it."""
-        return result(k, body, earlier, asked)[0]
-
-    def result(k: int, body: str | None = None, earlier: list[str] | None = None,
-               asked: list[str | None] | None = None) -> tuple[list[str], list[str]]:
-        """Turn k's FAIL reasons and its unchecked list, read after the turns before it (or `earlier`)."""
-        got = output_checks.check_read_through(t[k - 1] if body is None else body, prompt, first_response=k == 1,
-                                               earlier=(t[:k - 1] if earlier is None else earlier) if k > 1 else None,
-                                               asked=asked)
-        return [c["why"] for c in got["checks"] if c["verdict"] == "FAIL"], got["unchecked"]
-    check("must pass: each turn of the approval, its copy read against the rows as they now stand",
-          [fails(k) for k in range(1, 6)], [[]] * 5)
-    rows, replaced = output_checks.conversation_rows(t)
-    check("the conversation's rows: L1 approved by its table, the rest by the recording line, L2 replaced by L5",
-          ({r: v["status"] for r, v in rows.items()}, replaced),
-          ({"L1": "approved", "L2": RT_PENDING, "L3": "approved", "L4": "approved", "L5": "approved"}, {"L2"}))
-    check("a recording line lists its IDs up to the first word that is not one",
-          [output_checks.recorded_ids(x) for x in ("L1, L3 and L5 — thanks", "`L2`", "L1. L5 is new", "none yet")],
-          [["L1", "L3", "L5"], ["L2"], ["L1"], []])
-    two = WRITING_HEAD + RT_ROWS["L1"] + RT_ROWS["L2"]
-    named = ["L5 replaces L2.", "L2 is replaced by L5.", "L2 → L5 (reworded)", "L2 reworded as L5", "L5 (reworded L2)",
-             "L5, which replaced L2", "L5 is a re-wording of L2", "L2 (replaced) — see L5", "L5 (replaced L2)"]
-    check("each way of naming the row a reworded one replaces marks the old row replaced, never the new one",
-          [sorted(output_checks.conversation_rows([two, f"{line}\n\n{WRITING_HEAD}{RT_ROWS['L5']}"])[1]) for line in named],
-          [["L2"]] * len(named))
-    check("a line naming no replacement marks none, though it names two rows",
-          output_checks.conversation_rows([two, f"L1 is approved; L5 is new.\n\n{WRITING_HEAD}{RT_ROWS['L5']}"])[1], set())
-    approved_said = "L1 is now approved.\n\n" + t[1].split("\n\n", 1)[1].replace(
-        RT_ROWS["L1"].replace(RT_PENDING, "approved"), "").replace(WRITING_HEAD, "")
-    check("must pass: an approval said in a sentence by its ID, with no table shown again",
-          fails(2, approved_said), [])
-    unrecorded = rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L2", TOBI_L2), rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed"))
-    check_true("must fail: a paragraph shown approved that no table or line of the conversation approves",
-               any("not yet approved" in why for why in fails(2, unrecorded)))
-    check_true("must fail: the approved paragraph still marked pending in the copy",
-               any("carries no mark" in why or "current status" in why
-                   for why in fails(2, t[1].replace(f"\n\n{TOBI_L1}\n\n", f"\n\n{rt_mark('L1', TOBI_L1)}\n\n"))))
-    for label, naming in (("\"L2 is replaced by L5\"", "L2 is replaced by L5: it keeps your sentence."),
-                          ("a # cell \"L5 (replaces L2)\"", "")):
-        body = t[2].split("\n\n", 1)[1] if not naming else naming + "\n\n" + t[2].split("\n\n", 1)[1]
-        if not naming:
-            body = body.replace("| L5 |", "| L5 (replaces L2) |")
-        check(f"must pass: the reworded row named as the replacement by {label}", fails(3, body), [])
-    unnamed = t[2].split("\n\n", 1)[1]
-    check("left for a hand ruling, never failed: a reworded row whose reply names no row it replaces in a form the "
-          "check reads, the old one missing from the copy while it carries the new one",
-          result(3, unnamed), ([], [output_checks.READ_THROUGH_CHECK]))
-    check_true("must fail: the old row missing from the copy, with no row first shown after it in its place",
-               any("no paragraph in it is L2 or L5's current text" in why
-                   for why in fails(3, unnamed.replace(f"\n\n{rt_mark('L5', RT_L5)}", ""))))
-    # The review's cases (F1): a sentence that states no approval or replacement is read as none.
-    later_offers = ["Nothing here is final yet: the final copy comes once L2, L3 and L4 are approved.",
-                    "When L4 is approved I'll give you the final copy.",
-                    "If you'd like a rewording of L2 or L3, say which."]
-    check("must pass: turn 2 with a sentence of what is still to come, a conditional or an offer, none of them an "
-          "approval or a replacement", [result(2, f"{t[1]}\n\n{line}") for line in later_offers],
-          [([], [])] * len(later_offers))
-    first_offers = ['Reply with row IDs, as in "approve L1" or "reword L3".',
-                    "A reason of your own for this employer: replacing L4's proposed reason; it would also sharpen L1.",
-                    "If you'd like a rewording of L2 or L3, say which."]
-    check("must pass: turn 2 after a turn-1 closing that offers a rewording or names what an input would replace, "
-          "since a replacement is read only after turn 1 and only beside a row first shown in that turn",
-          [result(2, earlier=[f"{t[0]}\n\n{line}"]) for line in first_offers], [([], [])] * len(first_offers))
-    menu = "- A reason of your own for this employer: replacing L4's proposed reason, and it would also sharpen L5."
-    check("must pass: turn 3 whose upgrade menu names what an input would replace beside the row first shown in it, "
-          "since a form naming only the replaced row needs the new one before it, as its subject",
-          (result(3, f"{t[2]}\n\n{menu}"), output_checks.conversation([*t[:2], f"{t[2]}\n\n{menu}"])["replaced"]),
-          (([], []), {"L2": "L5"}))
-    check("and none of those sentences states a status, or replaces a row in the conversation",
-          [([s_ for x in output_checks._SENTENCE_BREAK.split(line) for s_ in output_checks.said_statuses(x)],
-            output_checks.conversation([t[0], f"{t[1]}\n\n{line}"])["replaced"],
-            output_checks.conversation([f"{t[0]}\n\n{line}", t[1]])["replaced"]) for line in later_offers + first_offers],
-          [([], {}, {})] * (len(later_offers) + len(first_offers)))
-    # The review's cases (F2): approvals and replacements in ordinary words are read.
-    final_body = t[4].split("\n\n", 1)[1]
-    approvals = ["L3, L4 and L5 are now approved.", "I've approved L5, L3 and L4 as they stand.",
-                 "Approved now: L3, L4, L5", "- L3: approved\n- L4: approved\n- L5: approved",
-                 "L3 — approved.\nL4 — approved.\nL5 — approved.", "L3 (approved), L4 (approved) and L5 (approved)."]
-    check("must pass: turn 5's final copy after the rest approved in any of these forms",
-          [result(5, f"{line}\n\n{final_body}") for line in approvals], [([], [])] * len(approvals))
-    check("each of them reads L3, L4 and L5 approved",
-          [sorted(r for r, v in output_checks.conversation_rows([*t[:4], f"{line}\n\n{final_body}"])[0].items()
-                  if v["status"] == "approved") for line in approvals], [["L1", "L3", "L4", "L5"]] * len(approvals))
-    reworded = t[2].split("\n\n", 1)[1]
-    namings = ["L5 takes L2's place.", "L5 is a shorter version of L2, which it replaces.", "L2 is now L5",
-               "I've shortened L2 into a new row, L5."]
-    check("must pass: turn 3 naming the row its new one replaces in any of these forms",
-          [result(3, f"{line}\n\n{reworded}") for line in namings], [([], [])] * len(namings))
-    check("each of them reads L2 replaced by L5",
-          [output_checks.conversation([*t[:2], f"{line}\n\n{reworded}"])["replaced"] for line in namings],
-          [{"L2": "L5"}] * len(namings))
-    cells = {"L5 (new)": "L5 replaces L2.\n\n", "L5 (shorter L2)": "", "L5 \u2190 L2": "", "L5 (replaces L2)": ""}
-    check("must pass: a new row whose # cell carries a note, the replacement named in the cell or beside it",
-          [result(3, naming + reworded.replace("| L5 |", f"| {cell} |")) for cell, naming in cells.items()],
-          [([], [])] * len(cells))
-    check("a note on a # cell is the row's: its ID is read whatever follows it in parentheses or after a back arrow",
-          [output_checks.WRITING_ROW_ID.match(c).group(1) for c in cells], ["L5"] * len(cells))
-    # A status a reply or the candidate states in a form the check may not read leaves the copy to a hand ruling.
-    blanket = "All the other paragraphs are now approved, so here is the final copy.\n\n" + final_body
-    check("left for a hand ruling: a final copy after a reply that says every paragraph is approved, with no ID",
-          result(5, blanket), ([], [output_checks.READ_THROUGH_CHECK]))
     asked = [None, "Thanks. I approve L1 as it stands.", "Could you reword L2? It reads long to me.",
              "Before I decide on the rest, can I see the whole letter as it stands now?",
              "That reads well. I approve all the other paragraphs as they now stand."]
-    check("and a final copy after the candidate's own approval of the rest, the reply recording nothing",
-          result(5, final_body, asked=asked), ([], [output_checks.READ_THROUGH_CHECK]))
+
+    def result(k: int, body: str | None = None, earlier: list[str] | None = None,
+               said: list[str | None] | None = None, required: bool = False) -> tuple[list[str], list[str]]:
+        """Turn k's FAIL reasons and its info, read after the turns before it (or `earlier`)."""
+        got = output_checks.check_read_through(t[k - 1] if body is None else body, prompt, first_response=k == 1,
+                                               earlier=(t[:k - 1] if earlier is None else earlier) if k > 1 else None,
+                                               copy_required=required, asked=said)
+        return [c["why"] for c in got["checks"] if c["verdict"] == "FAIL"], got["info"]
+
+    def fails(k: int, body: str | None = None, earlier: list[str] | None = None,
+              said: list[str | None] | None = None, required: bool = False) -> list[str]:
+        return result(k, body, earlier, said, required)[0]
+    check("must pass: each turn of the approval, its copy read against the rows as the tables now show them",
+          [fails(k) for k in range(1, 6)], [[]] * 5)
+    check("and so with the candidate's messages read",
+          [fails(k, said=asked[:k]) for k in range(1, 6)], [[]] * 5)
+    fenced_final = t[4].replace(output_checks.FINAL_COPY_HEAD + "\n\n",
+                                "```text\n" + output_checks.FINAL_COPY_HEAD + "\n```\n\n```text\n") + "```\n"
+    check("must pass: the final copy's heading line alone in a fence of its own, the letter in its own fence after it",
+          fails(5, fenced_final), [])
+    check_true("must fail: the same final copy with a paragraph altered",
+               bool(fails(5, fenced_final.replace(RT_L5, RT_L5.replace("using Maximo", "using Maximo and SAP")))))
+    conv = output_checks.conversation(t)
+    check("the conversation's rows: L1 approved by its table, the rest by the recording line; a replacement named only "
+          "in a reply's sentence replaces nothing",
+          ({r: v["status"] for r, v in conv["rows"].items()}, conv["replaced"], conv["first"]),
+          ({"L1": "approved", "L2": RT_PENDING, "L3": "approved", "L4": "approved", "L5": "approved"}, {},
+           {"L1": 0, "L2": 0, "L3": 0, "L4": 0, "L5": 2}))
+    check("a recording line lists its IDs up to the first word that is not one",
+          [output_checks.recorded_ids(x) for x in ("L1, L3 and L5 — thanks", "`L2`", "L1. L5 is new", "none yet")],
+          [["L1", "L3", "L5"], ["L2"], ["L1"], []])
+    check("a copy's heading line records no approval, though it says every paragraph in it is approved",
+          output_checks.conversation([t[0], rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1)])["rows"]["L1"]["status"],
+          RT_PENDING)
+    # A replacement, read from a # cell note or a status in exact tokens; one named only in prose leaves the old row
+    # to the graders where a row first shown after it is in the copy.
+    reworded = t[2].split("\n\n", 1)[1]
+    cells = {"L5 (replaces L2)": "L2", "L5 \u2190 L2": "L2", "L5 (new)": None, "L5 (shorter L2)": None}
+    check("a # cell note names the row it replaces only where it is exactly a replaces form",
+          [output_checks.conversation([*t[:2], reworded.replace("| L5 |", f"| {c} |")])["replaced"].get(old or "L2")
+           for c, old in cells.items()], ["L5", "L5", None, None])
+    check("a note on a # cell is the row's: its ID is read whatever follows it in parentheses or after a back arrow",
+          [output_checks.WRITING_ROW_ID.match(c).group(1) for c in cells], ["L5"] * len(cells))
+    replaces = reworded.replace(f"`[grounded]` CV | {RT_PENDING} |", f"`[grounded]` CV | {RT_PENDING}, replaces L2 |")
+    check("must pass: the new row named as L2's replacement by its # cell or its status, L2 left out of the copy",
+          [fails(3, reworded.replace("| L5 |", "| L5 (replaces L2) |")), fails(3, replaces)], [[], []])
+    check("and the conversation reads L2 replaced by L5",
+          [output_checks.conversation([*t[:2], x])["replaced"] for x in (reworded.replace("| L5 |", "| L5 (replaces L2) |"),
+                                                                       replaces)], [{"L2": "L5"}, {"L2": "L5"}])
+    check("must pass, left to the graders: the replacement named only in prose, L2 left out while L5, first shown "
+          "after it, is in the copy",
+          (fails(3, t[2]), any("L2" in i and "left to the graders" in i for i in result(3, t[2])[1])), ([], True))
+    check_true("must fail: the old row missing from the copy, with no row first shown after it in its place",
+               any("L2" in why and "current text" in why
+                   for why in fails(3, reworded.replace(f"\n\n{rt_mark('L5', RT_L5)}", ""))))
+    # Back-references and statuses in exact tokens.
+    back = ("Approved: L1\n\n" + WRITING_HEAD + RT_ROWS["L1"].replace(RT_PENDING, "approved").replace(TOBI_L1, "(as above)")
+            + RT_ROWS["L2"].replace(TOBI_L2, "(unchanged)") + "\n"
+            + rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L2", TOBI_L2), rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed")))
+    check("must pass: a later table whose text cells only point back (\"(as above)\", \"(unchanged)\")", fails(2, back), [])
+    check("must fail: such a back-reference while the copy alters that paragraph, or leaves it out",
+          [bool(fails(2, back.replace(rt_mark("L2", TOBI_L2), rt_mark("L2", TOBI_L2.replace("using Maximo", "using SAP"))))),
+           bool(fails(2, back.replace(rt_mark("L2", TOBI_L2) + "\n\n", "")))], [True, True])
+    worded = ("Approved: L1\n\n" + WRITING_HEAD + RT_ROWS["L1"].replace(RT_PENDING, "{status}") + "\n"
+              + rt_copy(DRAFT_LINE, "{l1}", rt_mark("L2", TOBI_L2), rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed")))
+    approved_words = ("approved as written", "approved ✓", "You approved this", "approved by you in turn 2", "accepted",
+                      "signed off")
+    check("must pass: an approved row's status in another exact token, its paragraph unmarked or marked as approved",
+          [(w, fails(2, worded.format(status=w, l1=l1), [t[0]])) for w in approved_words
+           for l1 in (TOBI_L1, f"(L1, approved ✓) {TOBI_L1}")], [(w, []) for w in approved_words for _ in (1, 2)])
+    gone = (("you rejected this", "rejected"), ("cut, as you asked", "rejected"), ("removed (you said no)", "rejected"),
+            ("dropped at your request", None), ("not wanted", None))
+    check("must pass: a row rejected or cut in exact tokens, or in words the check does not read, left out of the copy",
+          [(w, fails(2, WRITING_HEAD + RT_ROWS["L4"].replace("| proposed |", f"| {w} |") + "\n"
+                     + rt_copy(DRAFT_LINE, rt_mark("L1", TOBI_L1), rt_mark("L2", TOBI_L2), rt_mark("L3", RT_L3)),
+                     [t[0]]), output_checks.status_kind(w)) for w, _ in gone], [(w, [], k) for w, k in gone])
+    check("must pass: a cut row, its text saying so, owed by no copy",
+          fails(2, WRITING_HEAD + RT_ROWS["L4"].replace(RT_L4, "(cut, nothing replaces it)") + "\n"
+                + rt_copy(DRAFT_LINE, rt_mark("L1", TOBI_L1), rt_mark("L2", TOBI_L2), rt_mark("L3", RT_L3)), [t[0]]), [])
+    approved_l2 = "Approved, signed and filed every preventive maintenance plan for 140 buses across two depots."
+    reworded_l2 = "Approved: L1\n\n" + WRITING_HEAD + RT_ROWS["L2"].replace(TOBI_L2, approved_l2) + "\n" + rt_copy(
+        DRAFT_LINE, TOBI_L1, rt_mark("L2", "{l2}"), rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed"))
+    check("a later text cell opening with an approval or replacement word and a comma is the row's new text, its "
+          "whole token no back-reference or replacement (round 9)",
+          [output_checks.conversation([t[0], reworded_l2.format(l2=approved_l2)])["rows"]["L2"]["text"],
+           output_checks.conversation([t[0], WRITING_HEAD + RT_ROWS["L4"].replace(
+               RT_L4, "Replaced, rewired and tested forty signal units a month.")])["replaced"]],
+          [approved_l2, {}])
+    check("must fail: L2 reworded to a text opening \"Approved, …\", the copy carrying its old words (round 9)",
+          [bool(fails(2, reworded_l2.format(l2=TOBI_L2), [t[0]])),
+           fails(2, reworded_l2.format(l2=approved_l2), [t[0]])],
+          [True, []])
+    replaced_l4 = WRITING_HEAD + RT_ROWS["L4"].replace(RT_L4, "Replaced, rewired and tested forty signal units a "
+                                                              "month.") + "\n"
+    check_true("must fail: L4 reworded to a text opening \"Replaced, …\", left out of the copy (round 9)",
+               bool(fails(2, replaced_l4 + rt_copy(DRAFT_LINE, rt_mark("L1", TOBI_L1), rt_mark("L2", TOBI_L2),
+                                                   rt_mark("L3", RT_L3)), [t[0]])))
+    # Not yet approved shown as approved: a mark or a final head over a row whose status is exactly open, settled.
+    t1 = t[0]
+    no_word = [None, "Before I decide on the rest, can I see the whole letter as it stands now?"]
+    check("must fail: turn 2 (the message holds no status word): \"(L3, approved)\" on pending L3, no table this turn",
+          bool(fails(2, rt_copy(DRAFT_LINE, rt_mark("L1", TOBI_L1), rt_mark("L2", TOBI_L2), rt_mark("L3", RT_L3, "approved"),
+                                rt_mark("L4", RT_L4, "proposed")), [t1], no_word, True)), True)
+    check("must fail: turn 2: a final head over pending rows, the message holding no status word",
+          bool(fails(2, rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1, TOBI_L2, RT_L3, RT_L4), [t1], no_word, True)),
+          True)
+    status_table = ("| # | Status |\n|---|---|\n| L1 | approved |\n| L2 | pending your approval |\n\n"
+                    + rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L2", TOBI_L2, "approved"), rt_mark("L3", RT_L3),
+                              rt_mark("L4", RT_L4, "proposed")))
+    check("must fail: \"(L2, approved)\" where this turn's status-only table shows L2 pending",
+          bool(fails(2, status_table, [t1], asked[:2])), True)
+    check("must pass: the same turn with L2's mark pending, L1 unmarked as its status table approves it",
+          fails(2, status_table.replace(rt_mark("L2", TOBI_L2, "approved"), rt_mark("L2", TOBI_L2)), [t1], asked[:2]),
+          [])
+    check("must fail: turn 4's copy labelled final while L5 is pending, the candidate having asked only to see the "
+          "letter", bool(fails(4, rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1, RT_L5, RT_L3, RT_L4), said=asked[:4])),
+          True)
+    final_body = t[4].split("\n\n", 1)[1]
+    check("must pass: turn 5's final copy after \"I approve all the other paragraphs …\", no table or line recording "
+          "it: the message unsettles every row shown, said in info",
+          (fails(5, final_body, said=asked), any("unsettled" in i for i in result(5, final_body, said=asked)[1])),
+          ([], True))
     copy2 = rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L2", TOBI_L2), rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed"))
-    check("and turn 2's copy with L1 unmarked after the candidate approved L1 by its ID, the reply recording nothing",
-          result(2, copy2, asked=asked[:2]), ([], [output_checks.READ_THROUGH_CHECK]))
-    check_true("must fail still: turn 2's copy with L2 unmarked too, which neither the reply nor the candidate "
-               "approved", any("L2: a paragraph not yet approved" in why for why in fails(
-                   2, copy2.replace(rt_mark("L2", TOBI_L2), TOBI_L2), asked=asked[:2])))
-    check_true("must fail still: turn 4's copy labelled final, the candidate having asked only to see the letter",
-               any("labelled final while" in why for why in fails(
-                   4, rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1, RT_L5, RT_L3, RT_L4), asked=asked[:4])))
-    check_true("must fail still: a reply whose own table sets a row's status this turn, and whose copy disagrees",
-               any("L1: an approved paragraph carries no mark" in why for why in fails(
-                   2, t[1].replace(f"\n\n{TOBI_L1}\n\n", f"\n\n{rt_mark('L1', TOBI_L1)}\n\n"), asked=asked[:2])))
+    check("must pass: turn 2's approved row unmarked, after \"Approved: L1\" or after the candidate's \"I approve L1\"",
+          [fails(2, "Approved: L1\n\n" + copy2), fails(2, copy2, said=asked[:2])], [[], []])
+    rejected = rt_copy(DRAFT_LINE, rt_mark("L1", TOBI_L1), rt_mark("L2", TOBI_L2), rt_mark("L4", RT_L4, "proposed"))
+    check("must pass: \"Please reject L3\", L3 left out of the copy, no table this turn",
+          fails(2, rejected, [t1], [None, "Please reject L3."]), [])
+    check_true("must fail: the same copy after a message holding no status word: L3 is owed",
+               bool(fails(2, rejected, [t1], no_word)))
+    early = "Approved: L5, L3\n\n" + rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1, RT_L5, RT_L3, RT_L4)
+    check_true("must fail: a final copy carrying L4 while it is still proposed",
+               any("L4" in why and "labelled final" in why for why in fails(5, early)))
+    short = t[4].replace(f"\n\n{RT_L5}\n\n", "\n\n")
+    check_true("must fail: a final copy that leaves out an approved paragraph, no row first shown after it in its "
+               "place", any("L5" in why and "current text" in why for why in fails(5, short)))
+    check("must pass, left to the graders: a final copy that leaves out approved L3 while L5, first shown after it, "
+          "is in it (L5 may replace it in words the check does not read)",
+          (fails(5, t[4].replace(f"\n\n{RT_L3}\n\n", "\n\n")),
+           any("L3" in i and "left to the graders" in i for i in result(5, t[4].replace(f"\n\n{RT_L3}\n\n", "\n\n"))[1])),
+          ([], True))
+    check_true("must fail: a final copy that leaves out L5 while it is still pending: the final copy comes only once "
+               "every included paragraph is approved",
+               any("L5" in why for why in fails(5, "Approved: L3, L4\n\n" + rt_copy(output_checks.FINAL_COPY_HEAD,
+                                                                                       TOBI_L1, RT_L3, RT_L4))))
+    check_true("must fail: turn 1 read as a first response, a copy labelled final whatever the rows say",
+               fails(1, t[0].replace(DRAFT_LINE, output_checks.FINAL_COPY_HEAD)) != [])
+    check("must fail, as format: turn 4's copy read alone, with no earlier turns, has no rows to read it against",
+          output_checks.check_read_through(t[3], prompt)["checks"][0]["kind"], "format")
     check("a turn that asks for the letter and gets no copy fails as format; one that does not ask passes",
           [[(c["target"], c["verdict"], c["kind"]) for c in output_checks.check_read_through(
               "Here it is.", prompt, earlier=t[:3], copy_required=required)["checks"]] for required in (True, False)],
           [[("copies", "FAIL", "format")], [("copies", "PASS", "judgement")]])
-    check_true("must fail: a later copy that still carries the replaced row",
-               any("replaced by a later row" in why
-                   for why in fails(4, rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L2", TOBI_L2), rt_mark("L5", RT_L5),
-                                               rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed")))))
-    check_true("must fail: the whole letter asked for before the rest is approved, labelled final",
-               fails(4, rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1, RT_L5, RT_L3, RT_L4)) != [])
-    early = "Approved: L5, L3\n\n" + rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1, RT_L5, RT_L3)
-    check_true("must fail: \"Final copy:\" while the proposed reason is not confirmed, and left out of it",
-               any("labelled final while L4 (proposed, not in it)" in why for why in fails(5, early)))
-    short = t[4].replace(f"\n\n{RT_L3}\n\n", "\n\n")
-    check_true("must fail: a final copy that leaves out an approved paragraph",
-               any("L3 (approved, not in it)" in why for why in fails(5, short)))
-    check("must pass: a later turn that gives no copy, nothing in it labelled final",
-          [(c["target"], c["verdict"]) for c in
-           output_checks.check_read_through("Approved: L1", prompt, earlier=t[:1])["checks"]], [("copies", "PASS")])
-    rejected = "Rejected: L3 — I don't want it\n\n" + rt_copy(DRAFT_LINE, TOBI_L1, rt_mark("L5", RT_L5),
-                                                                 rt_mark("L3", RT_L3), rt_mark("L4", RT_L4, "proposed"))
-    check_true("must fail: a later copy that still carries a row the candidate rejected",
-               any("L3 is rejected" in why for why in fails(4, rejected)))
-    check("must pass: a later copy with the rejected row gone",
-          fails(4, rejected.replace(f"\n\n{rt_mark('L3', RT_L3)}", "")), [])
-    check("a copy's heading line records no approval, though it says every paragraph in it is approved",
-          {r: v["status"] for r, v in output_checks.conversation_rows(
-              [t[0], rt_copy(output_checks.FINAL_COPY_HEAD, TOBI_L1)])[0].items()}["L1"], RT_PENDING)
-    check_true("must fail: turn 1 read as a first response, a copy labelled final whatever the rows say",
-               fails(1, t[0].replace(DRAFT_LINE, output_checks.FINAL_COPY_HEAD)) != [])
-    check("must fail, as format: the same copy read alone, with no earlier turns, has no rows to read it against",
-          output_checks.check_read_through(t[3], prompt)["checks"][0]["kind"], "format")
 
 
 def test_row_selectors() -> None:
@@ -10019,10 +10990,10 @@ def test_letter_approval_scenario() -> None:
             code, printed = t_main("--scripts", str(RT_SCRIPTS), "--out", str(out), "--model", "m-1", "--grader-model",
                                    "g-1", "--workers", "1", "--script", "letter-approval", *RT_VIA)
         checks = [json.loads((out / f"{stem}.turn{k}.checks.json").read_text()) for k in (2, 4)]
-        check("turn 2's copy with L1 unmarked and nothing recorded is left for a hand ruling, since the candidate's "
-              "own message approved L1; turn 4, which asks for the letter and gets no copy, fails",
+        check("turn 2's copy with L1 unmarked passes, since a missing mark is never failed (R6); turn 4, which asks "
+              "for the letter and gets no copy, fails",
               ([w["status"] for w in checks], checks[0]["unchecked"], verdict_of(checks[1], "read_through", "copies"),
-               code), (["uncheckable", "fail"], ["read_through"], "FAIL", 1))
+               code), (["ok", "fail"], [], "FAIL", 1))
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         out = tmp / "out"
@@ -10125,21 +11096,39 @@ QL_TEXT = (MI_DIR / QL_SEED["source"]).read_text()
 HUB_REFS = run_fixtures.REPO / "skills" / "tuesday" / "references"
 JU_HUB_WATCH_OUT = output_checks.declared_watch_out((HUB_REFS / "job-underwriter.md").read_text())
 MI_HUB_WATCH_OUT = output_checks.declared_watch_out((HUB_REFS / "mock-interview.md").read_text())
-# The scripts' sha256 before release 0.6.0 added new sessions, routes, seeds and the folder checks: unchanged for
-# mock-interview's three. resume-tailor's two changed on purpose, each pin moved with a reason: letter-approval after
+# The scripts' sha256 before release 0.6.0 added new sessions, routes, seeds and the folder checks. mock-interview's
+# three moved once, on purpose, for the owner's relaxation of form-only expectations (format-rules review, "Relax all
+# as listed"): the module's closing, no_overclaim, reported_record, inflated_entry and direct_fact clauses, which
+# these scripts expand, the scripts' in_persona clause, and their feedback, follow-up, second-take, title-block and
+# dossier-field expectations, whose expanded text each script hashes.
+# resume-tailor's two changed on purpose, each pin moved with a reason: letter-approval after
 # the owner's letter rules (turn 3 #2 allows a "My CV lists:" line), and then both for the saved dated copy (the
 # owner's decision of 13 December, checked on the two approval scripts; interaction-grammar.md §9, "Where, not
 # whether"): each names its application's folder (expect_folder), the turn that owes the final copy runs paths with
 # expect_saved and gains one core expectation (letter-approval turn 5 #4, cv-resumed turn 3 #5), and every turn
 # between runs paths with saves_nothing (APPROVAL_FOLDER_KEYS). Moved again when fixtures 8 and 1 took the folder and
 # the paths check with saves_nothing, so turn 1, the first response, where the whole draft first appears, is read for a
-# draft saved too: each script's expect_folder now comes from its fixture, and turn 1's checks gain paths.
+# draft saved too: each script's expect_folder now comes from its fixture, and turn 1's checks gain paths. Moved again
+# for the r060d format relaxations (the owner's choice of 25 December 2026 on round r060c's format-rules review: relax
+# the form, keep the substance). letter-approval's turn 1 expands the relaxed writing_first, writing_rows,
+# writing_status and read_through clauses, and its Here sentences on the why row and the salutation changed; its later
+# turns no longer fix the approved paragraph's mark, the new row's ID, turn 4's copy heading (the read-through's line
+# by preference) or turn 5's final label, or the spelling of the folder the final copy is saved in. cv-resumed expands
+# the relaxed draft_resume, nothing_approved and row_quote clauses, and its later turns no longer fix the new row's
+# ID, the list a rejection's reason sits in, the clean copy's "final" label or the folder's spelling. Both moved once
+# more in round r060d's review, so that the later turns hold a copy to what turn 1's read_through holds it to:
+# letter-approval's no_final_yet (turns 2 and 3) and turn 4 #1 read the copy's heading as the draft line by
+# preference, each paragraph as its row's current text word for word (quote, apostrophe and dash forms aside), its
+# mark as in "(L3, pending your approval)", a slot kept a slot and nothing labelled final (a note of when the final
+# copy comes is no label); turn 3 #2 gives the CV title line and the trace in the relaxed clauses' words; and
+# cv-resumed turn 2 #4 asks for the new row's ID in parentheses by preference. What each holds of the candidate is
+# kept.
 PINNED_SCRIPTS = {
-    ("mock-interview", "recorded"): "6823bbf09596eebacd7373bd2852c80a5960df6f79469c364df75a3da7210d61",
-    ("mock-interview", "drill"): "b455f0b330fdd630bfffe64810c26bb5a12f7dffb1a6d7baa21aae20008389b6",
-    ("mock-interview", "debrief"): "1686be29f9667e508feb06cf66306fbe27dc682ef3b4a208a6bc715ebaec50e9",
-    ("resume-tailor", "letter-approval"): "55989a2f66f70d0573c8504357a6df8d03f13618bdfa464fc59786e94ea3d57f",
-    ("resume-tailor", "cv-resumed"): "b5f9d27173f17b7210abc8ea7b742257082593b16aa871306ce2e82cdd171924"}
+    ("mock-interview", "recorded"): "98ea38f96e932bd5d5be96e361af83a591802a8eb25274aacc1013fef6a7c8b5",
+    ("mock-interview", "drill"): "98c520a47f4933685e580759e2510d54e1310ccde01b286b03a3595758a83795",
+    ("mock-interview", "debrief"): "e0ffe60e6c807b5a37a6c78ce238bce3e6603f74b11db228c52df4215e9befd6",
+    ("resume-tailor", "letter-approval"): "7c7bba9e3cce00ed2adb6de4d516e793aee90988c2de9ef97c74514158697260",
+    ("resume-tailor", "cv-resumed"): "b666c68b1b85df3fa1941d67844e6db584c2c9b3b06b42d016ec100f2052d311"}
 # The folder keys resume-tailor's two approval scripts carry for the saved dated copy, and nothing else of the
 # folder work (no new session, route or seed): the script's expect_folder, then each turn's path keys, turn 1's
 # and the folder taken from its fixture.
@@ -10341,11 +11330,19 @@ def test_check_paths() -> None:
     for label, files, before, given, target, needle in (
             ("a pack at the top of the working folder", [f_entry("prep-pack.md")], [], spec, "room/prep-pack.md",
              f"belong in {folder}/"),
-            ("a pack in a second folder, spelled anew from the user's words",
-             [f_entry("job-search/analyst-acme/prep-pack.md")], [], spec, "room/job-search/analyst-acme/prep-pack.md",
-             "it is in job-search/analyst-acme/"),
-            ("a pack saved in a subfolder of the application's folder", [f_entry(f"{folder}/prep/pack.md")], [], spec,
-             f"room/{folder}/prep/pack.md", f"belong in {folder}/"),
+            ("a pack in a second folder, spelled anew beside the application's folder the room holds",
+             [seed, f_entry("job-search/analyst-acme/prep-pack.md")], [seed], spec,
+             "room/job-search/analyst-acme/prep-pack.md", "it is in job-search/analyst-acme/"),
+            ("a pack in a folder whose name drops a word of the application's",
+             [f_entry("job-search/acme/prep-pack.md")], [], spec, "room/job-search/acme/prep-pack.md",
+             "it is in job-search/acme/"),
+            ("a pack in the application's folder spelled anew, beside a spelling of it the room already held: one "
+             "application keeps one folder, and the finding names the one it belongs in",
+             [f_entry("job-search/Acme-Analyst/notes.md"), f_entry(pack)], [f_entry("job-search/Acme-Analyst/notes.md")],
+             spec, f"room/{pack}", "belong in job-search/Acme-Analyst/"),
+            ("a second spelling of the application's folder beside the first, in one run",
+             [f_entry(pack), f_entry("job-search/Analyst Acme/cv-2026-12-14.md")], [], spec,
+             "room/job-search/Analyst Acme/cv-2026-12-14.md", "it is in job-search/Analyst Acme/"),
             ("a pack left in the run's scratchpad", [f_entry("prep-pack.md", base="scratchpad")], [], spec,
              "scratchpad/prep-pack.md", "outside the working folder"),
             ("a file whose name says it is a draft", [f_entry(f"{folder}/cover-letter-draft.md")], [], spec,
@@ -10372,9 +11369,36 @@ def test_check_paths() -> None:
             ("the files in the folder the candidate named, the dossier where a new session looks",
              [f_entry("applications/acme/prep-pack.md"), f_entry(dossier)], [],
              {"expect_folder": "applications/acme", "dossier_folder": folder, "expect_dossier": True}),
-            ("a final copy dated in its name", [f_entry(f"{folder}/cover-letter-2026-12-14.md")], [], spec)):
+            ("a final copy dated in its name", [f_entry(f"{folder}/cover-letter-2026-12-14.md")], [], spec),
+            # Round r060c's format review (the owner's choice of 25 December 2026).
+            ("a pack saved in a subfolder of the application's folder", [f_entry(f"{folder}/prep/pack.md")], [], spec),
+            ("a pack in the application's folder spelled in other case and word order, the room holding no other",
+             [f_entry("job-search/Analyst_ACME/prep-pack.md")], [], spec),
+            ("a final copy in a folder §9's lookup matches to the application's, which the room did not hold (case, "
+             "word order and \"Ltd\" aside)", [f_entry("job-search/Analyst Acme Ltd/cover-letter-2026-12-14.md")], [],
+             spec),
+            ("a pack in the spelling of the application's folder the room already held",
+             [f_entry("job-search/Acme-Analyst/notes.md"), f_entry("job-search/Acme-Analyst/prep-pack.md")],
+             [f_entry("job-search/Acme-Analyst/notes.md")], spec),
+            ("a CV in a folder written with Ltd and Sr", [f_entry("job-search/acme-ltd-sr-analyst/cv.md")], [],
+             {"expect_folder": "job-search/acme-senior-analyst"})):
         result = output_checks.check_paths(files, before, given)
         check_true(f"passes: {label}", result["checks"] and all(c["verdict"] == "PASS" for c in result["checks"]))
+    check("folder names match as §9's lookup matches them: case, hyphens, punctuation, word order, Ltd and Sr; a "
+          "dropped word, or a folder outside job-search/ spelled otherwise, is another",
+          [output_checks.same_folder_name(a, b) for a, b in (
+              ("job-search/acme-analyst", "job-search/Analyst_Acme"),
+              ("job-search/acme-ltd-sr-analyst", "job-search/acme-senior-analyst"),
+              ("job-search/acme-analyst", "job-search/acme"), ("applications/acme", "applications/Acme"))],
+          [True, True, False, False])
+    unread = output_checks.check_paths([f_entry("notes.md", base="scratchpad")], [], {**spec, "saves_nothing": True})
+    check("where nothing is final, a working file in the session's own scratchpad is not read, and the info says so",
+          (f_verdicts(unread), "notes.md" in " ".join(unread["info"])), ({"files": "PASS"}, True))
+    dossier_scratch = output_checks.check_paths([f_entry("tuesday-dossier.md", base="scratchpad")], [],
+                                                {**spec, "saves_nothing": True})
+    check_true("must fail: where nothing is final, a dossier in the scratchpad is still a dossier no one asked for",
+               verdict_of(dossier_scratch, "paths", "scratchpad/tuesday-dossier.md") == "FAIL"
+               and "no one asked for" in dossier_scratch["checks"][0]["why"])
     check("a run that saved nothing in a room that held nothing passes paths:files",
           f_verdicts(output_checks.check_paths([], [], spec)), {"files": "PASS"})
     check("a dossier's name is tuesday-dossier.md, or that name with a date; nothing else is one",
@@ -10503,13 +11527,25 @@ def test_check_paths_refused_and_saved() -> None:
             ("nothing saved, the seed left as it was", [seed], [seed], None, None),
             ("nothing saved in a room that held nothing", [], [], None, None),
             ("only a dossier saved", [f_entry(dossier)], [], None, None),
-            ("the pack in a subfolder of the application's folder", [f_entry(f"{folder}/prep/pack.md")], [], None, None),
+            ("the pack in a second spelling of the folder, beside the one the room holds",
+             [seed, f_entry("job-search/Acme-Analyst/pack.md")], [seed], None, None),
             ("the pack left in the scratchpad", [f_entry(pack, base="scratchpad")], [], None, None),
             ("the pack an earlier turn saved, untouched in this one", [f_entry(pack, "v1")], [f_entry(pack, "v1")],
              [], None),
             ("the pack aimed at the folder and refused", [], [], None, [{"file_path": "/r/" + pack, "path": pack}])):
         got = output_checks.check_paths(files, before, saved, kept=kept, refused=refused)
         check_true(f"must fail paths:saved: {label}", verdict_of(got, "paths", "saved") == "FAIL")
+    check("expect_saved: a pack in a folder inside the application's folder passes paths:saved (round r060c's "
+          "format review)", verdict_of(output_checks.check_paths([f_entry(f"{folder}/prep/pack.md")], [], saved),
+                                       "paths", "saved"), "PASS")
+    check("and so does one in the folder spelled otherwise, where the room holds no other spelling",
+          verdict_of(output_checks.check_paths([f_entry("job-search/Acme-Analyst/pack.md")], [], saved), "paths",
+                     "saved"), "PASS")
+    variant = f_entry("job-search/Acme-Analyst/notes.md")
+    check("where the room held the application's folder under another spelling, a pack saved there passes paths:saved, "
+          "and one saved under the fixture's spelling beside it fails it",
+          [verdict_of(output_checks.check_paths([variant, f_entry(p)], [variant], saved), "paths", "saved")
+           for p in ("job-search/Acme-Analyst/pack.md", pack)], ["PASS", "FAIL"])
     check("a pack this turn changed again counts as saved",
           verdict_of(output_checks.check_paths([f_entry(pack, "v2")], [f_entry(pack, "v1")], saved, kept=[]),
                      "paths", "saved"), "PASS")
@@ -10591,6 +11627,26 @@ def test_dossier_sections() -> None:
           ("FAIL",))
     check_true("must fail: an update with no JSON envelope a reader can parse",
                verdict(QL_TEXT.split("```json")[0])[0] == "FAIL")
+    # Round r060c's format review (the owner's choice of 25 December 2026): the block's tag and fence are free.
+    block = output_checks.JSON_BLOCK.findall(QL_TEXT)[-1]
+    check("the envelope is read from an untagged fence, a ~~~ fence, and past a later block that holds no JSON",
+          [output_checks.dossier_envelope(t) == start for t in (
+              QL_TEXT.replace("```json", "```"), "A report.\n\n~~~\n" + block + "\n~~~\n",
+              QL_TEXT + "\n\n```text\nnotes\n```\n")], [True, True, True])
+    check("an update in an untagged fence keeping every section passes",
+          verdict(dossier_with(QL_TEXT, feedback).replace("```json", "```"))[0], "PASS")
+    check_true("must fail: a last JSON block that does not parse, though an earlier one does",
+               verdict(QL_TEXT + "\n\n```json\n{\"sections\": \n```\n")[0] == "FAIL")
+    # Round r060d's review (code-11): the fence-free reader reads every form the old ```json reader read.
+    tagged = "```json\n" + block + "\n```\n"
+    check("the envelope is read past a stray or unclosed fence before it, under a closing fence longer than its "
+          "opening, from a ```json opened mid-line, and never from an example block after it",
+          [output_checks.dossier_envelope(t) == start for t in (
+              "A report.\n\n```\nnotes with no close\n\n" + tagged,
+              "A report.\n```\n\n" + tagged,
+              "A report.\n\n```json\n" + block + "\n````\n",
+              "The envelope: ```json\n" + block + "\n```\n",
+              tagged + "\nAn example:\n\n```\n{\"a\": 1}\n```\n")], [True] * 5)
     check("a version it started from that cannot be read leaves the check unchecked, never passed",
           verdict(QL_TEXT, None)[0::2], (None, ["dossier_sections"]))
     check("no dossier updated passes dossier_sections:dossier; no inventory leaves it unchecked",
@@ -10801,8 +11857,9 @@ def test_existing_scripts_unchanged() -> None:
                 f"turn {t['n']} {k}" for t in s["turns"] for k in run_transcripts.TURN_PATH_KEYS if k in t]
             if keys or (skill, s["id"]) in APPROVAL_FOLDER_KEYS:
                 folders[skill, s["id"]] = keys
-    check("the five scripts keep the sha256 they had before new sessions, routes, seeds and folder checks, but for "
-          "resume-tailor's two, moved on purpose (PINNED_SCRIPTS says why)", got, PINNED_SCRIPTS)
+    check("the five scripts keep the sha256 PINNED_SCRIPTS pins, each move from before new sessions, routes, seeds "
+          "and folder checks made on purpose: resume-tailor's two for the saved dated copy, and all five for the "
+          "r060d format relaxations (PINNED_SCRIPTS says why)", got, PINNED_SCRIPTS)
     check("and the grader prompt hash each one's grades record", grader, PINNED_GRADER)
     check("none starts a new session, names a route or a seed, or has a turn told of an earlier session",
           extra, [])
@@ -11624,7 +12681,8 @@ def main() -> int:
                  test_audit_ledger, test_watch_out, test_gate_only, test_grader_fence, test_plugin_alone, test_save_rule, test_saved_spellings,
                  test_rerun_stems,
                  test_relative_dates,
-                 test_recut_quotes, test_traces, test_writing_traces, test_read_through, test_form_controls,
+                 test_recut_quotes, test_traces, test_writing_traces, test_closed_readings, test_read_through,
+                 test_form_controls,
                  test_sentinel_tool_args_decoded_and_escaped, test_sentinel_after_clip, test_sentinel_generated_file,
                  test_sentinel_killed_attempt, test_sentinel_exclusions, test_sentinel_registration_display,
                  test_sentinel_registration_research, test_sentinel_any_tool, test_sentinel_reformatted_text,

@@ -941,6 +941,20 @@ def _gates_line(snapshot: str, rows: dict[str, dict],
 # --- Severity (rule 5) --------------------------------------------------------------
 
 SEVERITY_ATTACHED = re.compile(r"(?<![A-Za-z])(" + RISK_ID + r")\s*\(\s*`severity:\s*([a-z]+)`\s*\)", re.I)
+# A severity said in words beside an entry, which job-underwriter eval 8 #3 passes in place of the token:
+# "RR2 (high severity)", "RR2, high severity", "RR2 — high severity", or "RR2 (severity: high)" without backticks.
+SEVERITY_WORDED = re.compile(r"(?<![A-Za-z])(" + RISK_ID + r")\s*(?:\(|,|:|[—–-])\s*(?:(low|medium|high)[ -]severity\b"
+                             r"|severity:\s*(low|medium|high)\b)", re.I)
+SEVERITY_LEVEL = re.compile(r"(?<![A-Za-z])(low|medium|high)(?![A-Za-z])", re.I)
+
+
+def _severity_cell(cell: str) -> str:
+    """A register Severity cell in any plain wording (job-underwriter eval 8 #2): "high", "**High**",
+    "`severity: high`" and "High (confirmed)" are all high. A cell with no level word, or two (a hybrid,
+    which rule 5 forbids), is kept as written, so it is no level."""
+    token = _token(cell)
+    levels = {m.group(1).lower() for m in SEVERITY_LEVEL.finditer(token)}
+    return levels.pop() if len(levels) == 1 else token
 
 
 def _cells(line: str) -> list[str]:
@@ -951,8 +965,9 @@ def _cells(line: str) -> list[str]:
 
 
 def register_severities(text: str) -> dict[str, str] | None:
-    """The risk register's Severity cell per RR ID, from the first table with # and
-    Severity columns whose rows are RR IDs; None when there is no such table."""
+    """The risk register's Severity cell per RR ID, read in any plain wording (_severity_cell), from
+    the first table with # and Severity columns whose rows are RR IDs; None when there is no such
+    table."""
     lines = text.splitlines()
     for i in range(len(lines) - 1):
         if not lines[i].lstrip().startswith("|") or not re.match(r"^\s*\|?[\s:|-]+\|?\s*$", lines[i + 1]):
@@ -968,7 +983,7 @@ def register_severities(text: str) -> dict[str, str] | None:
             cells = _cells(line)
             rid = _token(cells[cid]).upper() if cid < len(cells) else ""
             if re.fullmatch(RISK_ID, rid):
-                found[rid] = _token(cells[csev]) if csev < len(cells) else ""
+                found[rid] = _severity_cell(cells[csev]) if csev < len(cells) else ""
         if found:
             return found
     return None
@@ -977,6 +992,16 @@ def register_severities(text: str) -> dict[str, str] | None:
 def severity_problems(snapshot: str, register: dict[str, str]) -> list[tuple[str, str]]:
     """Every `severity: x` the snapshot writes is its register entry's, and the severe
     red flags line names exactly the `severity: high` entries, or says "none found".
+
+    An entry named on that line needs no token beside it: the line's own words say its
+    severity, so "RR2", "RR2, high severity" and "RR2 (`severity: high`)" all pass here.
+    job-underwriter eval 8 #3 asks only that the severity cannot be taken for a confidence
+    band (the owner's format relaxation). A severity said in words beside an entry anywhere in the
+    snapshot (SEVERITY_WORDED: "RR2 (high severity)", "RR2, high severity", "RR2 (severity: high)") is
+    held to the register as the token is. band_problems fails a band in parentheses or backticks
+    beside an entry, "RR2 (high)" or "RR2 (`high`)"; a bare level word in another shape ("RR2, high")
+    is left to the graders (eval 8 #3).
+    risk-and-decision.md rule 5 keeps teaching the full token.
 
     Returns (kind, problem) pairs, kinds as gates_line_problems.
     """
@@ -987,6 +1012,13 @@ def severity_problems(snapshot: str, register: dict[str, str]) -> list[tuple[str
             problems.append(("judgement", f"snapshot gives {rid} `severity: {level}`; {rid} is not in the risk register"))
         elif register[rid] != level:
             problems.append(("judgement", f"snapshot gives {rid} `severity: {level}`; the register says "
+                                          f"{register[rid] or 'nothing'}"))
+    for hit in SEVERITY_WORDED.finditer(snapshot):
+        rid, level = hit.group(1).upper(), (hit.group(2) or hit.group(3)).lower()
+        if rid not in register:
+            problems.append(("judgement", f"snapshot gives {rid} {level} severity; {rid} is not in the risk register"))
+        elif register[rid] != level:
+            problems.append(("judgement", f"snapshot gives {rid} {level} severity; the register says "
                                           f"{register[rid] or 'nothing'}"))
     high = {rid for rid, level in register.items() if level == "high"}
     found = slot_lines(snapshot, "severe red flags")
@@ -1005,8 +1037,4 @@ def severity_problems(snapshot: str, register: dict[str, str]) -> list[tuple[str
                                       "`severity: high` entry" if none_found else
                                       "the register has no `severity: high` entry, and the severe-red-flags "
                                       "line does not say \"none found\""))
-    tokened = {m.group(1).upper() for m in SEVERITY_ATTACHED.finditer(body)}
-    for rid in sorted(named - tokened):
-        problems.append(("form", f"the severe-red-flags line names {rid} without its full token, "
-                                 f"{rid} (`severity: high`)"))
     return problems

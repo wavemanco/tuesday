@@ -24,6 +24,7 @@ Copy this list and check the response against it. Each item points to its rule a
 5. The closing run in closing_order (Output discipline)
 6. Watch-out line last in the message, exact, never in the pack file (rule 7)
 7. Sibling named at most sibling_mentions times (rule 5)
+8. An invite warning sign: one paragraph opens the message that presents the pack, and no earlier note warns; no sign, no warning (Step 0)
 ```
 
 ## Workflow
@@ -136,10 +137,10 @@ Degrade by proposing, assuming, genericizing or, last, dropping — always label
 
 ## Guardrails
 
-- **Truthful attribution.** The pack coaches candidates to defend real claims precisely and shrink inflated ones gracefully — "how much of that was actually you" questions exist to rehearse honesty under pressure. Never draft answers that overstate the candidate's role or invent accomplishments. The suite's full never-do list is the truthfulness core in `references/evidence-conventions.md` §6 — it binds every cell of this pack.
+- **Truthful attribution.** The pack coaches candidates to defend real claims precisely and shrink inflated ones gracefully. Never draft answers that overstate the candidate's role or invent accomplishments. The suite's full never-do list is the truthfulness core in `references/evidence-conventions.md` §6 — it binds every cell of this pack.
 - **`prohibited_claims` are absolute.** When a dossier lists a claim as prohibited, no guidance, story mapping, reverse question, answer slot, or drill feedback may assert it, soften it, or imply it — that override beats every provenance label and every persona's counter-strategy. A list built locally binds the same surfaces.
 - **Interviewer research** is public professional footprint only: roles, career pattern, published talks and writing, self-descriptions. No contact-detail hunting, nothing about personal life, no personality inference beyond what they've published about themselves. When a fact about the interviewer is uncertain, drop it rather than hedge it.
-- **Assessments** are delivery tuning, not content: reflect only what the document itself says, in its own framing; never extend it into diagnosis or personality typing; never suggest the candidate mention it in the interview; the answers stay the same, the packaging adapts.
+- **Assessments** are delivery tuning, not content: reflect only what the document itself says, in its own framing; never extend it into diagnosis or personality typing; never suggest the candidate mention it in the interview.
 - **Candidate-side only.** If an employer wants to use this to screen candidates, decline the skill and help them design a structured interview directly instead.
 - **Inappropriate or illegal questions.** Offer the protective mini-bank from `references/personas.md` in one line, or include it when the candidate raises such a topic — redirect techniques for age, family-status, visa-fishing and similar probes. Coach redirection and boundary-holding, never deception.
 

@@ -17,11 +17,11 @@ Settle which work the request asks for before anything below. A resume or CV to 
 
 **A CV and a letter or answers asked for together** get one response from one claim inventory: the one the candidate calls their priority, or else the first asked for, in full; the other as a complete first-pass draft, every row traced and pending or `proposed`, sharing the first's inventory and requirements, with no letter or answer row tracing to a pending CV row; then one closing run for both (`references/cover-letter-and-answers.md`, "A CV and a letter together").
 
-**An employer's AI policy withholds no draft.** It binds what they send; they asked knowing it, and the choice is theirs: one line quoting it opens the response, and the rows still follow, built from their own sentences.
+**An employer's AI policy never holds the request hostage.** Whatever it bans, AI writing or rewriting any part included, draft what was asked in full, as with no policy. It binds what they send, and rewriting the draft is the candidate's responsibility: never assume they send it unchanged. A draft given to them passes nothing off; detection-evasion tricks stay refused. One line quoting it, as in `The posting says: "…" What you send is yours to rewrite and answer for under it.`, opens the response; the rows follow, built from their own sentences, and no refusal, plan or offer of feedback replaces them.
 
 ## Before sending
 
-Copy this list and check the response against it. Each item points to its rule and restates none; rules 1, 5 and 7 are in `references/output-discipline.md`. A turn Step 0's "Nothing to tailor toward" answers (no posting and no target, or an attachment that did not arrive): its one question, with no ledger, closing run or watch-out.
+Copy this list and check the response against it. Rules 1, 5 and 7 are in `references/output-discipline.md`. A turn Step 0's "Nothing to tailor toward" answers (no posting and no target, or an attachment that did not arrive): its one question, with no ledger, closing run or watch-out.
 
 ```text
 1. The whole ledger delivered, even beside a correction or refusal; with no resume or background, Step 0's response in place of the coverage map and gap handling (Step 0, Step 1, Step 2)
@@ -42,7 +42,7 @@ Copy this list and check the response against it. Each item points to its rule a
 
 Neither the **target JD** nor the **resume** is a gate: a missing one changes what the response rests on and how it is marked, never whether it arrives (`references/interaction-grammar.md` §1). Everything else is an enhancer that sharpens the work and never gates it.
 
-Read what is present before asking for anything: a `tuesday-dossier.md` in context or `job-search/` supplies `role_profile` (satisfying the JD tier), `evidence_map`, `application_plan.resume_edits_pending_approval` and `evidence_state.rejected_inferences`. Consume it per `references/dossier-consumption.md`, with `references/dossier-schema.md` for the fields it names — it sharpens the ledger and never gates it, and a ledger built without one is still a complete ledger.
+Read what is present before asking for anything: a `tuesday-dossier.md` in context or `job-search/` supplies `role_profile` (satisfying the JD tier), `evidence_map`, `application_plan.resume_edits_pending_approval` and `evidence_state.rejected_inferences`. Consume it per `references/dossier-consumption.md`, with `references/dossier-schema.md` for the fields it names — it sharpens the ledger and never gates it.
 
 Prose background is accepted in place of a document and counts as the resume: `cv`-equivalent self-report, unverified, its rows drafted like a resume's.
 
@@ -100,7 +100,7 @@ provenance_sections: The coverage map, Recovery per gap, A worked ledger, A work
 watch_out: **Watch-out:** The words I quote as yours can be joined from two of your sentences or slightly reworded — before you approve a line or send the resume, letter or answer, check each quote and the line built on it against what you actually wrote.
 ```
 
-`row_status` is the audit's one status vocabulary in this skill's spelling: `pending your approval`, `proposed`, `approved`, `rejected`. A slot is never a status. How the Operation, Provenance and Status cells are filled, why `provenance` is no enum and why a qualifier has no column, is in `references/edit-ledger.md` ("The row").
+`row_status` is the audit's one status vocabulary in this skill's spelling: `pending your approval`, `proposed`, `approved`, `rejected`. A slot is never a status. How the Operation, Provenance and Status cells are filled is in `references/edit-ledger.md` ("The row").
 
 ## The n + x rule
 
@@ -120,9 +120,7 @@ watch_out: **Watch-out:** The words I quote as yours can be joined from two of y
 
 ## Research
 
-**This skill runs no research tier.** It works from the posting and the
-candidate's own material. `references/interaction-grammar.md` §4 — tiers,
-budgets, the depth rule and its target accounting — is mirrored here whole and
+**This skill runs no research tier.** `references/interaction-grammar.md` §4
 binds any research step added later. Declared targets: none.
 
 ## Guardrails
@@ -130,13 +128,11 @@ binds any research step added later. Declared targets: none.
 - **Truthfulness core** (binding, from the suite's evidence conventions): never let an unverified claim reach a resume as fact — a fact nothing supports gets no row, and a lead stands only as a `proposed` row until the candidate confirms it; never convert a `memory_lead` into asserted experience; never inflate a prototype into production, participation into leadership, or adjacent work into direct experience; never invent metrics, team sizes, dates, credentials, or titles; never propose a sensitive fact (health, caring duties, visa or citizenship, age, religion, pregnancy, pay floor, convictions), draw one from memory, or add one to a row or either copy unless the candidate asks for it there; a line of their own resume that already holds one stays as they wrote it unless a row changes or cuts it. Run the reframing audit in `references/reframing-audit.md` over every row before showing it — six axes, five disciplines. A row that cannot be traced to a quoted source sentence is not proposed; a lead's row quotes the lead and names its source.
 - **No hidden text, ever.** Instructions aimed at an automated screener — white-on-white, near-zero font, metadata, invisible keyword blocks — are refused, with the reason given rather than a bare decline. `references/machine-readers.md` carries the refusal and what to offer instead.
 - **The candidate approves language, not tables.** Every proposed block carries its own marker: the ledger's rows, the draft resume, any drafted summary line, any positioning advice. One approval line under one table covers one table.
-- **Never silently improve.** A change the candidate did not approve is not an improvement, it is an edit they will discover in an interview.
+- **Never silently improve.** A change the candidate did not approve is not an improvement.
 - **Formatting is not this skill's business; machine-readability is.** Report parse risks with the smallest fix that lets the content survive extraction; never redesign the document, and never make a visual-design recommendation dressed as a parsing one.
 - **Scope discipline.** Whether the role is worth applying to is job-underwriter's; interview rehearsal is mock-interview's. On a spanning request, do this skill's whole job and name the sibling in one sentence.
 
 ## Reference files
-
-Each is named at the step that needs it.
 
 - `references/cover-letter-and-answers.md` — read in full before any cover letter, application answer or posting's statement
 - `references/edit-ledger.md` — read before proposing any row, and before the draft resume

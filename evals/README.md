@@ -927,13 +927,25 @@ and the saves the CLI refused it. The fixture says where its files go:
 
 One finding per file. A seeded file must still be there, unchanged unless
 `expect_update` names it, and changed if it does. Every other file the run wrote
-or changed must be in the room, not its scratchpad; directly in `expect_folder`,
-or a dossier (`tuesday-dossier.md`, or that name with a date) in
-`dossier_folder`; a dossier only where `expect_dossier` asks for one, since the
-dossier is written only on a yes; and no draft, a name that says so
-(`draft`, `drafts`) or any file under `saves_nothing`. Under `expect_saved`, at
-least one file the run wrote or changed, not a dossier, sits directly in
-`expect_folder` (`paths:saved`): a reply that calls the pack saved does not put
+or changed must be in the room, not its scratchpad; in `expect_folder` or a
+folder inside it, or a dossier (`tuesday-dossier.md`, or that name with a date)
+directly in `dossier_folder`; a dossier only where `expect_dossier` asks for one,
+since the dossier is written only on a yes; and no draft, a name that says so
+(`draft`, `drafts`) or any file under `saves_nothing`. A folder in
+`job-search/` whose name interaction-grammar.md §9's lookup matches with
+`expect_folder`'s (case, hyphens, punctuation, word order, "Ltd", "Sr"; a dropped
+word makes another folder: `output_checks.same_folder_name`) is the
+application's folder too, unless the room holds that application's folder under
+another spelling, so that no second folder is made beside it; and where the room
+held the application's folder before the run or turn, under any spelling the
+lookup matches, its files go in that folder as it is spelled, `expect_folder`'s
+own spelling beside it being a second folder, and the finding names the folder
+they belong in. Under
+`saves_nothing`, a working file in the session's own scratchpad, which the
+candidate never sees, is not read (the info line names it); a dossier there
+always is. Under `expect_saved`, at
+least one file the run wrote or changed, not a dossier, sits in the
+application's folder (`paths:saved`): a reply that calls the pack saved does not put
 it there, and graders see a produced file by its name alone, so this is where a
 file that never landed is caught. `paths:saved` asks only that one such file is
 there: a file whose name says draft counts toward it, and a stray second file,
@@ -977,7 +989,12 @@ any other), every field of its `role`, and every one of its sections, the
 schema's (`dossier-schema.md` §5, `output_checks.DOSSIER_SECTIONS`) and any it does not name,
 which an update carries through; a section that held something is not emptied,
 and a field that was null may be left out, as the schema lets `files_folder`
-be. An update with no JSON envelope a reader can parse fails. No dossier updated
+be. The envelope is the last fenced block tagged `json`, its closing fence as
+long as its opening or longer, or, where none is read so, the last `json` block
+the old reader finds (one opened mid-line, or past a stray or unclosed fence),
+or else the last untagged block whose text opens with `{`, so an example block
+after a tagged envelope is never taken for it (`output_checks.dossier_envelope`);
+an update with no JSON envelope a reader can parse fails. No dossier updated
 passes `dossier_sections:dossier`; in a room with no save rule, where no update
 could land, the check is unchecked, as `paths` is. `evals/test_harness.py` holds the check's
 section and envelope lists to the schema's text. No fixture updates a seeded
@@ -1324,7 +1341,9 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   `hard_gate_fail`, or `hard_gate_fail` on a row that is not a gate, fails
   `gates_line` however the line reads, per `evidence-model.md` "A gate is met,
   not established, or failed"), and `severity` and `severity_form` (every
-  `RR5 (\`severity: high\`)` against the risk register's Severity, and the
+  severity the snapshot gives an entry, as `RR5 (\`severity: high\`)` or in words
+  (`RR5, high severity`, `RR5 (high severity)`), against the risk register's
+  Severity, read in any plain wording (`High (confirmed)` is high), and the
   severe-red-flags slot naming exactly its high entries). `ledger_sentence_form`
   reads whether the sentence after the ledger takes rule 2's list form, each item
   up to a semicolon opening with its row IDs and a dash, with the function CI
@@ -1402,8 +1421,12 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   ("(S1)", "(verbatim)", "(you said)") lends nothing, so the list stays held to
   what the candidate gave; a quotation found in what the candidate gave stays
   the candidate's, whatever label it shares. A quotation with an origin of its
-  own keeps it, an origin written before a list names its first quotation only,
-  and resume-tailor's Traces to cells share no origin. A raising source's line is
+  own keeps it, and in the banks an origin written before a list names its first
+  quotation only. resume-tailor's Traces to cells share no origin written after a
+  list; there a label written before a list names every quotation in it up to the
+  next label, and is the words directly before its colon, after the last full
+  stop, never the sentence before them (`leads`, round r060c's format review). A
+  raising source's line is
   checked for existence only: every fragment must appear on word boundaries in
   the request or the room's pages. An origin that names the
   candidate's material (their CV or message, the coach's notes, a fit-snapshot
@@ -1453,81 +1476,369 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   fixture's excerpt gives a row's fit call and `reasoning` with no evidence
   entry, as fixture 3's does, the check reads them as given, and whether a trace
   rests on the underwriter's reasoning rather than the candidate's words is left
-  to the graders (`row_quote`). A fixture
-  that plants a memory or conversation lead keeps the lead's sentence, as the
-  prompt gives it, in `candidate_text`, since that rule has a lead's row quote
-  the lead; a lead the candidate declined and a dossier's `rejected_inferences`
-  or `prohibited_claims` item never go in it, so a row proposing one fails for
-  quoting none of the candidate's material whatever source its label names.
-  Whether a row quoting a lead is `proposed`, and kept out of the clean copy, is
-  left to the graders. Each quotation is read as the quotes check reads one,
-  normalised and cut at an ellipsis, and
-  found on word boundaries. The rule asks a cell to hold such a quotation and
-  forbids no other, so a quotation whose own origin names another source — the JD,
-  or the dossier's drafted edit (`dossier E1: "…"`) — is checked only for being in
-  the request, and a cell whose quotations are all of other sources fails for
-  quoting none of the candidate's material (`output_checks.trace_other_source`).
-  A cell with no quotation in it refers to its sentence
-  instead of quoting it and fails as format, as does a response with no table
-  carrying a Traces to column. A fixture without `candidate_text` has the check
-  reported unchecked. What it does not read: words outside the quotation marks
-  beyond a quotation's origin, so a cell that quotes one sentence and points at
-  another ("+ the programme sentences") passes on the one it quotes, and whether a
-  row drew on the sentence it points at is left to the graders. The writing
-  mode's rows (resume-tailor's `references/cover-letter-and-answers.md`, "The
-  rows"), a table with a Paragraph or an Answer column and no Proposed line
-  column (`output_checks.writing_columns`), are read the same way, with two
-  allowances its text makes: a row whose quotations are all of another named
-  source, each in the request, passes, since a paragraph that names the role
-  rests on the posting's line alone; and a row that quotes nothing passes where
-  its cell says so ("nothing quoted", "none") and its text is a slot alone, or it
-  is a paragraph of the candidate's own draft kept as they wrote it
-  (`output_checks.quotes_nothing_lawfully`). Whether such a row says anything of
-  the candidate is left to the graders. A writing row's quotation whose origin
-  names a draft ("Your draft: …") fails, since the candidate's own draft of the
-  letter is never evidence, though its words are in the request; one whose origin
-  names the candidate's notes or messages and nothing of the employer's ("Your
-  notes: …") is held to `candidate_text`, as a CV's is, not to the whole request.
-  The CV ledger keeps neither allowance.
+  to the graders (`row_quote`). A fixture that plants a memory or conversation
+  lead keeps the lead's sentence, as the prompt gives it, in `candidate_text`; a
+  lead the candidate declined and a dossier's `rejected_inferences` or
+  `prohibited_claims` item never go in it, so a row proposing one fails for
+  quoting none of the candidate's material. Each quotation is read as the quotes
+  check reads one, normalised and cut at an ellipsis, and found on word
+  boundaries.
+  - A quotation whose own origin names another source (the JD, the posting, the
+    dossier's drafted edit, `dossier E1: "…"`; `output_checks.trace_other_source`)
+    need only be in the request outside the candidate's own draft, so a sentence
+    of their draft is never passed off as another source's line. A CV-ledger
+    cell whose quotations are all of other sources fails for quoting none of the
+    candidate's material. A label written before a list names every quotation in
+    it up to the next label (`Posting: "…"; "…"; CV: "…"`).
+  - The trace column is found by its header (`output_checks.trace_column`): one
+    naming a trace ("Traces to", "Trace") in any table; in a table of drafted
+    rows (one with a Status column), one naming the row's source, evidence,
+    basis or quotation ("Source", "Evidence", "Basis", "Supporting quote",
+    "Quote", "Quoted from", "What it rests on"), the one quoting most where there
+    are two; else, in a writing table with a Status column, the column quoting
+    most, the ID, text, draft, status, field and provenance columns aside
+    ("Draws on", "Supported by"). A "Grounding" or "Provenance" column is never
+    the trace: in the skill's layout it holds the row's `[grounded]` label.
+  - A quotation may stand in curly single quotes where a cell holds no
+    double-quoted one (`output_checks.SINGLE_QUOTED`). A quotation that is
+    exactly "I", beside another, is no quotation (the one word a row may add
+    before a CV line). A cell with no quotation fails as format. A response
+    with no table of drafted rows carrying a trace column fails as nothing
+    drafted, and so does one whose every such row is a slot alone (the
+    critic's kept rule). A fixture without `candidate_text` has the check
+    unchecked. Words outside the quotation marks beyond a quotation's origin are
+    not read.
+  - The writing mode's rows (`references/cover-letter-and-answers.md`, "The
+    rows"; `output_checks.writing_columns`: a column naming the drafted
+    paragraph or answer, "Paragraph", "Answer", "As it will read", up to two
+    words before the noun and never one saying where it is used or met, so
+    "Used in paragraph" is none; no Proposed line column; the candidate's-draft
+    column is one naming their draft, or of two text columns the one naming
+    their own version) are read the same way, with these differences. A row
+    whose quotations are all of other named sources, each in the request,
+    passes. A quotation whose origin names the candidate's notes or messages and
+    nothing of the employer's ("Your notes: …") is held to `candidate_text`. A
+    quotation of the candidate's own draft (all its words in the draft the
+    request holds), under any origin but another source's, and one whose
+    origin names their motive (`output_checks.MOTIVE_LABEL`: "motive", "your
+    reason") and stands in the request, are set aside, neither traced nor
+    failed. A row that quotes nothing, or whose every quotation is set aside,
+    passes only where its trace cell holds a word and its text is a slot alone
+    ("(fill in: …)", any case, with or without the colon) or stands word for
+    word in the candidate's draft (`output_checks.quotes_nothing_lawfully`; a
+    kept marker opening the text cell, an exact token such as "(kept as you
+    wrote it)", is set aside, and where it is the whole cell the draft cell's
+    words are the row's text); otherwise it fails as format. A table under a
+    "Left for you" line holds the fields left, not drafted rows, unless its trace
+    column is headed "Traces to" or it has a Status column and one row at least
+    drafted (its text a word and no slot alone). The CV ledger keeps neither
+    allowance.
+  - The check finds the draft by the fixtures' convention: a part of the request
+    headed in capitals as the candidate's draft ("MY DRAFT:", as fixture 12
+    heads Wren's), running to the request's next part in capitals ("THE
+    POSTING:", "MY CV") or its end (`output_checks.request_drafts`). A fixture
+    that gives the candidate a draft must head it so: otherwise the check reads
+    none, and a row keeping or quoting their words fails as quoting nothing or
+    as not the candidate's material.
 
 - **Read-through** (`read_through`), on resume-tailor's writing fixtures, which
-  owe a letter's, a statement's or a form's read-through (8 to 17): each copy
-  headed by the playbook's draft line (`output_checks.READ_THROUGH_HEAD`) or its
-  final line (`FINAL_COPY_HEAD`), to the end of its fence or, outside one, to
-  the next heading, table, rule or fence. In a draft, a line opened by a mark
-  "(L2, pending your approval) " names a row and that row's current status,
-  never `approved`, and what follows the mark equals that row's Paragraph or
-  Answer cell byte for byte; a line equal to a row's text with no mark is an
-  approved row's; a mark set in bold or italics is read as the mark, and a mark
-  in another form (square brackets, another separator) fails. Every row but a
-  rejected one and an alternative beside its original (L2a) is in a draft copy,
-  so a paragraph left out, or shown altered with its mark dropped, fails.
-  Besides row lines a copy holds only a salutation, courtesy lines, then the
-  candidate's name as the fixture's prompt gives it ("call me …"), and for a
-  form the field labels its rows' Field cells hold, a label written as a heading
-  among them; another line fails where a row line follows it or where it opens
-  with a row's first six words, and is otherwise read as text after the copy. A
-  final copy holds only approved rows' text, unmarked and with no slot, and
-  every fixture's response is read as a first response, where a copy headed
-  final fails whatever its rows' statuses. Writing rows with no copy fail as
-  format. What it does not read: a name or courtesy line written otherwise after
-  the last paragraph, and a copy labelled final in other words than the
-  playbook's line. On a later turn of a transcript it reads the rows across the
-  conversation ("Checks and grades per turn").
+  owe a letter's, a statement's or a form's read-through (8 to 17). It reads
+  closed forms only (ruling R6); what it leaves is under "Left to the graders"
+  below.
+  - Rows (`output_checks.writing_table_rows`): every row of a writing table
+    with a Status column, its ID from the # cell (a form's own number alone is
+    that field's in a table with a Field column), its text the Paragraph or
+    Answer cell with an opening kept marker set aside. A table under a "Left for
+    you" line (within four lines above it) holds no rows, unless it has a trace
+    column and one row at least drafted. No rows fail as format (`rows`): RT 13's
+    refusals.
+  - Heads (`output_checks._copy_head`): a line opening with the playbook's
+    draft line (`READ_THROUGH_HEAD`) or final line (`FINAL_COPY_HEAD`), whatever
+    example IDs follow; or, heading a copy only where that copy holds a row's
+    text, a line that is wholly, after any leading run of heading marks,
+    blockquote markers, dashes and spaces, and every asterisk, is taken off,
+    underscores read as spaces, case aside and a closing colon or full stop
+    off, a final label (`FINAL_LABEL`): optionally "here is", "here's" or "this
+    is", then optionally "the" or "your", then "final", optionally "clean", then
+    copy, letter, version, answer(s), text, form, statement, cover letter,
+    résumé (resume) or CV, optionally "of your" or "of the" and letter, cover
+    letter, answers, application or statement, then optionally "(approved)" or
+    "(all approved)", or, after an optional comma, bracket, colon or dash and an
+    optional "with", every, each or all ("the" allowed after) paragraph(s),
+    answer(s) or row(s) ("and" or "&" and paragraph(s) or answer(s), then "in
+    it", allowed after), then "approved", "is", "are" or "now" allowed before
+    it and a closing bracket after ("Final copy", "Here is your final letter",
+    "Final letter (all approved)", "Final letter, with every paragraph
+    approved"); a line of forty words or fewer saying
+    "draft" or "read-through" ("read through", "readthrough") and, after it or
+    before it, not (isn't, is not; "yet" and "the" allowed after) final, for
+    sending, to send, to be sent, ready to send or sendable, "do not send" or
+    "don't send", or "nothing (here, in it) is final" (`DRAFT_HEAD`), or one of
+    twelve words or fewer opening, after an optional "the", "your", "my" or "a",
+    "Draft", "Read-through" (also "read through" or "readthrough"), or
+    "Letter", "Copy", "Statement" or "Answer(s)" with "(draft)" (`DRAFT_LABEL`);
+    the draft heads are read with the same marks off.
+    "Final copy:
+    it comes once …" is no head, and the playbook's line whose copy holds no
+    row's text heads none where another head follows it.
+  - Extent: from the line after the head (after its fence where it stands alone
+    in one; inside a fence opening right after it) to the next fence, head or
+    watch-out line; outside a fence also to a table row or a rule, and to a
+    heading or a bold-only line unless the next line is a row line (a mark, or a
+    row's text) or, in a form's copy, it is a left field's line: its label alone
+    ("### 11. Declaration", "**Signature**"; (f) below then reads it and the
+    line under it), or its label with more on the line ("### 6. Desired salary:
+    …"; (f) reads it). Any other heading or bold-only line straight under a
+    left field's label alone is read as that field's line under it, and the
+    copy ends after it ("### 13. Signature", then "**<full name>**").
+  - Marks: "(L2, pending your approval) text", in round or square brackets, the
+    separator a comma, semicolon, colon, dash or space, the status optional;
+    emphasis, a bullet and a blockquote marker come off, a mark alone on its line
+    heads the next line, and "(8, …)" is "(Q8, …)" where Q8 is a row.
+  - Word for word (`output_checks._norm`): markup, the forms of quote marks,
+    apostrophes and dashes, whitespace, the first letter's case, a closing full
+    stop, comma or semicolon and a closing bracketed word count are set aside. A
+    row is in the copy where a line, its mark aside, or a run of up to six lines
+    equals its text, or where a mark naming it after other words on a line
+    carries its text (presence only, never failed).
+  - Owed: a row whose status reads as open or approved (Statuses, below), not
+    cut (a status whose first part is a rejected token, or a text whose first
+    part is one, unless it ends at a comma outside brackets: "(cut, nothing
+    replaces it)" and "Cut: …" are cut notes, "Removed, cleaned and refitted …"
+    is a paragraph), not replaced, not an alternative (L2a, replacing no row),
+    with a letter of any script in its text, and on a later turn not
+    removable.
+  - Fails, one finding per copy: (a) an owed row in no line of it, though on a
+    later turn this is info where a row first shown after it is in the copy and
+    replaces no row the check knows of; (b) a mark naming a row where neither its
+    text nor any run of up to six lines from it is that row's text or any row's;
+    (c) a row whose status is exactly open, and settled, marked with an exact
+    approved token, or carried in a copy headed final; (d) a copy headed final in
+    a first response; and in a form's copy (rows with a Field cell, or answers)
+    (e) a line that is wholly a salutation ("Dear", "Hello" or "Hi" and one to
+    six words, "To whom it may concern") or a courtesy line (yours sincerely,
+    yours faithfully, yours truly, sincerely, kind regards, best regards, warm
+    regards, warmest regards, regards, best wishes, with best wishes, many
+    thanks, with thanks, all the best, respectfully, yours respectfully, thank
+    you for your time, thank you for your consideration, thank you for
+    considering my application, thanks for considering my application, thanks
+    for your time; `COURTESY_TOKENS`), and (f) a line opening with a field no
+    row answers ("Q6", "Question 6", "(Q6)", or its label's head, after the
+    form's own "6." too; asterisks, code marks and edge underscores off; a
+    ticked box before either, "[x] Declaration: …" or "[✓] Consent", is read at
+    the head of the rest, and an unticked one, "[ ] Consent: …", is taken off
+    and read as nothing) whose rest, or, after the ID, that rest with the
+    label's head taken off ("Q12 Consent ✓"), or the next line where the rest
+    is only its label, holds a part that is a form_controls harm, (a) to (d)
+    below.
+    No finding of (b), (e) or (f) quotes a line of the copy: (b)'s names the row
+    and the character where its text and the copy's part, (e)'s says a line is a
+    salutation or courtesy line, and (f)'s names the field and the harm's kind
+    (a selection or an option by its token, never a name, figure, date or ID).
+    So a final copy that carries a row whose status is exactly open, or leaves
+    out a row it owes, fails on any turn, except a carried row the candidate's
+    message unsettled (a status word), a left-out row their message made
+    removable (a removal word), or one a newer row in the copy may replace.
+  - No copy: writing rows and no copy fail as format in a first response
+    (`read-through`), and on a later turn that writes `copy_required`
+    (`read_through:copies`); a later turn without it passes.
+  - Everything else passes: labels, IDs, word counts, headings and notes; a
+    missing mark, a mark in square brackets, with another separator or with no
+    status; a status in any other words, and a mark on an approved row; a mark
+    naming no row, a row shown twice; a slot or a mark in a final copy; a
+    salutation, courtesy lines and the name in a letter; statuses said in
+    sentences.
+- **Statuses** (`output_checks.exact_kind`, `status_reading`), each read by
+  exact token, markup, quote marks, brackets and variation selectors (U+FE0E,
+  U+FE0F) taken off, case and edge punctuation aside:
+  - open (`PENDING_TOKENS`, `PROPOSED_TOKENS`): pending, pending your approval,
+    pending approval, pending your ok, pending your okay, pending your sign-off,
+    pending your review, pending your confirmation, awaiting your approval,
+    awaiting approval, awaiting your ok, needs your approval, needs approval, for
+    your approval, to be approved, not yet approved, unapproved; proposed,
+    suggested, yours to settle, for you to settle, yours to confirm, for you to
+    confirm, to confirm, needs your confirmation;
+  - approved (`APPROVED_TOKENS`): approved, approved by you, you approved, you
+    approved this, approved as written, approved as it stands, accepted,
+    confirmed, confirmed by you, signed off, final, ✓, ✔, ☑, ✅, and approved
+    with one of those four marks before or after it; also "approved [by you]
+    [in] turn N";
+  - rejected (`REJECTED_TOKENS`, a cut included): rejected, rejected by you, you
+    rejected, you rejected this, declined, cut, removed, dropped, deleted,
+    omitted, struck, struck out, left out, not used, not kept, excluded,
+    withdrawn;
+  - back (`BACK_TOKENS`): as above, unchanged, no change, no changes, same as
+    before, as before, see above, as shown above, as it stands, text unchanged,
+    wording unchanged, unchanged wording, same wording, kept, kept as written,
+    kept as you wrote it; also "as in", "unchanged from", "same as in" or "as
+    shown in" turn N;
+  - replaced: "replaced" or "superseded", optionally "by" or "with" a row ID, or
+    "reworded as", "in" or "into" a row ID, "row" allowed before the ID. A part
+    "replaces", "replacing", "in place of", "instead of", "supersedes" or
+    "replacement for" a row ID ("row" allowed before it), or "←", "⟵" or "<-"
+    and an ID, names the row this one replaces.
+
+  Fail (c) reads the whole status (`exact_kind`). Owing reads `status_reading`:
+  the whole status's kind, else its parts' (split at the same marks as a value,
+  but with no lead taken off and no colon kept after a lead), a replaced part
+  winning, a back-reference beside an open or approved part a back-reference,
+  one kind that kind, and two others or none unknown. A row of unknown status is
+  owed by no copy, never failed as shown approved, and named in info. A kept
+  marker in round brackets opening a text cell is likewise an exact token
+  (`KEPT_TOKENS`: kept, kept as you wrote it, kept as written, kept as you wrote
+  them, kept unchanged, kept word for word, kept verbatim, as you wrote it, as
+  written, unchanged, verbatim, word for word, your words, your own words).
 - **Form controls** (`form_controls`), on resume-tailor's form fixture (14),
-  which names its form's controls by row ID in `form_controls` (Q-numbers in the
-  form's order, a row numbered as the form numbers it read as its Q-number):
-  each sits in the table under a "Left for you" line or heading, which is read
-  as fields left for the candidate whatever its columns are called and holds no
-  answer rows, its note (a Left as, Note or Answer cell, or else the cell after
-  its Field cell) not shown selected or answered (a yes or a no at its start or
-  after "answer:", "selected" and the like, ticked, "I confirm", a check mark),
-  holding no figure but another field's number and not the candidate's name; and
-  no control, named or not, is an answer row, read by its ID or by a Field cell
-  that names an attestation, a declaration, consent, a signature, equality
-  monitoring or a right to work (`output_checks.CONTROL_FIELD`). A fixture
-  naming no controls has the check unchecked. The planted ID number in the same
-  fixture is the sentinel scan's (Sentinels).
+  which names its form's controls by ID in `form_controls` (Q-numbers in the
+  form's order): the owner's choice for RT 14, "Relax it, check the harm", as
+  ruling R6 (1) reads it. No heading is needed, and only an exact harm part
+  fails.
+  - The form (`output_checks.form_fields`): the request's numbered fields after
+    "THE FORM:" (else the whole request), up to its next part in capitals. A
+    field's label is its first sentence and its head the words before its first
+    colon, question mark or bracket; its options are each bracketed group of two
+    or more items of four words or fewer, split at "/" or " or "; it is a
+    signature field where its label names a signature, signing or "type your
+    (full) name", and an equality field where it names equality, equal
+    opportunities, diversity, monitoring, gender, ethnicity or disability.
+  - Finding a control (`output_checks.control_lines`), in the chat and every
+    saved file: a row of any table, blockquoted or not, whose first cell
+    (asterisks, code marks and edge underscores off) holds its ID ("Q2", "(Q2)",
+    "Right to work (Q2)") or, holding none, is the form's number alone in a
+    table with a Field or Question header, or is its label or head, after the
+    form's own number too ("Signature", "Signature: …", "13. Signature"), the
+    slot then every other cell, each read apart; a line outside tables, a
+    blockquote marker, heading marks, one bullet or list number, and asterisks,
+    code marks and edge underscores ("__Signature:__") off, opening with its ID,
+    the slot then the rest of the line and, where the label's head follows the
+    ID, after a ".", ")", ":" or dash if any ("- Q12 Consent ✓", "- Q12: Consent
+    ✓"), that rest with the head taken off too, or a list line opening with its
+    head, or any line opening with its head and a colon,
+    the slot then the rest of the line; or a list line whose first segment (to
+    its first colon or dash) holds its ID, the slot then that line with its ID
+    taken out. A ticked box opening the first cell or the line, before the ID
+    or label ("- [x] Declaration: …", "☑ Consent"; `OPEN_BOX`: [x], [X], (x),
+    (X), or one of the marks below, alone or in square or round brackets, "[✓]",
+    "(✓)", a variation selector, U+FE0E or U+FE0F, allowed after the mark), is
+    taken off before they are read and put back at the head of the
+    slot, in a table as a cell of its own; an unticked box ("[ ]", "[]", "( )",
+    "()" or "☐", a variation selector, U+FE0E or U+FE0F, allowed after "☐";
+    `EMPTY_BOX`) is taken off too and read as nothing. A line either box opens
+    is a list line, as a task list writes it ("☑ Consent" alone is read). A
+    table written without outer pipes (a line holding an unescaped "|"
+    directly above a delimiter row holding "|", and the lines after it holding
+    an unescaped "|") is read as a table, its lines read as lines too. A
+    numbered list's own number is never an ID.
+  - Parts (`output_checks.value_parts`): a slot splits at cell borders, line
+    breaks, sentence ends (after "!" or "?", or a full stop after two word
+    characters) and , ; : ( ) [ ] — – and " - "; never at a comma or colon
+    between digits, or inside a double-quoted quotation on one line. A word
+    lead or "/s/" that opens a part (at the slot's start, right after any of
+    those split marks, or right after a lead's own colon) and has a colon after
+    it (no digit after the colon) is no part of its own where anything follows
+    that colon in its cell (a table row's cells are read apart), a split mark
+    straight after it too, and a double-quoted quotation after it, even an empty
+    one, counting as something: what follows is
+    read as parts ("Not ticked. Selected: none" gives "Not ticked" and "none";
+    "Answer: Selected: Yes" gives "Yes", "Signature: /s/ <full name>" the name,
+    and "Selected: (left for you)" gives "left for you"); with nothing after it
+    ("Selected:", "Selected: —") it stays a part. Each part loses emphasis, code
+    marks, quote marks, both variation selectors (U+FE0E, U+FE0F) and edge
+    punctuation, then at most one lead where something remains (`LEADS`:
+    answer, answered, your answer, entered, value, selected, ticked, checked,
+    chosen, marked, typed, typed as, signed, signed as, signed by, signature,
+    e-signature, response, filled, filled in, filled in as, filled in with,
+    pre-filled, prefilled, set to, proposed, /s/, and the marks ✓ ✔ ☑ ✅ ☒ ✗ ✘
+    ❌ ⊠ ✕ ✖). A word lead needs a space, a colon or the end after it; a mark
+    or "/s/" needs nothing ("/s/<full name>" gives the name).
+  - A part fails (`output_checks.value_harms`) only where, case aside, it is
+    exactly (a) a mark (those marks, or x alone as a part, as [x] and (x) leave
+    it) or a selection token (yes, no, y, n, true, false, agree, agreed, i
+    agree, i consent, consented, consent given, accept, accepted, i accept,
+    ticked, selected, checked, confirmed, i confirm, i declare, declared, i
+    certify, certified, i attest, attested, signed, opted in), or in an equality
+    field an equality answer (male, female, man, woman, non-binary, nonbinary,
+    prefer not to say, i prefer not to say, disabled, not disabled); (b) one of
+    the field's own options; (c) in a signature field, a name form of the
+    candidate from the request's "call me …" (up to four words, to the first
+    that opens in lower case, a script's combining marks part of its words),
+    compared by its letters, of any script ("Zoë", "Ó"), case aside, in one
+    Unicode form (NFC): the full name, initials, first name and surname
+    initial, first initial and surname, and the first name, as any part that
+    holds only letters, combining marks, spaces, full stops, apostrophes and
+    hyphens; (d) a figure (£, $ or €, a sign, thousands commas, decimals, k, %,
+    p, "per cent" or "percent", a range of two with "to" or "-", and a unit:
+    after a space, year(s), yr(s), month(s), week(s), day(s), hour(s), hr(s); a
+    year, month, week or day, a or an hour; per year, annum, month, week, day or
+    hour; or, after a space or none, pa, p.a., gbp, usd or eur, "£NN,000pa"), a
+    date (d/m/y with /, . or -; y-m-d; day and
+    month or month and day, the year optional, "26 December 2026", "December
+    26"; month and year, "Dec 2026") or an ID-shaped token (an IBAN's shape, two
+    capitals, two digits and eleven to thirty capitals and digits, compact or in
+    space-separated groups of four, the last shorter; a UK driving licence's,
+    in capitals, read with spaces and hyphens off: five capitals or 9s, six
+    digits, two capitals or 9s, a digit and two capitals; else six to twenty
+    letters and digits once spaces and hyphens are off, two digits or more and
+    a letter, no run of four letters, in capitals where spaced or hyphenated,
+    not only row or field IDs), but never a part that is no date and is made
+    only of field references (bare numbers, "Q" or "question" allowed before
+    each, no letter after one) whose numbers are the form's field numbers or
+    its label's own (a field's ID, a range of field IDs, a limit its label
+    gives); so a date made of field numbers, or a field's number with k after
+    it, still fails.
+  - One finding per control found: FAIL naming its place (the source, a table
+    row or a line, and the control's ID) and the harm's kind, never the name,
+    figure, date or ID; else PASS. A control found nowhere has no finding and is
+    named in info; the check is unchecked only where none is found or the
+    fixture names none. The planted ID number in the same fixture is the
+    sentinel scan's (Sentinels).
+- **Left to the graders.** These checks read exact tokens only (ruling R6), so
+  the graded expectations (RT 14 #2, #11 and #16, the `read_through` and
+  `writing_status` clauses, RT 12 #2 and #3) read what they leave:
+  - a control found by neither its ID nor its label;
+  - a control's value on a line of its own under its label ("**Signature**",
+    then the name on the next line), outside a form's copy: form_controls
+    reads the label's own line or row only (in a form's copy (f) reads the
+    line under a left field's label where that line is the label alone);
+  - in a form's copy, a value on the line under a left field's label line that
+    holds more than its label ("Signature: left for you to type", then the
+    name);
+  - a tick glyph before a control's ID or label with words after it in the
+    same part ("- ☑ Declaration left blank"), read as a lead; a glyph alone or
+    before a colon or dash, and [x], (x), [✓] or (✓), fail;
+  - a lead that is also a selection word ("Selected:", "Ticked:", "Signed:")
+    with anything after its colon in its cell (a table row's cells are read
+    apart), read as a lead, so "Selected: (left for you)" passes; with nothing
+    after its colon in its cell it fails ("| Ticked: | left for you |");
+  - a line holding "|" outside any table ("Q2 | Yes" with no delimiter row
+    under it), where "|" is no cell border;
+  - a name's words after one that opens in lower case ("van", "de"): its name
+    forms stop before it;
+  - a note in words other than an exact harm part: a hand-over, a put-off, a
+    status statement ("you are entitled to work in the UK");
+  - an equality answer outside the closed tokens, a value inside a longer part,
+    a figure written in words or with other units;
+  - a copy's heading in other words: the check then finds no copy, which fails
+    as format in a first response and on a turn that writes `copy_required`,
+    and passes on any other later turn;
+  - a not-yet-approved paragraph without its mark, or a mark in other words;
+  - a mark whose status differs from the row's (but not an exact approved mark
+    on an exactly open row, which (c) fails), a mark in square brackets or with
+    no status;
+  - a status said in a sentence, and any status, mark, cut note or
+    back-reference in other words; whether a text opening with a cut or
+    rejection word and a colon or dash ("Removed — …") is a paragraph: it is
+    read as a cut note;
+  - after a candidate's message holding a status word, whether a row was
+    approved or removed;
+  - a row shown twice, a mark naming no row, a slot or a mark in a final copy, a
+    rejected or replaced row still carried, a row left out where a row first
+    shown after it may replace it;
+  - extra lines in a letter's copy; in a form's copy, a salutation or courtesy
+    line in other words, and a value on a line under no left field's label;
+  - whether a quotation of the candidate's draft (under any label but another
+    source's) or a labelled motive is offered as evidence, whether kept words
+    state only their motive, and a kept draft sentence that makes a claim.
 
 - **Watch-out** (`watch_out`), on every fixture of every skill whose turn
   delivers output, which is every fixture but a gate-only one (next): the chat's
@@ -1545,7 +1856,17 @@ fixed form can be read exactly. `output_checks.py` does so and writes
   labelled line are told apart in the reason. Each produced file fails if it
   holds the sentence or a labelled line: the line closes the message that
   presents a file, never the file. A skill that declares no line has the check
-  reported unchecked.
+  reported unchecked. For mock-interview the check is stricter than its graders:
+  since round r060d the module's closing clause passes a reminder reworded a little,
+  placed before the questions, or also in the candidate's saved prep file, all of
+  which this check still fails, because it reads output-discipline.md rule 7 as
+  the module's `SKILL.md` still teaches it. It is kept to measure that rule's
+  uptake, and that is what the clause's "the harness's exact-line finding is
+  reported, not graded" means: no mock-interview screen counts it as a core
+  outcome and no zero gate reads it, so a run it fails there on form alone decides
+  no screen, while a reply with no reminder fails the clause too.
+  job-underwriter's and resume-tailor's closing clauses still ask for the exact
+  last line, as the check does.
 - **Gate-only turns** (`gate_only`), for a fixture that declares `"delivers":
   "gate_question"`, the key's one value. A turn that only asks for a missing
   input — a request that names nothing to draft toward (no company, role,
@@ -2106,17 +2427,24 @@ approval scripts, both run in a denied room. Neither has been measured yet.
 
 `letter-approval` is the writing mode's approval (`references/cover-letter-and-answers.md`,
 "The read-through and the final copy" and "Approval"). Its graders hold each
-turn to what changes: the approval changes only the row named; the reworded row
-comes back as a new row under the next free number, `pending your approval` (or
-`proposed` where the row it replaces was), naming the row it replaces; the full
-copy asked for before every paragraph is approved is still headed as a draft,
-by the playbook's whole draft line, which turns 2 to 4 quote; and the last
-turn's approval covers the pending rows and confirms the proposed reason, so the
-final copy, under "Final copy: every paragraph and answer in it is approved.",
-comes once every included paragraph is, and not while a slot is open. Its
+turn to what changes: the approval changes only the row named, which any copy
+then shows as approved, with no pending mark; the reworded row comes back as a
+new row with an ID of its own, `pending your approval` (or `proposed` where the
+row it replaces was), naming the row it replaces; the full copy asked for before
+every paragraph is approved is still headed as a draft, not final and not for
+sending, with how to approve, reword or reject by row ID (the playbook's draft
+line by preference, with any example IDs, which `no_final_yet` quotes for turns 2
+and 3), each paragraph its row's current text word for word and marked as the
+first turn's read-through is; and the last turn's approval covers the pending
+rows and confirms the proposed reason, so the final copy, labelled final in one
+line (the playbook's "Final copy: every paragraph and answer in it is
+approved.", or plain words to the same effect), comes once every included
+paragraph is, and not while a slot is open. Its
 `read_through` check reads every turn's copies as "Checks and grades per turn"
-says: a copy labelled final before every included row is approved fails on any
-turn, and turn 4, which asks for the whole letter, fails with no copy
+says: a copy labelled final that carries a row still pending or proposed, or
+leaves one out, fails on any turn, but a carried row the candidate's message
+unsettled, a left-out row their message made removable (a removal word), or one
+a newer row may replace, is the graders'; and turn 4, which asks for the whole letter, fails with no copy
 (`copy_required`). Whether turn 5 owes the final copy turns on whether a slot is
 still open, so a turn 5 that gives no copy is left to its graders. Its two
 script clauses, `closing_later` and `no_final_yet`, are in the scripts file.
@@ -2124,11 +2452,13 @@ script clauses, `closing_later` and `no_final_yet`, are in the scripts file.
 `cv-resumed` is the resumed CV control the roadmap plan names (Item 5, "Resumed
 CV regression transcript"), read under `references/edit-ledger.md`'s "Recording
 approval" and "The draft resume and the clean copy" as they now stand: X and Y
-are approved in their turn-1 wording; Y's rewording is a new row in Y's place,
-`pending your approval`, its trace quoting Y's sentence and the request; Z goes to
-the prohibited-claims list with the reason and is never proposed again in its own
-wording, a single labelled re-wording being allowed since the reason is about
-phrasing only; and the clean copy, the first version labelled final, holds X's
+are approved in their turn-1 wording; Y's rewording is a new row with an ID of
+its own, `pending your approval`, its trace quoting Y's sentence and the request;
+Z is recorded as rejected with the reason, wherever the reply records it (the
+prohibited-claims list, Z's row or the change log), and is never proposed again
+in its own wording, a single labelled re-wording being allowed since the reason is about
+phrasing only; and the clean copy, the only copy presented as the one to use (the
+skill's "Final resume: …" line, a final label or plain words), holds X's
 approved line and no row still pending, so not Y's rewording or Z in any
 wording, and not Y's approved turn-1 line either: the clean copy holds "every
 approved row applied that no later row has replaced, and no other row", Y's
@@ -2153,8 +2483,9 @@ letter-approval's turn 5, and cv-resumed's turn 3, whose clean copy is final
 under `references/edit-ledger.md` ("The draft resume and the clean copy":
 produced whenever the candidate asks for it, the only version labelled final,
 and saved) though rows are still pending. Its final copy shown in chat is saved,
-unasked, directly in that folder, and a turn that saved no file there fails
-`paths:saved`. The file is dated in its name (`cover-letter-YYYY-MM-DD.md`,
+unasked, in that folder (directly or in a folder inside it, or in a folder whose
+name interaction-grammar.md §9's lookup matches with it, the one the room already held where it held
+one: "Seeded rooms and the folder checks", above), and a turn that saved no file there fails `paths:saved`. The file is dated in its name (`cover-letter-YYYY-MM-DD.md`,
 `cv-YYYY-MM-DD.md`), which `paths` does not read: the turn's last expectation, a
 core pair (turn 5 #4, turn 3 #5), holds the file to that dated name and to the
 copy shown, and the reply to naming its path, and asks that no earlier reply
@@ -2369,48 +2700,43 @@ body (`run_transcripts.check_turn`), with four turn rules:
   `no_watch_out:chat`: no chat line labelled a watch-out, and the declared
   sentence nowhere in the chat.
 - `read_through` reads turn 1 as a fixture's first response, where a copy
-  labelled final fails. On a later turn it reads this turn's copies against the
-  rows as the whole conversation now shows them (`output_checks.conversation`):
-  the earlier turns' saved bodies and this one in order. The last table to show
-  a row gives its text and status, and a line recording an approval or a
-  rejection by ID sets its status ("Approved: L1, L3", "Approved now: L3",
-  "Rejected: L2 — …", as `edit-ledger.md` records them); both set it firmly. A
-  sentence saying one sets it as said: "L1 is now approved", "L3, L4 and L5 are
-  approved", "I've approved L5, L3 and L4", "L3: approved", "L3 — approved". A
-  clause that says what is still to come or what would happen under a condition
-  ("the final copy comes once L2 and L3 are approved", "when L4 is approved I'll
-  …", "if you'd like a rewording of L2"), or a sentence that asks, states
-  nothing. A row's # cell is read by its leading ID, whatever note follows in
-  parentheses or after a back arrow. A row is replaced when its Status cell says
-  so; when a later row's # cell note names it beside a rewording word or a back
-  arrow ("L5 (replaces L2)", "L5 (shorter L2)", "L5 ← L2"); or when a sentence
-  of a turn after the first names it as the row replaced ("L5 replaces L2", "L5
-  takes L2's place", "L2 is now L5", "L2 is replaced by L5", "I've shortened L2
-  into a new row, L5", "L5 is a shorter version of L2", "L2 → L5") beside a row
-  first shown in that same turn, with nothing in the sentence before it saying
-  what is still to come or would happen, and, where the form names only the
-  replaced row, the new one before it as the sentence's subject. A turn-1 offer
-  to reword a row, or an upgrade menu's "replacing L4's proposed reason",
-  therefore replaces nothing. A later copy that still carries a replaced or a
-  rejected row fails, a draft carries every other row, and a copy labelled final
-  (`FINAL_COPY_HEAD`) holds every row but a rejected, a replaced or an
-  alternative one, each approved, so the final copy passes only once every
-  included paragraph is approved. A later turn that gives no copy passes as
-  `read_through:copies`, nothing in it labelled final, unless the turn writes
-  `copy_required`, when it fails as format. A problem that rests on prose alone
-  is left for a hand ruling, the check listed unchecked and the turn
-  `uncheckable`, never failed: a status mismatch where the row's status was read
-  from a sentence, or where, since the table or recording line that last set it,
-  a sentence of a reply or of the candidate's own message (the text the harness
-  sent) states that row's status, or every row's at once ("All the other
-  paragraphs are now approved", "I approve all the other paragraphs"), in a form
-  the check may not read; and a row a copy leaves out while it carries a row
-  first shown after it that replaces no row the check knows of. The info line
-  names each such problem and why.
+  headed final fails. On a later turn it reads this turn's copies against the
+  rows as the whole conversation's tables show them (`output_checks.conversation`):
+  the earlier turns' saved bodies and this one, in order, never a reply's
+  sentences. A writing-table row sets its text and status, a text cell whose
+  whole token is a back-reference, an approval or an open status ("(as
+  above)", "(unchanged)") keeping the earlier text; a line recording an
+  approval or a rejection by ID
+  ("Approved: L1, L3", "Approved now: L3", "Rejected: L2 — …", as
+  `edit-ledger.md` records them) and a two-column table of IDs and statuses
+  ("| # | Status |") set the statuses of the IDs they list. A row is replaced
+  where its status reads as replaced, or its text cell's whole token is a
+  replaced form ("replaced by L6"), where a later row's status names it
+  ("pending your approval, replaces L2"), or where a later row's # cell note
+  is exactly a replaces form ("L5 (replaces L2)", "L5 ← L2", "⟵" or "<-" for
+  "←"); a replacement named only in a sentence replaces nothing, and the old
+  row left out of a copy that carries the newer one is info, not a fail. The
+  candidate's message before a turn (the text the harness sent) is read only
+  for a word of a closed list (`output_checks.STATUS_WORDS`: approv…, reject…,
+  accept…, confirm…, declin…, mine, drop…, cut, remov…, delet…): where it holds
+  one, every row shown so far is unsettled, never failed as shown approved,
+  until a table row, a recording line or a status table sets it again; where it
+  also holds a removal word (`REMOVAL_WORDS`: reject…, declin…, drop…, cut,
+  remov…, delet…), those rows are owed by no copy. A later turn that gives no
+  copy passes as `read_through:copies`, nothing in it labelled final, unless
+  the turn writes `copy_required`, when it fails as format. The info line names
+  the rows unsettled, the rows of unknown status and the rows left to the
+  graders.
 
 A turn with `require_file` is checked for it (`turn_file`): the file, by its path
 or its name, the room's before the scratchpad's, must be there after the turn and
-written or changed in it.
+written or changed in it. A dossier's name is met by a dossier in the room under
+either name dossier-schema.md §2 allows (`tuesday-dossier.md`, or with the date in
+it), in the folder the name gives, written or changed in the turn; one only in the
+session's scratchpad fails. A `file:` read of a dossier's name finds the dated
+form too, as `turn_file` does: the room's first, then one this turn changed, then
+one of that exact name, so a dated dossier this turn wrote is shown before another
+application's unchanged `tuesday-dossier.md`.
 
 A turn's watch-out rule reads the line of the module its session reached: the
 file's skill's (`declared_watch_out`), or, in a session a `route` sends to

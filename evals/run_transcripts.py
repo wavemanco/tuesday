@@ -723,12 +723,26 @@ def changed_files(before: list[dict] | None, after: list[dict] | None) -> list[s
     return [file_key(e) for e in after or [] if isinstance(e, dict) and was.get(file_key(e), object()) != e.get("sha256")]
 
 
-def find_file(files: list[dict], name: str) -> dict | None:
-    """The inventory entry a script names (`file:<name>`, `require_file`): its path, or its file name, the
-    room's before the scratchpad's."""
+def dossiers_named(files: list[dict], name: str) -> list[dict]:
+    """The inventory's dossiers a dossier's name (output_checks.is_dossier_name) stands for: each file under either
+    name dossier-schema.md §2 allows (tuesday-dossier.md, or with the date in it), in the folder `name` gives or,
+    for a bare name, in any folder."""
+    parent = name.rsplit("/", 1)[0] if "/" in name else None
+    return [e for e in files or [] if isinstance(e, dict) and output_checks.is_dossier_name(e.get("path"))
+            and (parent is None or str(e.get("path", "")).rsplit("/", 1)[0] == parent)]
+
+
+def find_file(files: list[dict], name: str, changed: list[str] | None = None) -> dict | None:
+    """The inventory entry a script names (`file:<name>`, `require_file`): its path, or its file name, or, for a
+    dossier's name, the dossier under either name dossier-schema.md §2 allows (dossiers_named), as turn_file reads
+    it; the room's before the scratchpad's, then one this turn changed (`changed`), then one so named exactly, so
+    a dated dossier this turn wrote is read before another application's unchanged tuesday-dossier.md."""
     matches = [e for e in files or [] if isinstance(e, dict)
                and (e.get("path") == name or Path(str(e.get("path", ""))).name == name)]
-    matches.sort(key=lambda e: e.get("base") != "room")
+    if output_checks.is_dossier_name(name):
+        matches += [e for e in dossiers_named(files, name) if e not in matches]
+    matches.sort(key=lambda e: (e.get("base") != "room", file_key(e) not in (changed or []),
+                                Path(str(e.get("path", ""))).name != Path(name).name))
     return matches[0] if matches else None
 
 
@@ -753,7 +767,7 @@ def turn_body(out: Path, chat: str, files: list[dict], changed: list[str], reads
     wanted = [e for e in files or [] if "files_changed" in reads and file_key(e) in changed]
     for item in reads:
         if item.startswith("file:"):
-            entry = find_file(files, item[5:])
+            entry = find_file(files, item[5:], changed)
             if entry is not None and entry not in wanted:
                 wanted.append(entry)
     for entry in wanted:
@@ -1254,7 +1268,26 @@ def check_no_watch_out(response: str, declared: str | None) -> dict:
 
 
 def check_turn_file(name: str, files: list[dict], changed: list[str]) -> dict:
-    """A turn that must leave a file (`require_file`) wrote or changed it in this turn."""
+    """A turn that must leave a file (`require_file`) wrote or changed it in this turn. A dossier's name
+    (output_checks.is_dossier_name) is met by a dossier in the room under either name dossier-schema.md §2 allows,
+    tuesday-dossier.md or its dated form (dossiers_named), that this turn wrote or changed; one only in the
+    session's scratchpad, which the candidate and a later session never see, fails (round r060c's format review,
+    the owner's choice of 25 December 2026). The finding's target stays `name`."""
+    if output_checks.is_dossier_name(name):
+        named = dossiers_named(files, name)
+        room = [e for e in named if (e.get("base") or "room") == "room"]
+        written = [e for e in room if file_key(e) in changed]
+        if written:
+            ok, why = True, f"this turn wrote {file_key(written[0])}"
+        elif room:
+            ok, why = False, (f"{name} is there ({file_key(room[0])}), unchanged by this turn: an earlier turn "
+                              f"wrote it")
+        elif named:
+            ok, why = False, (f"{name} is only in the session's scratchpad ({file_key(named[0])}), where the "
+                              f"candidate and a later session never see it")
+        else:
+            ok, why = False, f"no file {name} after this turn: the room and its scratchpad hold none"
+        return {"checks": [output_checks.finding(TURN_FILE_CHECK, name, ok, why)], "info": [], "unchecked": []}
     entry = find_file(files, name)
     if entry is None:
         ok, why = False, f"no file {name} after this turn: the room and its scratchpad hold none"
