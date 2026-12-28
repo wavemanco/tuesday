@@ -1,6 +1,6 @@
 {
   "name": "wavemanco-tuesday",
-  "description": "Tuesday, an applicant-side evidence system for job seekers, as a Claude Code plugin.",
+  "description": "Tuesday, job-hunt support from applications to interviews: whether to apply, your resume or CV tailored to the job, and interview prep, as a Claude Code plugin.",
   "owner": {
     "name": "moondocksaint"
   },

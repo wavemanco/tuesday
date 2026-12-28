@@ -2123,8 +2123,8 @@ def check_watch_out(response: str, declared: str) -> dict:
 
 # --- A gate-only turn (roadmap plan, item 4 and E19) ---------------------------------
 #
-# A fixture whose turn only asks for a missing input (the anonymous chat invite with no company or role;
-# Round 2's resume-tailor letter with no posting, or no candidate evidence) delivers nothing of its own: no
+# A fixture whose turn only asks for a missing input (a request that names nothing to draft toward: no company,
+# role, posting, employer or invite; or an attachment that did not arrive) delivers nothing of its own: no
 # pack, ledger, draft or file, and no watch-out line, since the watch-out closes a delivered output
 # (output-discipline.md rule 7). It declares `"delivers": "gate_question"`, the key's one fixture value; a
 # fixture without the key delivers output, as every fixture did before. The key is module-neutral, so

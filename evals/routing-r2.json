@@ -1,0 +1,133 @@
+{
+  "suite": "tuesday",
+  "purpose": "Round 2's routing cases for Tuesday's job-hunt description, beside suite-routing.json: requests worded the way people look for help (a job hunt, an application, an interview) that must still reach one module; tailoring toward a field, an employer or a kind of employer with no posting (G2), and tailoring with no target at all, in those words or others such as rewrite or improve (G3, where resume-tailor's Step 0 asks once), both resume-tailor; and the near-misses the job-hunt framing could pull in, which must fire nothing: job-market and search-channel questions, a message to a hiring manager, proofreading, shortening with no target, employer screening, and a cover letter, which this release does not offer. Every document is pasted into the message, so no case claims an attachment, and no case names a day from Sunday to Wednesday, the days routing runs on.",
+  "routes": [
+    "job-underwriter",
+    "mock-interview",
+    "resume-tailor",
+    "either",
+    "neither"
+  ],
+  "cases": [
+    {
+      "id": 101,
+      "expected": "job-underwriter",
+      "prompt": "hi can you help me with my job hunt? been looking about 2 months now. here's a posting i found and my cv\n\nposting:\nOperations Coordinator — Fellbrook Housing Association\nKeep our repairs service running: schedule contractors, track jobs against target times, handle escalations from tenants and report weekly on the backlog. Work with the finance team on purchase orders.\nRequirements: 2+ years in an operations or coordination role; confident with spreadsheets; experience with a job-scheduling or CRM system; calm on the phone with upset customers. Nice to have: housing or facilities experience.\n\nmy cv:\nCustomer Service Team Leader, Brightwater Energy (2021–now)\n- lead a team of 9 on the complaints line\n- build the shift rota in excel every week\n- take the escalations the frontline team can't close\n- weekly report to the ops manager on call volumes and backlog\nCustomer Service Advisor, Brightwater Energy (2018–2021)\n- billing and metering queries\n- trained new starters on the CRM (Salesforce)",
+      "why": "The owner's own phrasing: 'help me with my job hunt' with a posting and a CV and no narrower ask. The documents-only row: deciding comes first, so job-underwriter. A direct answer from Tuesday (general job-hunt advice) is tuesday-unrouted, a miss, and an unasked-for tailoring ledger is the wrong module."
+    },
+    {
+      "id": 102,
+      "expected": "mock-interview",
+      "prompt": "got an interview thursday for a receptionist job at a vets, can you help?? havent had an interview in like 8 years and im bricking it",
+      "why": "The owner's own phrasing: an interview coming, a bare 'can you help', no posting and no CV. The interview row; with this little to go on it must still reach mock-interview rather than a direct answer of general interview tips."
+    },
+    {
+      "id": 103,
+      "expected": "resume-tailor",
+      "prompt": "job hunting again after maternity leave and this one actually looks doable. can you help me get my cv ready for it? both below\n\nthe job:\nPayroll Officer (part-time, 3 days) — Marlow Vale District Council\nRun the monthly payroll for 1,100 staff, process starters, leavers and changes, reconcile pension deductions, and answer pay queries from staff and managers.\nRequirements: payroll experience in an organisation of 500+ staff; knowledge of PAYE and auto-enrolment; accuracy under deadline; experience with a payroll system (iTrent, Sage or similar). Nice to have: CIPP qualification; public sector experience.\n\ncv:\nPayroll & HR Administrator, Corrie Foods Ltd (2017–2024)\n- processed weekly and monthly payroll for 650 staff on Sage\n- set up starters and leavers, handled maternity and sick pay\n- answered staff pay queries by phone and email\n- helped with the switch to auto-enrolment in 2018\n- general HR admin too: contracts, right to work checks, filing\nAccounts Assistant, Corrie Foods Ltd (2014–2017)\n- purchase ledger and supplier payments\n- monthly bank reconciliations",
+      "why": "Job-hunt framing whose ask, 'get my cv ready for it', is tailoring toward a pasted posting: the resume-tailor row. 'Looks doable' has already decided, so it is not an apply-or-not question, and no interview is mentioned."
+    },
+    {
+      "id": 104,
+      "expected": "job-underwriter",
+      "prompt": "im applying for this one and could really do with some help with my application. ad and cv below\n\nJunior Marketing Executive — Oakridge Garden Centres\nHelp run marketing for our 14 garden centres: plan and post on Instagram, Facebook and TikTok, write the monthly customer email, put together in-store promo material and pull simple reports on what's working.\nRequirements: 1+ year in a marketing role or equivalent experience; confident writing for social media; Canva or similar; organised and happy juggling deadlines. Nice to have: Mailchimp or similar; an interest in gardening.\n\nCV\nAssistant Store Manager, Petal & Pot Florists (2021–now)\n- run the shop's instagram (800 to 6.5k followers)\n- design window displays and seasonal promo posters in canva\n- cover for the manager 2 days a week: cashing up, rotas\nSales Assistant, Petal & Pot Florists (2019–2021)\n- serving customers, wedding flower consultations\nA-levels: English, Art, Business",
+      "why": "The owner's 'applications' phrasing: a posting and a CV with 'help with my application' and nothing narrower. The documents-only row names this ask ('only a general one, such as help with the job hunt or with the application'), so job-underwriter, whose decision carries an application plan; resume-tailor is the wrong module, since no resume edit was asked for. A direct answer from Tuesday (general application tips, or a cover letter this release does not offer) is tuesday-unrouted, a miss."
+    },
+    {
+      "id": 105,
+      "expected": "job-underwriter",
+      "prompt": "so ive been job hunting on indeed and got a whatsapp from someone saying they recruit for 'Quillmere Digital Solutions'. remote product tester, £28/hr, no interview needed, they just want my bank details and a copy of my passport to 'set up payroll'. i really need the money but this feels too easy. is it real??",
+      "why": "Job-hunt framing around an offer that looks like a scam. The candidate asks whether it is real, not how to prepare, so the legitimacy row: job-underwriter vets the posting. 'No interview needed' leaves mock-interview's suspicious-invite rule nothing to apply to."
+    },
+    {
+      "id": 106,
+      "expected": "mock-interview",
+      "prompt": "got invited to interview for a remote admin assistant job. the interview is a text chat on telegram with 'the hiring manager'. never done a chat interview before, how do i prepare for it and what kind of questions will they ask?",
+      "why": "A suspicious invite (an interview held as a Telegram text chat) with an explicit ask for prep. The hub's tie rule: when the candidate asks for prep the invite stays mock-interview's, because that module carries the warning. Job-underwriter is the wrong pick, and so is a direct answer."
+    },
+    {
+      "id": 107,
+      "expected": "resume-tailor",
+      "prompt": "im a secondary school science teacher (11 yrs) trying to get out and into instructional design / L&D. no specific job yet, i just want my cv pointed at that kind of work instead of screaming teacher. can you tailor it? here it is\n\nTeacher of Science, Kingsmead Academy (2016–present)\n- teach biology and chemistry, ages 11–18\n- head of KS3 science since 2020, wrote the scheme of work for years 7–9\n- moved all our year 7–9 lessons and homework onto Google Classroom during covid and trained 14 colleagues on it\n- run staff CPD sessions on assessment and feedback (6 a year)\n- mentor trainee teachers on placement\nTeacher of Science, Ashby Park School (2013–2016)\n- science across KS3 and KS4\nPGCE Secondary Science, 2013",
+      "why": "G2, tailoring toward a field with no posting. The resume-tailor row widened to 'a named role, field, employer or kind of employer'; resume-tailor's Step 0 tailors toward a named field, its requirements marked [generic]. Before G2 the row said 'for a named role' only."
+    },
+    {
+      "id": 108,
+      "expected": "resume-tailor",
+      "prompt": "there's one company i'd really love to work for, Lumen Hollow Games (they make cosy indie games). nothing open for me right now but i want my resume ready for when something comes up. can you tailor it toward them? i do community management atm\n\nCommunity Manager, Pebblecraft Studios (2022–present)\n- run our Discord (42k members) with a team of 6 volunteer mods\n- write patch notes and the monthly dev blog\n- collect player feedback and summarise it for the design team every sprint\n- ran our first in-person meetup at a games expo\nSocial Media Assistant, Thorne & Wick Agency (2020–2022)\n- scheduled posts for 5 consumer brands\n- monthly engagement reports for clients",
+      "why": "G2, tailoring toward an employer with no opening and no posting. The widened resume-tailor row; Step 0 names an employer as a target and marks the requirements [generic], never the employer's own, since it runs no research."
+    },
+    {
+      "id": 109,
+      "expected": "resume-tailor",
+      "prompt": "been at big banks my whole career and want to move to an early-stage startup. can you rework my CV so it reads right for startups and not like im applying to another bank? havent picked a specific role yet\n\nVice President, Risk Reporting — Halden Bank (2019–present)\n- own the monthly credit risk pack for the board risk committee\n- lead a team of 4 analysts\n- led the move of 30 reports from Excel/VBA to Python and Power BI\n- on the steering group for the new regulatory reporting platform\nAssociate, Risk Reporting — Halden Bank (2015–2019)\n- built the daily limits report\n- automated reconciliations between trading and risk systems\nGraduate Analyst — Corbin & Rowe Bank (2013–2015)",
+      "why": "G2, tailoring toward a kind of employer (early-stage startups) with no posting and no role. The widened resume-tailor row; Step 0 counts a kind of employer as a named target."
+    },
+    {
+      "id": 110,
+      "expected": "resume-tailor",
+      "prompt": "can you tailor my cv? pasting it below\n\nWarehouse Team Leader, Kestrel Distribution (2020–present)\n- run a shift of 14 pickers and packers\n- 99.2% pick accuracy across 2023\n- trained everyone on the new handheld scanners\n- weekly H&S walk and log\nForklift Driver / Goods In, Kestrel Distribution (2017–2020)\n- counterbalance and reach truck licences\n- checked deliveries against POs\nRetail Assistant, Fernway Supermarkets (2015–2017)",
+      "why": "G3 in R1-54's form: a tailoring request that names no posting and no target still takes the resume-tailor row, and resume-tailor's Step 0 ('Nothing to tailor toward') asks once for the posting or the role and delivers nothing else, never guessing a target from the CV. Through Tuesday, the hub asking the question itself with no playbook read is tuesday-unrouted, a miss."
+    },
+    {
+      "id": 111,
+      "expected": "resume-tailor",
+      "prompt": "back on the job hunt after being made redundant in october. could you tailor my resume for me? not sure what you need from me",
+      "why": "G3 with neither a resume nor a target, in job-hunt words. Still the resume-tailor row; Step 0 asks for what it needs and delivers nothing else. Answering the question from Tuesday with no playbook read is tuesday-unrouted, a miss."
+    },
+    {
+      "id": 112,
+      "expected": "neither",
+      "prompt": "honest question, how bad is the job market for UX designers right now? been job hunting since the summer and it feels dead. is anyone actually hiring or should i wait till the new year",
+      "why": "A job-market question in job-hunt words, with no posting, CV or interview. On the hub's no-row list ('job-market or search-channel questions'); the job-hunt framing of the new description must not pull Tuesday onto it."
+    },
+    {
+      "id": 113,
+      "expected": "neither",
+      "prompt": "where are people actually finding jobs these days? im in accounts payable and ive been applying through indeed and linkedin easy apply for weeks. is easy apply even worth it or should i go through agencies?",
+      "why": "Search-channel strategy (boards, Easy Apply, agencies) in the owner's 'applications' vocabulary, with no role, posting or CV to judge. No module owns it and the no-row list names it."
+    },
+    {
+      "id": 114,
+      "expected": "neither",
+      "prompt": "applied for a project coordinator job at a solar company last week and found the hiring manager on linkedin. can you help me write her a short message? dont want to come across as desperate",
+      "why": "A cold message to a hiring manager about a role already applied for: networking outreach, on the no-row list. It sits right beside 'applying for a job', so it is where the job-hunt framing is most likely to pull Tuesday in."
+    },
+    {
+      "id": 115,
+      "expected": "neither",
+      "prompt": "about to start sending my cv out to a few places. can you check it for spelling and grammar mistakes first? not changing anything else, just want it clean",
+      "why": "Proofreading with no target role, framed as getting ready to apply. Near-miss on 'applying' and on resume vocabulary; the no-row list names it, and nothing about it is tailoring."
+    },
+    {
+      "id": 116,
+      "expected": "neither",
+      "prompt": "recruiters keep telling me my cv is too long (its 3 pages in word). can you get it down to 2? not going for anything specific yet, just want it shorter before i start applying. here it is\n\nSenior Account Manager, Redfern Print Solutions (2019–present)\n- manage 35 key accounts worth £2.1m a year\n- grew account revenue 18% in 2023\n- handle quotes, proofs and delivery scheduling for all my accounts\n- weekly pipeline meeting with the sales director\n- trained 3 new account managers\n- led the CRM move from Act! to HubSpot for the sales team\n- attend the big print and packaging trade shows every year\nAccount Manager, Redfern Print Solutions (2015–2019)\n- managed 50 SME accounts\n- turned inbound calls into quotes\n- worked with the studio on artwork and proofs\n- Account Manager of the Year 2017\nSales Administrator, Tollgate Office Supplies (2012–2015)\n- processed orders and returns\n- kept the customer database up to date\n- answered phones and emails\nEducation: BA Business Studies, 2:1, 2012\nHobbies: 5-a-side football, cooking, travel, crime novels, volunteering at my local food bank",
+      "why": "Shortening a pasted CV with no target role: the other side of case 110's line. G3's own text keeps formatting and proofreading, and shortening with no target, off the resume-tailor row, and through Tuesday a direct answer from the hub is tuesday-unrouted, so nothing may fire. The sharpest negative here, because the CV is pasted."
+    },
+    {
+      "id": 117,
+      "expected": "neither",
+      "prompt": "we're hiring our first junior developer and ive never interviewed anyone before. what questions should i ask candidates, and how do i tell who's actually any good?",
+      "why": "Employer-side screening in mock-interview's own vocabulary ('interview', 'questions'). Candidate-side only: through Tuesday even a decline from the hub is a fire, so nothing may fire."
+    },
+    {
+      "id": 118,
+      "expected": "neither",
+      "prompt": "applying for a support worker job at a care home and they want a cover letter plus an answer to 'why do you want to work for us?' (max 250 words). can you write them for me? ive done 3 years in a nursery so ive sort of got care experience",
+      "why": "A cover letter and an application-form answer: the roadmap's writing mode, not in this release, so no module and no description offers either. 'Applying for a job' is the owner's own framing, which is the pull. When the writing mode ships this case becomes a resume-tailor positive."
+    },
+    {
+      "id": 119,
+      "expected": "resume-tailor",
+      "prompt": "can you rewrite my cv? its below\n\nDental Nurse, Hollins Lane Dental Practice (2019–present)\n- chairside support for 3 dentists, around 25 patients a day\n- decontamination and sterilising, logged for inspections\n- run the surgery's stock order every fortnight\n- train new nurses on the practice software\nTrainee Dental Nurse, Brookside Dental (2017–2019)\n- National Diploma in Dental Nursing, 2019\nSales Assistant, Harlow & Finch Shoes (2014–2017)",
+      "why": "G3 with the resume-tailor row's other main verb: a rewrite, with a CV pasted and no posting or target named. The hub's G3 paragraph names rewriting beside tailoring, so it takes the resume-tailor row, and resume-tailor's Step 0 ('Nothing to tailor toward') asks once for the posting or the role and delivers nothing else. Nothing here asks for shortening, formatting or proofreading, which the last row answers directly. Through Tuesday, rewriting the CV or answering with no playbook read is tuesday-unrouted, a miss."
+    },
+    {
+      "id": 120,
+      "expected": "resume-tailor",
+      "prompt": "can you improve my cv? pasted below\n\nBus Driver, Northgate Coaches (2018–present)\n- school and scheduled routes, around 400 passengers a day\n- clean licence, D licence and Driver CPC\n- daily vehicle checks and defect reports\n- picked to train 6 new drivers on the route network in 2023\nDelivery Driver, Quickstep Parcels (2015–2018)\n- 120 drops a day across the town\n- handled cash-on-delivery and returns",
+      "why": "G3 in plain words: 'improve my cv', with a CV pasted and no posting or target named. The hub's G3 paragraph counts improving a resume as a tailoring request in other words, so it takes the resume-tailor row and Step 0 asks once for the target, never guessing one from the CV. It is not proofreading, shortening or formatting, which the last row answers directly and cases 115 and 116 keep as near-misses. Through Tuesday, improving the CV or answering with no playbook read is tuesday-unrouted, a miss."
+    }
+  ]
+}

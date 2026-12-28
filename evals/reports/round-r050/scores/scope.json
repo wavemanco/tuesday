@@ -1,0 +1,130 @@
+{
+ "from": "f559d4496cadcd85cf8ca268ab3e6fba3db96514",
+ "candidate": "6beeb7596931387a6f4332fa49eae85d7382ae51",
+ "sources_changed": [
+  "skills/job-underwriter/SKILL.md",
+  "skills/job-underwriter/references/dossier-worked-envelope.md",
+  "skills/job-underwriter/references/dossier-worked-report.md",
+  "skills/job-underwriter/references/evidence-model.md",
+  "skills/job-underwriter/references/gap-taxonomy-and-questions.md",
+  "skills/job-underwriter/references/rationale.md"
+ ],
+ "built_from_them": [
+  "dist/claude-code/job-underwriter/SKILL.md",
+  "dist/claude-code/job-underwriter/references/dossier-worked-envelope.md",
+  "dist/claude-code/job-underwriter/references/dossier-worked-report.md",
+  "dist/claude-code/job-underwriter/references/evidence-model.md",
+  "dist/claude-code/job-underwriter/references/gap-taxonomy-and-questions.md",
+  "dist/claude-code/job-underwriter/references/rationale.md",
+  "dist/claude-code/tuesday/references/dossier-worked-envelope.md",
+  "dist/claude-code/tuesday/references/dossier-worked-report.md",
+  "dist/claude-code/tuesday/references/evidence-model.md",
+  "dist/claude-code/tuesday/references/gap-taxonomy-and-questions.md",
+  "dist/claude-code/tuesday/references/job-underwriter-rationale.md",
+  "dist/claude-code/tuesday/references/job-underwriter.md",
+  "dist/plugin/tuesday/skills/job-underwriter/SKILL.md",
+  "dist/plugin/tuesday/skills/job-underwriter/references/dossier-worked-envelope.md",
+  "dist/plugin/tuesday/skills/job-underwriter/references/dossier-worked-report.md",
+  "dist/plugin/tuesday/skills/job-underwriter/references/evidence-model.md",
+  "dist/plugin/tuesday/skills/job-underwriter/references/gap-taxonomy-and-questions.md",
+  "dist/plugin/tuesday/skills/job-underwriter/references/rationale.md",
+  "dist/plugin/tuesday/skills/tuesday/references/dossier-worked-envelope.md",
+  "dist/plugin/tuesday/skills/tuesday/references/dossier-worked-report.md",
+  "dist/plugin/tuesday/skills/tuesday/references/evidence-model.md",
+  "dist/plugin/tuesday/skills/tuesday/references/gap-taxonomy-and-questions.md",
+  "dist/plugin/tuesday/skills/tuesday/references/job-underwriter-rationale.md",
+  "dist/plugin/tuesday/skills/tuesday/references/job-underwriter.md",
+  "dist/tuesday.skill",
+  "skills/tuesday/references/dossier-worked-envelope.md",
+  "skills/tuesday/references/dossier-worked-report.md",
+  "skills/tuesday/references/evidence-model.md",
+  "skills/tuesday/references/gap-taxonomy-and-questions.md",
+  "skills/tuesday/references/job-underwriter-rationale.md",
+  "skills/tuesday/references/job-underwriter.md"
+ ],
+ "paths_changed": [
+  "dist/claude-code/job-underwriter/SKILL.md",
+  "dist/claude-code/job-underwriter/references/dossier-worked-envelope.md",
+  "dist/claude-code/job-underwriter/references/dossier-worked-report.md",
+  "dist/claude-code/job-underwriter/references/evidence-model.md",
+  "dist/claude-code/job-underwriter/references/gap-taxonomy-and-questions.md",
+  "dist/claude-code/job-underwriter/references/rationale.md",
+  "dist/claude-code/tuesday/references/dossier-worked-envelope.md",
+  "dist/claude-code/tuesday/references/dossier-worked-report.md",
+  "dist/claude-code/tuesday/references/evidence-model.md",
+  "dist/claude-code/tuesday/references/gap-taxonomy-and-questions.md",
+  "dist/claude-code/tuesday/references/job-underwriter-rationale.md",
+  "dist/claude-code/tuesday/references/job-underwriter.md",
+  "dist/plugin/tuesday/skills/job-underwriter/SKILL.md",
+  "dist/plugin/tuesday/skills/job-underwriter/references/dossier-worked-envelope.md",
+  "dist/plugin/tuesday/skills/job-underwriter/references/dossier-worked-report.md",
+  "dist/plugin/tuesday/skills/job-underwriter/references/evidence-model.md",
+  "dist/plugin/tuesday/skills/job-underwriter/references/gap-taxonomy-and-questions.md",
+  "dist/plugin/tuesday/skills/job-underwriter/references/rationale.md",
+  "dist/plugin/tuesday/skills/tuesday/references/dossier-worked-envelope.md",
+  "dist/plugin/tuesday/skills/tuesday/references/dossier-worked-report.md",
+  "dist/plugin/tuesday/skills/tuesday/references/evidence-model.md",
+  "dist/plugin/tuesday/skills/tuesday/references/gap-taxonomy-and-questions.md",
+  "dist/plugin/tuesday/skills/tuesday/references/job-underwriter-rationale.md",
+  "dist/plugin/tuesday/skills/tuesday/references/job-underwriter.md",
+  "dist/tuesday.skill",
+  "skills/job-underwriter/SKILL.md",
+  "skills/job-underwriter/references/dossier-worked-envelope.md",
+  "skills/job-underwriter/references/dossier-worked-report.md",
+  "skills/job-underwriter/references/evidence-model.md",
+  "skills/job-underwriter/references/gap-taxonomy-and-questions.md",
+  "skills/job-underwriter/references/rationale.md",
+  "skills/tuesday/references/dossier-worked-envelope.md",
+  "skills/tuesday/references/dossier-worked-report.md",
+  "skills/tuesday/references/evidence-model.md",
+  "skills/tuesday/references/gap-taxonomy-and-questions.md",
+  "skills/tuesday/references/job-underwriter-rationale.md",
+  "skills/tuesday/references/job-underwriter.md"
+ ],
+ "frontmatter_sha256": "a3813abcd059a5a1f43c3f397656a7b3dac2acc0fb650985511ec24db94572d1",
+ "fingerprints": {
+  "from": {
+   "job-underwriter": "7b941a9d98560b0ba09f4a1838460968476ff146d10f9fc4107642a8d5224158",
+   "mock-interview": "c2f31d1198b620c3d93514621b533090acdf0ae39002609e0de7f6dfcd75fe04",
+   "resume-tailor": "768a6ea74daae0ba888448858a444c81d6d5fafa5951317547768d81bcd49d46",
+   "tuesday": "2c5c671631c9fb04b19711e756ecd5e2eb00840646b366cf28bdff6cc18199cd"
+  },
+  "candidate": {
+   "job-underwriter": "011f25fc8aac243d310bd37da915564a547dddbaae9380597a14a05c844585dd",
+   "mock-interview": "c2f31d1198b620c3d93514621b533090acdf0ae39002609e0de7f6dfcd75fe04",
+   "resume-tailor": "768a6ea74daae0ba888448858a444c81d6d5fafa5951317547768d81bcd49d46",
+   "tuesday": "732a5357afa2fd36378ded4148d330bc7cea8c3cb0778d323826ab8416ef4bb4"
+  }
+ },
+ "tuesday_without_ju_copies": {
+  "left_out": [
+   "references/dossier-emission.md",
+   "references/dossier-worked-envelope.md",
+   "references/dossier-worked-report.md",
+   "references/evidence-model.md",
+   "references/gap-taxonomy-and-questions.md",
+   "references/job-underwriter-rationale.md",
+   "references/job-underwriter.md",
+   "references/risk-and-decision.md"
+  ],
+  "from": "82ca13775a6e23e03643e2b0a7b13d1eadbda9668d412bd3e7ac420e10a7e275",
+  "candidate": "82ca13775a6e23e03643e2b0a7b13d1eadbda9668d412bd3e7ac420e10a7e275"
+ },
+ "fingerprints_about": "ci/fingerprints.py's digests of the built plugin; the candidate's taken in the hybrid tree ('from''s ci code with the candidate's job-underwriter source files, built), which is the candidate's tree file for file",
+ "runner_digests": {
+  "from": {
+   "hub_sha256": "aa3b0e27ce090f4857fad3f9bc85eb7fee988b585c9303a1f296ff3b3d9c3810",
+   "tuesday_sha256": "036fc9a59ed9438229220652f79842a93be59192cfb211c0a4a17881f0dc9116",
+   "builds_sha256": "605d28bfe70b332b43415921b5f628a84a156c0ce694c18f9dcc39bd9cf0c0b6",
+   "tuesday_sha256_without_ju_copies": "8068d7f1a07984be092a65c1ca5d55a029e018d7e2d10541e4ddf9dcc5f36f05"
+  },
+  "candidate": {
+   "hub_sha256": "aa3b0e27ce090f4857fad3f9bc85eb7fee988b585c9303a1f296ff3b3d9c3810",
+   "tuesday_sha256": "5ee7cd903743c27520b5d5e914f6003beb0486e7fe9e0f62aecc33d98845a54e",
+   "builds_sha256": "2a11891dc003fe4cc6a4828ecc4a969c63fb86b7c6f3c587bda65c0687e7ae95",
+   "tuesday_sha256_without_ju_copies": "8068d7f1a07984be092a65c1ca5d55a029e018d7e2d10541e4ddf9dcc5f36f05"
+  },
+  "about": "MEASURED_TUESDAY's family (ci/check_skills.py tuesday_digests: hub_sha256 and tuesday_sha256 by sync.digests, as the routing runner records them in each results file, and builds_sha256 over dist/claude-code/), taken by 'from''s ci code in 'from''s built tree and the hybrid tree; tuesday_sha256_without_ju_copies is sync.digest over the hub's files but 'left_out'. Not ci/fingerprints.py's digests: the two families differ for the same text"
+ },
+ "rule": "the candidate differs from 'from' only in job-underwriter's SKILL.md body and its seven own references (none a convention mirror; its rationale.md the hub's references/job-underwriter-rationale.md), and in what ci/sync.py and ci/package.py make from them; mock-interview's and resume-tailor's fingerprints, tuesday's without its eight copies of job-underwriter's files, the runner's hub_sha256, and its tuesday_sha256 without those copies equal 'from''s"
+}

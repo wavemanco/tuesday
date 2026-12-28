@@ -12,18 +12,18 @@ bump, and v0 has not earned one.
 
 | Section | What it gives this skill |
 |---|---|
-| `role_profile` | Satisfies the JD gate outright — title, responsibilities, requirements already separated by priority, hard gates, unknowns. With one in hand, the JD is not asked for and drops to an upgrade-menu line |
-| `evidence_map` | The strongest input available. Rows already carry the claim, its source quote, `verified`, `confidence` and `gap_type` — so a ledger row's trace cell can quote an evidence row instead of re-deriving it from the resume |
-| `application_plan.resume_edits_pending_approval` | Edits the underwriter already drafted and the candidate has not yet approved. **Consume these; do not re-derive them** |
+| `role_profile` | Satisfies the JD tier outright — title, responsibilities, requirements already separated by priority, hard gates, unknowns. With one in hand, the JD is not asked for and drops to an upgrade-menu line |
+| `evidence_map` | The strongest input available. Rows already carry the claim, its source quote, `verified`, `confidence` and `gap_type` — so a ledger row's trace cell can quote a row's evidence, its `quote_or_summary` verbatim, instead of re-deriving it from the resume — never the row's `candidate_claim` or `reasoning`, which are the underwriter's wording, and never an entry whose `source_type` is `inference`, which is the underwriter's reading, or `memory_lead`, which is a lead (`references/edit-ledger.md`) that the underwriter lists under `prohibited_claims` until the candidate confirms it, and gets no row while the dossier lists it there |
+| `application_plan.resume_edits_pending_approval` | Edits the underwriter already drafted, each in the wording the candidate last left it; one whose `note` says they approved it as worded still lands `pending your approval` here, like every row. **Consume these; do not re-derive them** |
 | `evidence_state.rejected_inferences` | Inferences the candidate has already corrected. These go straight into the prohibited-claims list, unaltered |
-| `candidate_constraints` | Only material where a proposed line would misrepresent availability, location, or authorization |
+| `candidate_constraints` | Only material where a proposed line would misrepresent availability, location, or authorization. A sensitive fact among them enters no row and neither copy of the resume unless the candidate asks for it there |
 | `decision` | Read it, act on none of it. Whether to apply is not this skill's question — but a `no_go` is worth one sentence, because tailoring a resume for a role the underwriter rejected is worth flagging before the work, not after |
 
 ## Five rules for consumption
 
 - **An inherited edit is still audited.** A row arriving from `resume_edits_pending_approval` goes through the reframing audit exactly like a locally-derived one. The underwriter's audit ran against its own evidence map at its own moment; the resume may have changed, and a row that traced then may not trace now.
 - **Never re-derive what the dossier already settled.** If `evidence_map` marks a requirement `adjacent` with a `transferability` gap, the coverage map inherits that judgment rather than forming a fresh opinion. Two skills disagreeing about the same evidence in the same conversation is the failure the dossier exists to prevent.
-- **`rejected_inferences` are absolute.** Not a caution, not a preference. A claim the candidate has already rejected does not re-enter through a different phrasing, and the prohibited-claims list carries it with its original reason.
+- **`rejected_inferences` are absolute.** Not a caution, not a preference. A claim the candidate has already rejected does not re-enter through a different phrasing, is never proposed as a lead's row, and the prohibited-claims list carries it with its original reason.
 - **Confidence transfers; it does not upgrade.** A `medium` row in the evidence map is a `medium` row here. Tailoring does not verify anything, so nothing gets stronger by being written into a resume — if anything, a claim about to be published deserves the more conservative reading.
 - **A stale dossier is worse than none, and says so.** Where the dossier's `role_profile` names a different role than the JD in front of you, or the resume has clearly changed since, say which parts you are using and which you are ignoring. Silently blending two versions of a candidate's history is how a resume acquires a line neither source supports.
 

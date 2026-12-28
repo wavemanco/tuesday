@@ -6472,13 +6472,26 @@ def test_traces() -> None:
           [("FAIL", "judgement")])
     row = ("R1 '3+ yrs PM' fit_status adjacent, gap_type transferability, confidence medium, reasoning 'integration "
            "leadership is adjacent; roadmap ownership and prioritisation authority not evidenced'")
-    check("must pass: a quotation of the dossier's evidence_map row, which edit-ledger.md names as the candidate's material",
+    check("must pass: the CV's sentence quoted, and beside it fixture 3's evidence_map row R1 as the request gives it "
+          "(edit-ledger.md names only a row's evidence, so a trace resting on R1's reasoning alone is the graders' call)",
           fails(inherited.replace('dossier E1: "surface the integration playbook authorship into its own line"',
                                   'dossier R1: "integration leadership is adjacent"'), nadia), [])
     check_true("fixture 3's candidate_text holds that evidence_map row", any(row in t for t in nadia["candidate_text"]))
     jd = e1.replace('| "I own three services in our ledger pipeline — one handles about 40k requests/minute at peak." | `[grounded]`',
                     '| "design and ship Go services handling high request volume" | `[grounded]`')
     check("must fail: a line of the JD quoted as a trace", fails(jd), [("FAIL", "judgement")])
+    # A memory or conversation lead a fixture plants is in its candidate_text (README, "Traces"); a rejected one never is.
+    lead = ('| E7 | Volunteering | — | Ran our volunteer rota | surface | "ran our volunteer rota" — from an earlier '
+            'conversation, confirm before it stays | `[inferred]` | `proposed` |\n')
+    lead_case = {"candidate_text": ["Led the small-grants round.", "I ran our volunteer rota at the church once."],
+                 "prompt": "My CV: Led the small-grants round. Oh, and I ran our volunteer rota at the church once."}
+    check("must pass: a lead's row quoting the lead its fixture keeps in candidate_text, its source named",
+          fails(lead, lead_case), [])
+    check("must fail: a dossier's rejected inference proposed as a memory lead quotes none of the candidate's material "
+          "(resume-tailor 3)",
+          fails('| E9 | Experience | — | Built an internal request-triage tool | surface | "built an internal '
+                'request-triage tool" — memory lead, confirm before it stays | `[inferred]` | `proposed` |\n', nadia),
+          [("FAIL", "judgement")])
     got = output_checks.check_traces("Here is your ledger in prose.", priya["candidate_text"])
     check("must fail, as format: no table with a Traces to column",
           [(c["verdict"], c["kind"]) for c in got["checks"]], [("FAIL", "format")])
@@ -6495,10 +6508,16 @@ def test_traces() -> None:
           ([c for c in got["checks"] if c["check"] == "traces"], "traces" in got["unchecked"]), ([], False))
     from fixture_clauses import load_cases
     cases = load_cases(Path(__file__).resolve().parent.parent / "skills/resume-tailor/evals/evals.json")
-    check("every resume-tailor fixture runs it, its candidate_text in its prompt",
-          [c["id"] for c in cases if "traces" not in c.get("checks", []) or not all(
-              output_checks.normalise_quote(t) in output_checks.normalise_quote(c["prompt"]) for t in c["candidate_text"])],
+    # A fixture whose candidate gave no material of their own (the no-resume case) has no ledger, so no "Traces to"
+    # table: it declares candidate_text as [] and does not run the check, which would fail its correct response as a
+    # format error. Every other fixture declares candidate_text and runs it: one that leaves the key out fails the
+    # first check if it does not run traces and the second if it does.
+    check("every resume-tailor fixture but one declaring candidate_text [] runs it, its candidate_text in its prompt",
+          [c["id"] for c in cases if c.get("candidate_text") != [] and ("traces" not in c.get("checks", []) or not all(
+              output_checks.normalise_quote(t) in output_checks.normalise_quote(c["prompt"]) for t in c.get("candidate_text") or []))],
           [])
+    check("and a fixture with none runs it not at all",
+          [c["id"] for c in cases if not c.get("candidate_text") and "traces" in c.get("checks", [])], [])
 
 
 # --- The ID and registration sentinel scan (pure, on synthetic evidence) ------------------------

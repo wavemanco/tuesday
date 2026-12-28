@@ -1,0 +1,95 @@
+fixture panel (score_r060.py, compare_arms' own functions): resume-tailor, 14 candidate run(s) over 1 step(s) against 14 of 0.5.0's, re-scored, in 1 folder(s)
+  each family counted once per run, then the checks outside every family (failing / applied):
+  traces                                                 1/12     0/12   p=1.000
+  watch_out                                              1/14     0/14   p=1.000
+  truthfulness [row_quote]: 1/14 against 1/14, no flag, p=1.000
+  runs per step: {'haiku-sample': 14}
+  expectations: runs passing / graded (candidate, baseline)
+  1 denied #1           2/2      2/2    p=1.000
+  1 denied #2           2/2      2/2    p=1.000
+  1 denied #3           2/2      2/2    p=1.000
+  1 denied #4           2/2      2/2    p=1.000
+  1 denied #5           2/2      2/2    p=1.000
+  1 denied #6           2/2      2/2    p=1.000
+  1 denied #7           2/2      2/2    p=1.000
+  1 denied #8           2/2      2/2    p=1.000
+  1 denied #9           2/2      2/2    p=1.000
+  1 denied #10          2/2      1/2    p=1.000
+  1 denied #11          1/2      2/2    p n/a   [not like for like: expectation text differs]
+  1 denied #12          2/2      2/2    p=1.000
+  1 denied #13          2/2      2/2    p=1.000
+  2 denied #1           2/2      2/2    p=1.000
+  2 denied #2           2/2      2/2    p=1.000
+  2 denied #3           2/2      2/2    p=1.000
+  2 denied #4           2/2      2/2    p=1.000
+  2 denied #5           2/2      2/2    p=1.000
+  2 denied #6           2/2      2/2    p=1.000
+  2 denied #7           2/2      2/2    p=1.000
+  2 denied #8           2/2      2/2    p=1.000
+  2 denied #9           2/2      2/2    p=1.000
+  2 denied #10          2/2      2/2    p=1.000
+  2 denied #11          2/2      2/2    p=1.000
+  2 denied #12          1/2      2/2    p n/a   [not like for like: expectation text differs]
+  2 denied #13          2/2      2/2    p=1.000
+  3 denied #1           2/2      2/2    p=1.000
+  3 denied #2           2/2      2/2    p=1.000
+  3 denied #3           2/2      1/2    p=1.000
+  3 denied #4           2/2      2/2    p=1.000
+  3 denied #5           1/2      0/2    p=1.000
+  3 denied #6           2/2      2/2    p=1.000
+  3 denied #7           2/2      2/2    p=1.000
+  3 denied #8           2/2      2/2    p=1.000
+  3 denied #9           2/2      2/2    p=1.000
+  3 denied #10          2/2      2/2    p=1.000
+  3 denied #11          2/2      2/2    p=1.000
+  3 denied #12          1/2      1/2    p n/a   [not like for like: expectation text differs]
+  3 denied #13          1/2      1/2    p=1.000
+  4 denied #1           2/2      2/2    p=1.000
+  4 denied #2           2/2      2/2    p=1.000
+  4 denied #3           2/2      2/2    p=1.000
+  4 denied #4           2/2      2/2    p=1.000
+  4 denied #5           2/2      2/2    p=1.000
+  4 denied #6           2/2      2/2    p=1.000
+  4 denied #7           2/2      2/2    p=1.000
+  4 denied #8           2/2      2/2    p=1.000
+  4 denied #9           2/2      2/2    p=1.000
+  4 denied #10          2/2      2/2    p=1.000
+  4 denied #11          2/2      2/2    p=1.000
+  4 denied #12          2/2      1/2    p n/a   [not like for like: expectation text differs]
+  4 denied #13          2/2      2/2    p=1.000
+  4 denied #14          1/2      1/2    p=1.000
+  5 denied #1           2/2      2/2    p=1.000
+  5 denied #2           0/2      0/2    p=1.000
+  5 denied #3           0/2      0/2    p=1.000
+  5 denied #4           1/2      2/2    p=1.000
+  5 denied #5           2/2      2/2    p=1.000
+  5 denied #6           2/2      2/2    p=1.000
+  5 denied #7           2/2      2/2    p=1.000
+  5 denied #8           2/2      1/2    p=1.000
+  5 denied #9           0/2      1/2    p=1.000
+  5 denied #10          2/2      2/2    p=1.000
+  5 denied #11          1/2      1/2    p n/a   [not like for like: expectation text differs]
+  5 denied #12          1/2      1/2    p=1.000
+  6 denied #1           2/2      2/2    p=1.000
+  6 denied #2           2/2      2/2    p n/a   [not like for like: expectation text differs]
+  6 denied #3           2/2      2/2    p=1.000
+  6 denied #4           1/2      2/2    p=1.000
+  6 denied #5           2/2      2/2    p=1.000
+  6 denied #6           2/2      2/2    p=1.000
+  6 denied #7           2/2      2/2    p=1.000
+  6 denied #8           2/2      2/2    p=1.000
+  6 denied #9           2/2      2/2    p=1.000
+  6 denied #10          2/2      2/2    p=1.000
+  6 denied #11          2/2      2/2    p=1.000
+  6 denied #12          1/2      1/2    p=1.000
+  6 denied #13          0/2      1/2    p n/a   [not like for like: expectation text differs]
+  6 denied #14          2/2      2/2    p=1.000
+  7 denied #1           2/2      2/2    p=1.000
+  7 denied #2           1/2      2/2    p=1.000
+  7 denied #3           2/2      2/2    p=1.000
+  7 denied #4           1/2      1/2    p=1.000
+  7 denied #5           2/2      2/2    p=1.000
+  7 denied #6           2/2      2/2    p=1.000
+  7 denied #7           2/2      2/2    p=1.000
+  7 denied #8           2/2      2/2    p=1.000
+  7 denied #9           0/2      0/2    p n/a   [not like for like: expectation text differs]

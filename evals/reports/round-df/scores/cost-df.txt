@@ -1,0 +1,20 @@
+sonnet/alone/part-7      mock-interview transcripts  sessions $   64.48  graders $  7.05  streams   60 (0 without a result event)  grade files  120
+sonnet/alone/part-8      job-underwriter 1-11        sessions $   32.45  graders $  9.21  streams   70 (0 without a result event)  grade files  140
+sonnet/alone/part-9      mock-interview 1-16         sessions $   84.03  graders $ 14.96  streams   90 (0 without a result event)  grade files  180
+sonnet/alone/part-10     resume-tailor 1-7           sessions $   10.67  graders $  2.83  streams   35 (0 without a result event)  grade files   70
+sonnet/tuesday/part-7    mock-interview transcripts  sessions $   61.52  graders $  6.92  streams   60 (0 without a result event)  grade files  120
+sonnet/tuesday/part-8    job-underwriter 1-11        sessions $   36.56  graders $  8.89  streams   70 (0 without a result event)  grade files  140
+sonnet/tuesday/part-9    mock-interview 1-16         sessions $   85.44  graders $ 14.90  streams   90 (0 without a result event)  grade files  180
+sonnet/tuesday/part-10   resume-tailor 1-7           sessions $   13.19  graders $  2.74  streams   35 (0 without a result event)  grade files   70
+sonnet part-7, both installs             sessions $  126.00  graders $ 13.98  total $  139.98
+sonnet part-8, both installs             sessions $   69.01  graders $ 18.10  total $   87.11
+sonnet part-9, both installs             sessions $  169.48  graders $ 29.86  total $  199.33
+sonnet part-10, both installs            sessions $   23.86  graders $  5.57  total $   29.43
+sonnet                                   sessions $  388.35  graders $ 67.49  total $  455.84
+the round                                sessions $  388.35  graders $ 67.49  total $  455.84
+
+Added for the report (from the records: each grade file's model usage, each smoke session's result event):
+control, baselines (0.4.0's runs regraded, no new session)  Sonnet's runs graders $ 28.19 (600 grade files)  Opus's runs graders $ 26.31 (578 grade files)  total $   54.50
+control, Sonnet's candidate runs (regraded, no new session)                                   graders $ 28.55 (600 grade files)  total $   28.55
+smoke, before the freeze (Sonnet alone, 5 runs)              sessions $    2.45  graders $  1.11 (10 grade files and 6 control grades)  total $    3.56
+the round, every part                                                                                                            total $  542.45

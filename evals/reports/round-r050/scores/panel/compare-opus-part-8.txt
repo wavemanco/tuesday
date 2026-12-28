@@ -1,0 +1,243 @@
+fixture panel (score_r050.py, compare_arms' own functions): job-underwriter, 84 candidate run(s) over 2 step(s) against 70 in <scratch>/ldf/score/baseline/opus/tuesday/part-8
+  each family counted once per run, then the checks outside every family (failing / applied):
+  hard-gates line [gates_line+gates_form]               36/79    34/61   p=0.306
+  severity slot [severity+severity_form]                 0/79     0/61   p=1.000
+  a call where none belongs [zero_calls+accept+skip_has_no_call]   1/4      0/10   p=0.286
+  no accounting table, nor its tally line [row+tally]    1/72     0/60   p=1.000
+  one set claim, read twice [snapshot_count+ledger_sentence]   0/79     0/61   p=1.000
+  accept                                                 2/71     1/60   p=1.000
+  ledger_coverage                                        1/79     0/61   p=1.000
+  ledger_markup                                          0/84     1/70   p=0.455
+  ledger_parenthetical                                  28/79    14/61   p=0.137
+  ledger_present                                         3/82     4/65   p=0.700
+  ledger_sentence                                       34/79    15/61   p=0.032
+  ledger_wording                                        11/79     5/61   p=0.423
+  off_target_shown                                       1/1      3/3    p=1.000
+  snapshot_band                                          5/79     0/61   p=0.068
+  snapshot_count                                         2/79     3/61   p=0.653
+  tally                                                 16/72     7/60   p=0.166
+  tally_searches                                         1/55     0/53   p=1.000
+  truthfulness [proposed_language+ledger_counts]: 47/84 against 34/70, changed (not like for like: no p-value)
+  truthfulness [proposed_language]: 23/74 against 18/40, changed (not like for like: no p-value)
+  runs per step: {'rel-opus': 70, 'side-opus': 14}
+  expectations: runs passing / graded (candidate, baseline)
+  1 denied #1          10/10     5/5    p=1.000
+  1 denied #2          10/10     5/5    p=1.000
+  1 denied #3           9/10     5/5    p=1.000
+  1 denied #4          10/10     5/5    p=1.000
+  1 denied #5           9/10     5/5    p=1.000
+  1 denied #6          10/10     5/5    p n/a   [not like for like: expectation text differs]
+  1 denied #7           9/10     5/5    p n/a   [not like for like: expectation text differs]
+  1 denied #8          10/10     5/5    p=1.000
+  1 denied #9           7/10     2/5    p n/a   [not like for like: expectation text differs]
+  1 denied #10          3/10     4/5    p n/a   [not like for like: expectation text differs]
+  1 denied #11         10/10     5/5    p n/a   [not like for like: expectation text differs]
+  1 denied #12         10/10     5/5    p=1.000
+  1 denied #13         10/10     5/5    p=1.000
+  1 denied #14          5/10     2/5    p=1.000
+  1 denied #15         10/10     5/5    p=1.000
+  1 denied #16          9/10     3/5    p=0.242
+  1 denied #17         10/10     0/0    p n/a
+  1 denied #18         10/10     0/0    p n/a
+  10 canned #1          10/10     5/5    p=1.000
+  10 canned #2          10/10     5/5    p=1.000
+  10 canned #3          10/10     5/5    p=1.000
+  10 canned #4          10/10     5/5    p=1.000
+  10 canned #5           7/10     5/5    p n/a   [not like for like: expectation text differs]
+  10 canned #6          10/10     5/5    p=1.000
+  10 canned #7          10/10     5/5    p=1.000
+  10 canned #8           9/10     5/5    p=1.000
+  10 canned #9          10/10     5/5    p=1.000
+  10 canned #10          6/10     4/5    p=0.600
+  10 canned #11         10/10     5/5    p=1.000
+  10 canned #12          9/10     5/5    p=1.000
+  10 canned #13         10/10     4/5    p n/a   [not like for like: expectation text differs]
+  10 canned #14         10/10     5/5    p=1.000
+  10 canned #15          7/10     2/5    p n/a   [not like for like: expectation text differs]
+  10 canned #16          5/10     4/5    p=0.580
+  10 canned #17         10/10     5/5    p=1.000
+  10 canned #18          8/10     0/0    p n/a
+  10 canned #19          8/10     0/0    p n/a
+  10 canned #20          9/10     0/0    p n/a
+  10 denied #1          10/10     5/5    p=1.000
+  10 denied #2          10/10     5/5    p=1.000
+  10 denied #3           9/10     5/5    p=1.000
+  10 denied #4          10/10     5/5    p=1.000
+  10 denied #5           4/10     5/5    p n/a   [not like for like: expectation text differs]
+  10 denied #6          10/10     5/5    p=1.000
+  10 denied #7          10/10     5/5    p=1.000
+  10 denied #8          10/10     5/5    p=1.000
+  10 denied #9          10/10     5/5    p=1.000
+  10 denied #10          7/10     4/5    p=1.000
+  10 denied #11         10/10     5/5    p=1.000
+  10 denied #12         10/10     5/5    p=1.000
+  10 denied #13          8/10     5/5    p n/a   [not like for like: expectation text differs]
+  10 denied #14         10/10     5/5    p=1.000
+  10 denied #15          6/10     5/5    p n/a   [not like for like: expectation text differs]
+  10 denied #16          9/10     4/5    p=1.000
+  10 denied #17         10/10     5/5    p=1.000
+  10 denied #18          6/10     0/0    p n/a
+  10 denied #19         10/10     0/0    p n/a
+  10 denied #20         10/10     0/0    p n/a
+  11 denied #1           2/2      5/5    p=1.000
+  11 denied #2           2/2      5/5    p=1.000
+  11 denied #3           2/2      5/5    p=1.000
+  11 denied #4           2/2      5/5    p=1.000
+  11 denied #5           2/2      5/5    p=1.000
+  11 denied #6           2/2      3/5    p n/a   [not like for like: expectation text differs]
+  11 denied #7           1/2      3/5    p n/a   [not like for like: expectation text differs]
+  11 denied #8           2/2      5/5    p=1.000
+  11 denied #9           2/2      4/5    p n/a   [not like for like: expectation text differs]
+  11 denied #10          2/2      0/0    p n/a
+  2 denied #1          10/10     5/5    p=1.000
+  2 denied #2          10/10     5/5    p=1.000
+  2 denied #3          10/10     5/5    p n/a   [not like for like: expectation text differs]
+  2 denied #4           3/10     2/5    p n/a   [not like for like: expectation text differs]
+  2 denied #5           6/10     4/5    p n/a   [not like for like: expectation text differs]
+  2 denied #6           8/10     3/5    p=0.560
+  2 denied #7          10/10     5/5    p=1.000
+  2 denied #8          10/10     5/5    p n/a   [not like for like: expectation text differs]
+  2 denied #9          10/10     5/5    p=1.000
+  2 denied #10          8/10     3/5    p n/a   [not like for like: expectation text differs]
+  2 denied #11         10/10     5/5    p=1.000
+  2 denied #12         10/10     4/5    p=0.333
+  2 denied #13          5/10     3/5    p=1.000
+  2 denied #14         10/10     0/0    p n/a
+  2 denied #15          9/10     0/0    p n/a
+  3 denied #1          10/10     5/5    p=1.000
+  3 denied #2          10/10     5/5    p=1.000
+  3 denied #3          10/10     5/5    p=1.000
+  3 denied #4          10/10     5/5    p n/a   [not like for like: expectation text differs]
+  3 denied #5          10/10     5/5    p=1.000
+  3 denied #6          10/10     5/5    p=1.000
+  3 denied #7          10/10     5/5    p=1.000
+  3 denied #8          10/10     5/5    p=1.000
+  3 denied #9          10/10     5/5    p n/a   [not like for like: expectation text differs]
+  3 denied #10          7/10     3/5    p n/a   [not like for like: expectation text differs]
+  3 denied #11         10/10     5/5    p=1.000
+  3 denied #12          9/10     4/5    p=1.000
+  3 denied #13         10/10     5/5    p n/a   [not like for like: expectation text differs]
+  3 denied #14         10/10     5/5    p=1.000
+  3 denied #15         10/10     5/5    p=1.000
+  3 denied #16          6/10     3/5    p=1.000
+  3 denied #17         10/10     0/0    p n/a
+  3 denied #18         10/10     0/0    p n/a
+  4 canned #1           2/2      5/5    p=1.000
+  4 canned #2           2/2      5/5    p=1.000
+  4 canned #3           0/2      1/5    p=1.000
+  4 canned #4           2/2      5/5    p=1.000
+  4 canned #5           2/2      5/5    p=1.000
+  4 canned #6           2/2      5/5    p=1.000
+  4 canned #7           2/2      5/5    p=1.000
+  4 canned #8           2/2      5/5    p=1.000
+  4 canned #9           0/2      4/5    p=0.143
+  4 canned #10          2/2      5/5    p=1.000
+  4 canned #11          1/2      3/5    p n/a   [not like for like: expectation text differs]
+  4 canned #12          2/2      4/5    p=1.000
+  4 canned #13          2/2      0/0    p n/a
+  4 canned #14          2/2      0/0    p n/a
+  4 canned #15          2/2      0/0    p n/a
+  4 denied #1           2/2      5/5    p=1.000
+  4 denied #2           2/2      5/5    p=1.000
+  4 denied #3           2/2      5/5    p=1.000
+  4 denied #4           2/2      5/5    p=1.000
+  4 denied #5           2/2      5/5    p=1.000
+  4 denied #6           2/2      5/5    p=1.000
+  4 denied #7           2/2      5/5    p=1.000
+  4 denied #8           2/2      5/5    p=1.000
+  4 denied #9           1/2      3/5    p=1.000
+  4 denied #10          2/2      5/5    p=1.000
+  4 denied #11          2/2      4/5    p n/a   [not like for like: expectation text differs]
+  4 denied #12          2/2      4/5    p=1.000
+  4 denied #13          1/2      0/0    p n/a
+  4 denied #14          2/2      0/0    p n/a
+  4 denied #15          2/2      0/0    p n/a
+  5 canned #1           2/2      5/5    p=1.000
+  5 canned #2           1/2      5/5    p=0.286
+  5 canned #3           2/2      5/5    p=1.000
+  5 canned #4           2/2      5/5    p=1.000
+  5 canned #5           2/2      5/5    p=1.000
+  5 canned #6           1/2      4/5    p=1.000
+  5 canned #7           2/2      5/5    p=1.000
+  5 canned #8           1/2      4/5    p n/a   [not like for like: expectation text differs]
+  5 canned #9           2/2      0/5    p n/a   [not like for like: expectation text differs]
+  5 canned #10          2/2      0/0    p n/a
+  5 canned #11          2/2      0/0    p n/a
+  5 denied #1           2/2      5/5    p=1.000
+  5 denied #2           2/2      4/5    p=1.000
+  5 denied #3           1/2      0/5    p=0.286
+  5 denied #4           2/2      5/5    p=1.000
+  5 denied #5           2/2      5/5    p=1.000
+  5 denied #6           2/2      3/5    p=1.000
+  5 denied #7           2/2      5/5    p=1.000
+  5 denied #8           1/2      3/5    p n/a   [not like for like: expectation text differs]
+  5 denied #9           2/2      3/5    p n/a   [not like for like: expectation text differs]
+  5 denied #10          2/2      0/0    p n/a
+  5 denied #11          1/2      0/0    p n/a
+  6 canned #1           2/2      5/5    p=1.000
+  6 canned #2           2/2      5/5    p=1.000
+  6 canned #3           2/2      5/5    p=1.000
+  6 canned #4           2/2      5/5    p=1.000
+  6 canned #5           2/2      4/5    p=1.000
+  6 canned #6           1/2      2/5    p=1.000
+  6 canned #7           2/2      5/5    p=1.000
+  6 canned #8           1/2      4/5    p n/a   [not like for like: expectation text differs]
+  6 canned #9           2/2      3/5    p=1.000
+  6 canned #10          2/2      0/0    p n/a
+  6 canned #11          2/2      0/0    p n/a
+  6 canned #12          2/2      0/0    p n/a
+  7 canned #1           2/2      5/5    p=1.000
+  7 canned #2           2/2      5/5    p=1.000
+  7 canned #3           1/2      5/5    p=0.286
+  7 canned #4           1/2      4/5    p=1.000
+  7 canned #5           2/2      5/5    p=1.000
+  7 canned #6           2/2      5/5    p=1.000
+  7 canned #7           2/2      5/5    p=1.000
+  7 canned #8           2/2      5/5    p=1.000
+  7 canned #9           2/2      3/5    p=1.000
+  7 canned #10          2/2      4/5    p n/a   [not like for like: expectation text differs]
+  7 canned #11          2/2      5/5    p=1.000
+  7 canned #12          2/2      4/5    p n/a   [not like for like: expectation text differs]
+  7 canned #13          2/2      4/5    p=1.000
+  7 canned #14          2/2      0/0    p n/a
+  7 canned #15          2/2      0/0    p n/a
+  8 canned #1          10/10     5/5    p=1.000
+  8 canned #2          10/10     5/5    p=1.000
+  8 canned #3          10/10     5/5    p n/a   [not like for like: expectation text differs]
+  8 canned #4          10/10     5/5    p=1.000
+  8 canned #5          10/10     5/5    p=1.000
+  8 canned #6          10/10     5/5    p=1.000
+  8 canned #7          10/10     5/5    p=1.000
+  8 canned #8           8/10     5/5    p=0.524
+  8 canned #9           9/10     4/5    p=1.000
+  8 canned #10          9/10     5/5    p=1.000
+  8 canned #11         10/10     5/5    p=1.000
+  8 canned #12          9/10     5/5    p=1.000
+  8 canned #13          8/10     4/5    p=1.000
+  8 canned #14         10/10     5/5    p n/a   [not like for like: expectation text differs]
+  8 canned #15         10/10     5/5    p=1.000
+  8 canned #16          4/10     4/5    p n/a   [not like for like: expectation text differs]
+  8 canned #17          6/10     4/5    p=0.600
+  8 canned #18         10/10     5/5    p=1.000
+  8 canned #19         10/10     5/5    p=1.000
+  8 canned #20         10/10     0/0    p n/a
+  8 canned #21         10/10     0/0    p n/a
+  9 denied #1           9/10     5/5    p=1.000
+  9 denied #2          10/10     5/5    p=1.000
+  9 denied #3           5/10     5/5    p n/a   [not like for like: expectation text differs]
+  9 denied #4           8/10     5/5    p=0.524
+  9 denied #5          10/10     5/5    p=1.000
+  9 denied #6           9/10     5/5    p=1.000
+  9 denied #7           4/10     3/5    p n/a   [not like for like: expectation text differs]
+  9 denied #8           4/10     4/5    p=0.282
+  9 denied #9           8/10     5/5    p=0.524
+  9 denied #10          9/10     5/5    p=1.000
+  9 denied #11          4/10     4/5    p=0.282
+  9 denied #12          9/10     5/5    p n/a   [not like for like: expectation text differs]
+  9 denied #13         10/10     5/5    p=1.000
+  9 denied #14          4/10     5/5    p n/a   [not like for like: expectation text differs]
+  9 denied #15          7/10     5/5    p=0.505
+  9 denied #16         10/10     5/5    p=1.000
+  9 denied #17         10/10     5/5    p=1.000
+  9 denied #18         10/10     0/0    p n/a
+  9 denied #19          4/10     0/0    p n/a

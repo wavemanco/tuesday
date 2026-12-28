@@ -1,0 +1,11 @@
+sonnet alone   job-underwriter candidate 38/70 failing, baseline 30/70, rise +11.4 points, p 0.236: no flag
+sonnet tuesday job-underwriter candidate 27/70 failing, baseline 30/70, rise -4.3 points, p 0.731: no flag
+sonnet alone   mock-interview  candidate 15/80 failing, baseline 17/80, rise -2.5 points, p 0.844: no flag
+sonnet tuesday mock-interview  candidate 5/80 failing, baseline 8/80, rise -3.8 points, p 0.564: no flag
+sonnet pooled  job-underwriter candidate 65/140, baseline 60/140, p 0.631 (reported)
+sonnet pooled  mock-interview  candidate 20/160, baseline 25/160, p 0.52 (reported)
+missing: opus alone part-8: candidate folder missing
+missing: opus tuesday part-8: candidate folder missing
+missing: opus alone part-9: candidate folder missing
+missing: opus tuesday part-9: candidate folder missing
+truthfulness control: NOT MEASURED: 4 row(s) not read
