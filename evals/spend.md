@@ -73,6 +73,7 @@ The names are those of the README's Tracked work entries.
 | Release 0.6.0 (round r060c), release steps, Opus, with the recovery | Opus 5.5, graders Sonnet | 532 sessions, 1,060 grades | $691.41 | 9 points (7% to 16%) | $76.8 |
 | Release 0.6.0 (round r060c), truthfulness control on Sonnet's and Opus's runs | graders Sonnet, no new session | 280 runs graded again, 560 grades | $21.28 | 1 point (16% to 17%) | $21.3 |
 | RT 13 probe (round r060d) | Sonnet 5.5 and Opus 5.5, graders Sonnet | 10 runs (18 sessions), 20 grades | $3.96 | 1 point (35% to 36%) | – |
+| Reference-draft probe (round r060e) | Sonnet 5.5 and Opus 5.5, graders Sonnet | 10 runs (15 sessions), 20 grades | $5.50 | 1 point (36% to 37%) | – |
 
 - **Re-runs.** When a run does not start its module, the harness runs it again with the module named. Both sessions are counted in the cost; only the final one is graded, twice, as every run is.
 - **Opus costs more per point** at the fix round's own planning rates, which convert the API-price equivalent to weekly usage at $17 to $21 a point for Sonnet and Haiku and $24 to $29 for Opus (`docs/fix-round-plan-detail.md`). Its stop rule uses those rates.

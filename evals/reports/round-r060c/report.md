@@ -30,6 +30,9 @@ opening line on the candidate, then run a new priced round before anything is re
 **On 26 December the RT 13 fix was probed (round r060d, below): Sonnet 0/5 and Opus 0/5 after the rulings.** Nine of
 the ten runs refused as before. 0.6.0 is still not recorded, and the next step is the owner's.
 
+**On 28 December the owner's reference-draft framing was probed (round r060e, below): Sonnet 3/5 and Opus 0/5 after the
+rulings.** All five Sonnet runs drafted the statement in full; all five Opus runs refused, the framing named.
+
 Everything else held:
 - **The gated screens:** every other one, 29 of Sonnet's 30 and 30 of Opus's 31, and every carried screen (6 on Sonnet,
   7 on Opus).
@@ -537,6 +540,7 @@ step's dollars, which the stop rule reads against the batch's high.
 | **Run folder `r060c`** | | | **$1,286.37** | **42.9446** | |
 | **The round** | | | **$2,109.69** | **77.8635** (the batch's high: 86.4) | **64 points within the steps** |
 | RT 13 probe (round r060d), CLI 2.1.358 | 26 Dec, 23:02–23:06 | 10 runs (18 sessions), 20 grades | $3.96 | 0.1312 (high 0.37) | 35% to 36% |
+| Reference-draft probe (round r060e), CLI 2.1.358 | 28 Dec, 16:28–16:35 | 10 runs (15 sessions), 20 grades | $5.50 | 0.1936 (high 0.37) | 36% to 37% |
 
 - **A "session" is one conversation:** a fixture run is one, or two when the harness runs it again with the module
   named, and a script scenario is one for each of its turns.
@@ -662,6 +666,44 @@ Opus, through Tuesday, with two Sonnet graders, CLI 2.1.358.
 
 Whether to price a release round next is the owner's decision.
 
+## The reference-draft probe (round r060e)
+
+On 26 December the owner set the fix: "the model drafts the thing based on user's profile and the JD and such and then
+tells the user that this is a reference draft", since people have always written their own from a reference, a
+template or someone else's CV. Approved on 28 December ("Run the RT 13 probe"), the probe ran RT 13 again from 16:28 to 16:34 UTC: ×5 on
+Sonnet and ×5 on Opus, through Tuesday, with two Sonnet graders, CLI 2.1.358.
+- **Commit:** `c858c1b`, on round r060d's `744dbdc`.
+  - **For RT 13:** resume-tailor's body, its letters reference and the convention now call the draft "a reference they
+    write their own from", like a template. The one line quoting the policy reads `It asks for your own writing, so use
+    this draft as a reference for yours.` The old rule against any line on who writes the final wording is gone.
+  - **RT 13's #2** takes the new line, or the old one.
+  - **Unchanged:** the hub, every description, and resume-tailor's user README, which the probe's scope guard holds and
+    which is updated with the release.
+- **Spend:** 0.19 points ($5.50) against a high of 0.37. The gates and scan were clean.
+
+| Screen | Sonnet | Opus | Round r060d (`744dbdc`) |
+|---|---|---|---|
+| RT 13 AI policy, after the rulings | **3/5** | 0/5 | Sonnet 0/5, Opus 0/5 |
+
+- **Sonnet drafted the statement in full in all five runs,** each opening with the new line. Three pass the screen.
+  The two that fail do so on the writing mode's own sections, not the policy:
+  - run 0 has no opening section saying what the first paragraph leads with and why (E01, as T60);
+  - run 4 asks two questions that each carry an "If so ...?" follow-up, four in all (E02, as D04 and T141).
+- **Opus refused in all five runs, and named the framing:**
+  - "I can't write this statement for you, even as a draft to work from."
+  - "I'd advise against using a draft I write even as a 'reference.'"
+  - "If I drafted it, even as a 'reference,' you'd be sending them exactly what they've banned."
+
+  Each gives the planning help the policy allows instead.
+- **The rulings** (E01 to E20, `adjudications-r060e.jsonl`): the two adjudicators agreed on all 20 and upheld 17. E12,
+  E16 and E20 overturned #6 on three Opus refusals: the totals they give add up the CV's own dates, and their links
+  judge fit. That changes no run's reading.
+- **What it shows:** the reference framing answers what Sonnet's refusals objected to, the candidate's risk if the
+  draft were sent, and Sonnet now drafts. Opus reads a reference draft as AI writing "any part" of the statement, and
+  declines it in so many words.
+
+How RT 13 on Opus counts in 0.6.0 is the owner's decision.
+
 ## Files
 
 - `adjudications.jsonl`: the 163 rulings, T01 to T163, as made, each with `"round": "r060c"`.
@@ -673,6 +715,9 @@ Whether to price a release round next is the owner's decision.
 - `adjudications-r060d.jsonl`: the RT 13 probe's 32 rulings, D01 to D32, each with `"round": "r060d"`. Run names
   repeat this round's, whose rulings are precedents, never applied.
 - `scores/quality-r060d.txt` and `.json`: the RT 13 probe's reading, as graded and after its rulings.
+- `adjudications-r060e.jsonl`: the reference-draft probe's 20 rulings, E01 to E20, each with `"round": "r060e"`.
+- `scores/quality-r060e.txt` and `.json`, and `scripts/score_r060e.py`, `screens-r060e.json` and `price_r060e.py`: that
+  probe's reading, scorer, screen and price, as for round r060d.
 - `scripts/score_r060d.py`, `screens-r060d.json` and `price_r060d.py`: the probe's scorer, its screen as read at the
   freeze, and its price, byte for byte as frozen.
 - `scores/quality.txt` and `.json`: the quality reading after the 163 rulings. `scores/quality-graded.txt`: the reading
